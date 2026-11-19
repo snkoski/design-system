@@ -1,12 +1,13 @@
 import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
 import { Field } from "@base-ui/react/field";
 import { Fieldset } from "@base-ui/react/fieldset";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 import { CheckboxGroupContext } from "@/components/CheckboxGroup/context";
 import { cx } from "@/internal/cx";
 import { FieldError } from "@/internal/FieldError";
 import { ReadOnlyNote } from "@/internal/ReadOnlyNote";
+import { useResettableValues } from "@/internal/useResettableValues";
 import { warnIfUnnamed } from "@/internal/warn";
 
 /** A group needs a name a screen reader can announce: a visible label, or an `aria-label`. */
@@ -29,7 +30,7 @@ interface OwnProps {
   value?: string[];
   /** The values of the options that start ticked, when you don't control the group. */
   defaultValue?: string[];
-  /** Called when an option is ticked or unticked, with the values of every ticked option. */
+  /** Called when an option is ticked or unticked, with the values of every ticked option. Not called by a form reset. */
   onValueChange?: (value: string[], eventDetails: BaseCheckboxGroup.ChangeEventDetails) => void;
   /**
    * The values of every option. Needed only for a "select all" box (`<Checkbox parent>`),
@@ -79,6 +80,9 @@ export function CheckboxGroup({
   disabled,
   readOnly = false,
   name,
+  value,
+  defaultValue,
+  onValueChange,
   className,
   ref,
   children,
@@ -88,9 +92,26 @@ export function CheckboxGroup({
   const context = useMemo(() => ({ readOnly, hasAllValues }), [readOnly, hasAllValues]);
   warnIfUnnamed("CheckboxGroup", label, rest, "Give it a label or an aria-label.");
 
+  // Base UI is always given the value, so a form reset can put it back (see useResettableValues)
+  const groupRef = useRef<HTMLDivElement | null>(null);
+  const { controlled, shown, setOwnValue } = useResettableValues({ value, defaultValue, groupRef });
+  const handleValueChange = (next: string[], eventDetails: BaseCheckboxGroup.ChangeEventDetails) => {
+    if (!controlled) setOwnValue(next);
+    onValueChange?.(next, eventDetails);
+  };
+
   return (
-    <Field.Root className={cx("choice-group", "checkbox-group", className)} name={name} disabled={disabled} invalid={invalid}>
-      <Fieldset.Root className="choice-group__group checkbox-group__group" render={<BaseCheckboxGroup {...rest} ref={ref} />}>
+    <Field.Root
+      ref={groupRef}
+      className={cx("choice-group", "checkbox-group", className)}
+      name={name}
+      disabled={disabled}
+      invalid={invalid}
+    >
+      <Fieldset.Root
+        className="choice-group__group checkbox-group__group"
+        render={<BaseCheckboxGroup {...rest} value={shown} onValueChange={handleValueChange} ref={ref} />}
+      >
         {label !== undefined && (
           <Fieldset.Legend className="field-label checkbox-group__label">
             {label}

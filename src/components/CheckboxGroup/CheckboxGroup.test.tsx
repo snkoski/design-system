@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, useState } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
@@ -655,6 +655,126 @@ describe("CheckboxGroup", () => {
         </form>,
       );
       expect(submitted(screen.getByTestId("form") as HTMLFormElement, "services")).toEqual(["design"]);
+    });
+  });
+
+  describe("form reset", () => {
+    const resetForm = async (user: ReturnType<typeof userEvent.setup>) => {
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    };
+
+    it("goes back to its starting choices, shown and submitted, after a form reset", async () => {
+      const onValueChange = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <form data-testid="form">
+          <CheckboxGroup label="Services" name="services" defaultValue={["design"]} onValueChange={onValueChange}>
+            {options}
+          </CheckboxGroup>
+          <button type="reset">Reset</button>
+        </form>,
+      );
+      const form = screen.getByTestId("form") as HTMLFormElement;
+      await user.click(getBox("Design"));
+      await user.click(getBox("Development"));
+      await user.click(getBox("Writing"));
+      await user.click(getBox("Writing"));
+      expect(ticked()).toEqual(["Development"]);
+      expect(submitted(form, "services")).toEqual(["development"]);
+      onValueChange.mockClear();
+
+      await resetForm(user);
+      expect(ticked()).toEqual(["Design"]);
+      expect(submitted(form, "services")).toEqual(["design"]);
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("unticks everything after a form reset when it started with nothing", async () => {
+      const user = userEvent.setup();
+      render(
+        <form data-testid="form">
+          <CheckboxGroup label="Services" name="services">
+            {options}
+          </CheckboxGroup>
+          <button type="reset">Reset</button>
+        </form>,
+      );
+      const form = screen.getByTestId("form") as HTMLFormElement;
+      await user.click(getBox("Development"));
+      await user.click(getBox("Writing"));
+      await user.click(getBox("Writing"));
+      expect(ticked()).toEqual(["Development"]);
+
+      await resetForm(user);
+      expect(ticked()).toEqual([]);
+      expect(form.querySelectorAll("input[name=services]")).toHaveLength(3);
+      expect(submitted(form, "services")).toEqual([]);
+    });
+
+    it("keeps its choices when the page cancels the form reset", async () => {
+      const user = userEvent.setup();
+      render(
+        <form data-testid="form">
+          <CheckboxGroup label="Services" name="services" defaultValue={["design"]}>
+            {options}
+          </CheckboxGroup>
+          <button type="reset">Reset</button>
+        </form>,
+      );
+      const form = screen.getByTestId("form") as HTMLFormElement;
+      form.addEventListener("reset", (event) => event.preventDefault());
+      await user.click(getBox("Writing"));
+      expect(ticked()).toEqual(["Design", "Writing"]);
+
+      await resetForm(user);
+      expect(ticked()).toEqual(["Design", "Writing"]);
+      expect(submitted(form, "services")).toEqual(["design", "writing"]);
+    });
+
+    it("keeps a controlled value, shown and submitted, through a form reset", async () => {
+      function Controlled() {
+        const [value, setValue] = useState(["writing"]);
+        return (
+          <form data-testid="form">
+            <CheckboxGroup label="Services" name="services" value={value} onValueChange={setValue}>
+              {options}
+            </CheckboxGroup>
+            <button type="reset">Reset</button>
+          </form>
+        );
+      }
+      const user = userEvent.setup();
+      render(<Controlled />);
+      const form = screen.getByTestId("form") as HTMLFormElement;
+      await user.click(getBox("Writing"));
+      await user.click(getBox("Design"));
+      expect(ticked()).toEqual(["Design"]);
+
+      await resetForm(user);
+      expect(ticked()).toEqual(["Design"]);
+      expect(submitted(form, "services")).toEqual(["design"]);
+    });
+
+    it("puts the select-all box back with the options after a form reset", async () => {
+      const user = userEvent.setup();
+      render(
+        <form data-testid="form">
+          <CheckboxGroup label="Services" name="services" allValues={["design", "development", "writing"]} defaultValue={["design"]}>
+            <Checkbox parent>All services</Checkbox>
+            {options}
+          </CheckboxGroup>
+          <button type="reset">Reset</button>
+        </form>,
+      );
+      const form = screen.getByTestId("form") as HTMLFormElement;
+      await user.click(getBox("All services"));
+      expect(ticked()).toEqual(["All services", "Design", "Development", "Writing"]);
+
+      await resetForm(user);
+      expect(getBox("All services")).toHaveAttribute("aria-checked", "mixed");
+      expect(ticked()).toEqual(["Design"]);
+      expect(submitted(form, "services")).toEqual(["design"]);
     });
   });
 
