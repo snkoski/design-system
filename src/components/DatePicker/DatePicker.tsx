@@ -276,8 +276,10 @@ export function DatePicker(props: DatePickerProps) {
     const formElement = inputRef.current?.form;
     if (!formElement || controlled) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const onReset = () => {
+    const onReset = (event: Event) => {
       timer = setTimeout(() => {
+        // A reset the page cancels changes nothing. Checked here, so a listener added after this one counts too.
+        if (event.defaultPrevented) return;
         setOwnValue(defaultRef.current);
         setText(textOf(defaultRef.current, locale));
         edited.current = false;

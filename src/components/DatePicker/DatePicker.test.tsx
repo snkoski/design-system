@@ -857,6 +857,24 @@ describe("DatePicker", () => {
       expect(getInput()).toHaveValue("Jan 5, 2027");
       expect(onValueChange).not.toHaveBeenCalled();
     });
+
+    it("keeps what was typed when the page cancels the form reset", async () => {
+      const { container } = render(
+        <form data-testid="form">
+          <DatePicker label="Start date" name="start" defaultValue="2026-11-12" today={today} />
+        </form>,
+      );
+      // Added after the date picker's own listener, as a page's "Discard your changes?" check would be
+      getForm().addEventListener("reset", (event) => event.preventDefault());
+      setText("1/5/2027");
+      expect(getHidden(container)).toHaveValue("2027-01-05");
+      await act(async () => {
+        getForm().reset();
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      });
+      expect(getInput()).toHaveValue("1/5/2027");
+      expect(getHidden(container)).toHaveValue("2027-01-05");
+    });
   });
 
   describe("id and form", () => {
