@@ -58,6 +58,7 @@ Design system links appear twice on purpose: once by system, to see everything o
   - [Number fields](#number-fields)
   - [Date pickers](#date-pickers)
   - [File inputs](#file-inputs)
+  - [Chips](#chips)
 
 ## Choosing and building colors
 
@@ -102,6 +103,7 @@ How each kind of component should work with a keyboard and screen reader. Read t
 
 - [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/)
 - [APG pattern: Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
+- [APG pattern: Checkbox](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/)
 - [APG pattern: Dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 - [APG pattern: Menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
 - [APG pattern: Menu bar](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/)
@@ -143,6 +145,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [Steppers](https://developer.apple.com/design/human-interface-guidelines/steppers)
 - **Date pickers:** [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers)
 - **File inputs:** [Drag and drop](https://developer.apple.com/design/human-interface-guidelines/drag-and-drop)
+- **Chips:** [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) (switches, plus checkboxes and radio buttons in its macOS section)
 
 ### Material Design 3 (Google)
 
@@ -166,6 +169,7 @@ Everything we read from each system, grouped by topic.
 - **Selects:** [Material Web select](https://material-web.dev/components/select/)
 - **Number fields:** [Text field](https://material-web.dev/components/text-field/) (material Web's text field, which takes type="number")
 - **Date pickers:** [Date pickers guidelines](https://m3.material.io/components/date-pickers/guidelines) and [Date pickers accessibility](https://m3.material.io/components/date-pickers/accessibility)
+- **Chips:** [Chips](https://github.com/material-components/material-web/blob/main/docs/components/chip.md) (filter chips are toggle buttons in a toolbar, with a check when chosen. They don't submit with a form)
 
 ### GitHub Primer
 
@@ -193,6 +197,7 @@ Everything we read from each system, grouped by topic.
 - **Selects:** [Select guidelines](https://primer.style/product/components/select/guidelines/) and [SelectPanel](https://primer.style/product/components/select-panel/)
 - **Number fields:** [TextInput](https://primer.style/product/components/text-input)
 - **Date pickers:** [DatePicker (internal)](https://primer.style/product/internal-components/date-picker/) (gitHub's own; not for use outside GitHub)
+- **Chips:** [Token](https://primer.style/product/components/token/)
 
 ### Atlassian Design System
 
@@ -222,6 +227,7 @@ Everything we read from each system, grouped by topic.
 - **Selects:** [Components for LLMs (Select)](https://atlassian.design/llms-components.txt)
 - **Number fields:** [Text field usage](https://atlassian.design/components/textfield/usage)
 - **Date pickers:** [Date picker usage](https://atlassian.design/components/datetime-picker/date-picker/usage) and [Date picker code](https://atlassian.design/components/datetime-picker/date-picker/code)
+- **Chips:** [Tag usage](https://atlassian.design/components/tag/usage) (tags label and categorize; none can be selected)
 
 ### IBM Carbon
 
@@ -231,7 +237,7 @@ Everything we read from each system, grouped by topic.
 - **Spacing, layout, and grids:** [Spacing](https://carbondesignsystem.com/elements/spacing/overview/) and [2x Grid](https://carbondesignsystem.com/elements/2x-grid/overview/)
 - **Motion:** [Motion](https://carbondesignsystem.com/elements/motion/overview/)
 - **Writing and content:** [Writing style](https://carbondesignsystem.com/guidelines/content/writing-style/)
-- **Accessibility:** [Accessibility](https://carbondesignsystem.com/guidelines/accessibility/overview/) and [File uploader accessibility](https://carbondesignsystem.com/components/file-uploader/accessibility/)
+- **Accessibility:** [Accessibility](https://carbondesignsystem.com/guidelines/accessibility/overview/), [File uploader accessibility](https://carbondesignsystem.com/components/file-uploader/accessibility/), and [Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
 - **Buttons:** [Button usage](https://carbondesignsystem.com/components/button/usage/) (emphasis levels, one primary per page, and danger buttons) and [Button style](https://carbondesignsystem.com/components/button/style/)
 - **Checkboxes:** [Checkbox](https://www.carbondesignsystem.com/building-blocks/core/components/checkbox/guidelines)
 - **Radio buttons:** [Radio button](https://www.carbondesignsystem.com/building-blocks/core/components/radio-button)
@@ -249,6 +255,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [Number input usage](https://carbondesignsystem.com/components/number-input/usage/)
 - **Date pickers:** [Date picker usage](https://carbondesignsystem.com/components/date-picker/usage/)
 - **File inputs:** [File uploader usage](https://carbondesignsystem.com/components/file-uploader/usage/) and [File uploader accessibility](https://carbondesignsystem.com/components/file-uploader/accessibility/)
+- **Chips:** [Tag](https://carbondesignsystem.com/components/tag/usage/) (twelve colors, under 20 characters, and long text cut off with a tooltip) and [Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
 
 ### Microsoft Fluent 2
 
@@ -277,6 +284,7 @@ Everything we read from each system, grouped by topic.
 - **Selects:** [Select](https://fluent2.microsoft.design/components/web/react/core/select/usage) and [Dropdown](https://fluent2.microsoft.design/components/web/react/core/dropdown/usage)
 - **Number fields:** [Spin button usage](https://fluent2.microsoft.design/components/web/react/core/spin/usage)
 - **Date pickers:** [DatePicker (compat)](https://storybooks.fluentui.dev/react/iframe.html?viewMode=docs&id=compat-components-datepicker--docs)
+- **Chips:** [Tag usage](https://fluent2.microsoft.design/components/web/react/core/tag/usage)
 
 ### Shopify Polaris
 
@@ -303,6 +311,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [Number field](https://shopify.dev/docs/api/app-home/latest/web-components/forms/number-field)
 - **Date pickers:** [Date field](https://shopify.dev/docs/api/app-home/latest/web-components/forms/date-field)
 - **File inputs:** [Drop zone](https://shopify.dev/docs/api/app-home/web-components/forms/drop-zone.md)
+- **Chips:** [Choice list](https://polaris-react.shopify.com/components/selection-and-input/choice-list)
 
 ### GOV.UK Design System
 
@@ -324,6 +333,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [Text input](https://design-system.service.gov.uk/components/text-input/)
 - **Date pickers:** [Date input](https://design-system.service.gov.uk/components/date-input/) and [Dates pattern](https://design-system.service.gov.uk/patterns/dates/)
 - **File inputs:** [File upload](https://design-system.service.gov.uk/components/file-upload/)
+- **Chips:** [Checkboxes](https://design-system.service.gov.uk/components/checkboxes/) and [Tag](https://design-system.service.gov.uk/components/tag/) (never a link or button; made lighter because tags were mistaken for buttons)
 
 ### U.S. Web Design System
 
@@ -348,6 +358,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [Text input](https://designsystem.digital.gov/components/text-input/) (text areas are a section of this page)
 - **Date pickers:** [Date picker](https://designsystem.digital.gov/components/date-picker/) and [Memorable date](https://designsystem.digital.gov/components/memorable-date/)
 - **File inputs:** [File input](https://designsystem.digital.gov/components/file-input/)
+- **Chips:** [Checkbox](https://designsystem.digital.gov/components/checkbox/) and [Tag](https://designsystem.digital.gov/components/tag/) (static, and announced with a live region when loaded after the page)
 
 ## Design systems, by topic
 
@@ -440,7 +451,7 @@ The same links as the by-system section, grouped so each topic can be compared a
 - **Apple Human Interface Guidelines:** [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
 - **GitHub Primer:** [Accessibility](https://primer.style/accessibility), [Color considerations](https://primer.style/accessibility/design-guidance/color-considerations/), [Focus management](https://primer.style/accessibility/design-guidance/focus-management/), [Links and buttons](https://primer.style/accessibility/design-guidance/links-and-buttons/), [Motion and animation](https://primer.style/accessibility/design-guidance/motion-and-animation/), [Text resize and spacing](https://primer.style/accessibility/design-guidance/text-resize-and-spacing/), and [Mobile checklist](https://primer.style/accessibility/tools-and-resources/checklists/mobile-checklist/)
 - **Atlassian Design System:** [Accessibility](https://atlassian.design/foundations/accessibility)
-- **IBM Carbon:** [Accessibility](https://carbondesignsystem.com/guidelines/accessibility/overview/) and [File uploader accessibility](https://carbondesignsystem.com/components/file-uploader/accessibility/)
+- **IBM Carbon:** [Accessibility](https://carbondesignsystem.com/guidelines/accessibility/overview/), [File uploader accessibility](https://carbondesignsystem.com/components/file-uploader/accessibility/), and [Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
 - **Microsoft Fluent 2:** [Accessibility](https://fluent2.microsoft.design/accessibility)
 - **Shopify Polaris:** [Accessibility](https://polaris-react.shopify.com/foundations/accessibility) and [App accessibility](https://shopify.dev/docs/apps/build/accessibility)
 - **GOV.UK Design System:** [Accessibility strategy](https://design-system.service.gov.uk/accessibility/accessibility-strategy/)
@@ -657,3 +668,15 @@ Each system's page for the same kind of component. The names differ: Atlassian's
 - **Shopify Polaris:** [Drop zone](https://shopify.dev/docs/api/app-home/web-components/forms/drop-zone.md)
 - **GOV.UK Design System:** [File upload](https://design-system.service.gov.uk/components/file-upload/)
 - **U.S. Web Design System:** [File input](https://designsystem.digital.gov/components/file-input/)
+
+### Chips
+
+- **Apple Human Interface Guidelines:** [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) (switches, plus checkboxes and radio buttons in its macOS section)
+- **Material Design 3 (Google):** [Chips](https://github.com/material-components/material-web/blob/main/docs/components/chip.md) (filter chips are toggle buttons in a toolbar, with a check when chosen. They don't submit with a form)
+- **GitHub Primer:** [Token](https://primer.style/product/components/token/)
+- **Atlassian Design System:** [Tag usage](https://atlassian.design/components/tag/usage) (tags label and categorize; none can be selected)
+- **IBM Carbon:** [Tag](https://carbondesignsystem.com/components/tag/usage/) (twelve colors, under 20 characters, and long text cut off with a tooltip) and [Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
+- **Microsoft Fluent 2:** [Tag usage](https://fluent2.microsoft.design/components/web/react/core/tag/usage)
+- **Shopify Polaris:** [Choice list](https://polaris-react.shopify.com/components/selection-and-input/choice-list)
+- **GOV.UK Design System:** [Checkboxes](https://design-system.service.gov.uk/components/checkboxes/) and [Tag](https://design-system.service.gov.uk/components/tag/) (never a link or button; made lighter because tags were mistaken for buttons)
+- **U.S. Web Design System:** [Checkbox](https://designsystem.digital.gov/components/checkbox/) and [Tag](https://designsystem.digital.gov/components/tag/) (static, and announced with a live region when loaded after the page)

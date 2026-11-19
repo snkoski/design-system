@@ -1,6 +1,7 @@
 export * from "@/components/Button";
 export * from "@/components/Checkbox";
 export * from "@/components/CheckboxGroup";
+export * from "@/components/ChipGroup";
 export * from "@/components/RadioGroup";
 export * from "@/components/Switch";
 export * from "@/components/Input";

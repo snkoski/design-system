@@ -306,6 +306,26 @@ Every system with a calendar also lets people type, except Fluent, where typing 
 
 Only five of the systems have a file component, and every one keeps a button as the way in, even beside a drop zone, as WCAG 2.5.7 asks of anything done by dragging. They agree on putting the allowed kinds and the size limit in the hint, and on the page checking each file, since `accept` only filters the picker. They split on whether the browser's own input stays visible (GOV.UK's basic version, USWDS, and shadcn's Input) or hides behind a custom button (GOV.UK's improved version, Carbon). GOV.UK's reason for hiding it: people using Dragon, a speech recognition tool, can't press a browser's file input by voice. Sherbet keeps the browser's input for now, which works without JavaScript and needs no announcements of its own, and records the Dragon gap in `docs/revisit.md`. It draws its own words over the input, so the field looks the same in every browser and can be centered; screen readers still hear the browser's. Remove is Sherbet's own: once a file is chosen, a browser's input can't be emptied. shadcn only styles `type="file"` in its Input, and Base UI has no file component.
 
+## Chips
+
+| System | Component | Semantics | Keyboard | Chosen, besides color | Submits with a form |
+| --- | --- | --- | --- | --- | --- |
+| Apple | None: toggle buttons, and token fields on macOS | — | — | A fill, shape, check, or dot: "avoid relying solely on different colors" | — |
+| Material 3 | Filter chip, in a chip set | A button with `aria-pressed`, in a toolbar (source) | One Tab stop for the set; arrows, Home, and End (source) | A check appears (source) | No (source) |
+| Primer | Token, with `isSelected`; no group | Not stated | Not stated | Not stated | Not stated |
+| Atlassian | Tag, which can't be selected | — | — | — | — |
+| Carbon | Selectable tag | A button with `aria-pressed` (source) | One Tab stop per tag; Enter or Space | An inverse fill (source), no check | Not stated |
+| Fluent 2 | InteractionTag, in a TagGroup | A button with `aria-pressed`; the group is a toolbar (source) | Arrows within the group (source) | A brand fill (source), no check | No `name` (source) |
+| Polaris | No selectable chip; ChoiceList with `allowMultiple` for filters | Checkboxes | Not stated | — | ChoiceList: yes |
+| GOV.UK | None: checkboxes, smaller ones for filters. "Do not make a tag interactive" | A native checkbox | The browser's | A tick | Yes |
+| USWDS | None: checkboxes, or tiles for bigger targets. "Users frequently confuse tags as buttons" | A native checkbox | The browser's | A tick | Yes |
+| Spectrum | TagGroup, with `selectionMode` | Grid rows with `aria-selected` (source) | Arrows (from the source) | An inverted fill (source), no check | No `name` |
+| shadcn/ui | Toggle Group | Toggle buttons | Radix: one Tab stop, then arrows | Not stated | No |
+| WAI-ARIA APG | No chip pattern; checkbox, toggle button, and a multi-select listbox all fit | — | — | — | — |
+| **Sherbet** | **ChipGroup and Chip** | **Checkboxes in a group (Base UI's CheckboxGroup)** | **One Tab stop per chip; Space** | **A plus, then a check** | **Yes: each chosen value under `name`** |
+
+"Source" means the system's published code, where its docs don't say. Every system that ships a chip people can choose (Material, Carbon, and Fluent) builds it from toggle buttons, and none of them submit with a form; Spectrum uses grid rows. The government systems and Atlassian have no selectable tag at all, and use checkboxes. Material and Fluent give the group one Tab stop and move with the arrows; Carbon puts every tag in the Tab order. Only Material adds a check; the others swap to an inverted fill. Sherbet keeps checkbox semantics, so chips work in a form like every other control and get the group's description and error, and it adds a mark as well as the fill, as Apple asks. The cost is a Tab stop per chip, as in Carbon.
+
 ## Sources
 
 - [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/accessibility)
@@ -407,3 +427,15 @@ Only five of the systems have a file component, and every one keeps a button as 
 - [Apple drag and drop](https://developer.apple.com/design/human-interface-guidelines/drag-and-drop)
 - [WCAG 2.2: Understanding Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
 - [shadcn/ui Input](https://ui.shadcn.com/docs/components/input)
+- [Material 3 chips](https://github.com/material-components/material-web/blob/main/docs/components/chip.md)
+- [Apple toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)
+- [Primer Token](https://primer.style/product/components/token/)
+- [Atlassian Tag](https://atlassian.design/components/tag/usage)
+- [Carbon Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
+- [Fluent 2 Tag](https://fluent2.microsoft.design/components/web/react/core/tag/usage)
+- [Polaris Choice list](https://shopify.dev/docs/api/app-home/latest/web-components/forms/choice-list.md)
+- [GOV.UK Checkboxes](https://design-system.service.gov.uk/components/checkboxes/)
+- [USWDS Checkbox](https://designsystem.digital.gov/components/checkbox/)
+- [React Spectrum TagGroup](https://react-spectrum.adobe.com/TagGroup)
+- [shadcn/ui Toggle Group](https://ui.shadcn.com/docs/components/toggle-group)
+- [APG Checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/) and [Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)

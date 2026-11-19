@@ -12,8 +12,8 @@ interface Options {
 }
 
 /**
- * The values a group of checkboxes shows (CheckboxGroup), kept in step with a form reset. The group passes `shown`
- * to Base UI as `value` every time, so Base UI never keeps a value of its own, and calls `setOwnValue` when an
+ * The values a group of checkboxes shows (CheckboxGroup, ChipGroup), kept in step with a form reset. The group passes
+ * `shown` to Base UI as `value` every time, so Base UI never keeps a value of its own, and calls `setOwnValue` when an
  * uncontrolled value changes.
  *
  * A form reset puts each hidden checkbox input back as it was when the page loaded, but Base UI's state doesn't
