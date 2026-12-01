@@ -211,10 +211,23 @@ export const OneError: Story = {
 };
 
 /**
- * Sending with errors shows the summary and focuses it; the errors next to the fields re-check as they change while
- * the summary stays as it was; sending again focuses it with what's left; with one error left, that field takes focus.
+ * Try it: press "Save details" with nothing filled in, and the summary appears and takes focus. Fill in a field, and its
+ * own error clears while the summary stays as it was until you send again. With one error left, no summary shows, and
+ * that field takes focus.
  */
 export const InAForm: Story = {
+  render: () => <DetailsForm />,
+};
+
+/**
+ * InAForm's checks: sending with errors shows the summary and focuses it; the errors next to the fields re-check as
+ * they change while the summary stays as it was; sending again focuses it with what's left; with one error left, that
+ * field takes focus.
+ * Hidden from the sidebar and the docs page (`!dev`, `!autodocs`): a play function runs as soon as a story opens,
+ * and this one moves the page. `pnpm test` still runs it.
+ */
+export const InAFormTest: Story = {
+  tags: ["!dev", "!autodocs"],
   render: () => <DetailsForm />,
   play: async ({ canvas, userEvent }) => {
     const save = canvas.getByRole("button", { name: "Save details" });
@@ -307,12 +320,16 @@ const EVERY_FIELD: { item: ErrorSummaryItem; field: ReactNode; target: (canvas: 
 ];
 
 /**
- * A link to every form control, in a scrolling box with a sticky header. Each link scrolls its field's top (its
- * label) to just below the header, which the box's `scroll-padding-top` leaves room for, and focuses its control,
- * with smooth scrolling too.
+ * Try it: a link to every form control, in a scrolling box with a sticky header. Each link scrolls its field's label to
+ * just below the header, which the box's `scroll-padding-top` leaves room for, and focuses its control.
  */
 export const LinksToEveryField: Story = {
-  render: () => (
+  render: () => <EveryField />,
+};
+
+/** Every form control in a scrolling box with a sticky header, and the summary linking to each */
+function EveryField() {
+  return (
     <div data-scroll-box="" className="h-[32rem] overflow-auto" style={{ scrollPaddingTop: "4rem" }}>
       <div data-header="" className="sticky top-0 z-10 h-16" style={{ background: "var(--bg)", borderBottom: "1px solid var(--border)" }} />
       <div className="grid gap-8 py-4">
@@ -324,7 +341,18 @@ export const LinksToEveryField: Story = {
         <div className="h-[32rem]" />
       </div>
     </div>
-  ),
+  );
+}
+
+/**
+ * LinksToEveryField's checks: each link focuses its control and puts its field's top just below the header, with a
+ * mouse, on touch, and with smooth scrolling.
+ * Hidden from the sidebar and the docs page (`!dev`, `!autodocs`): a play function runs as soon as a story opens,
+ * and this one moves the page. `pnpm test` still runs it.
+ */
+export const LinksToEveryFieldTest: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: () => <EveryField />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const header = canvasElement.querySelector<HTMLElement>("[data-header]")!;
     const check = async () => {
@@ -357,10 +385,20 @@ export const LinksToEveryField: Story = {
 };
 
 /**
- * A summary that loses all but one error while someone is on one of its links, as when a server re-checks the form:
- * the one field left takes focus, rather than focus dropping to the page.
+ * Try it: press Tab to reach a link in the summary. Half a second later the summary loses all but one error, as when a
+ * server re-checks the form, and the one field left takes focus, rather than focus dropping to the page.
  */
 export const HandOff: Story = {
+  render: () => <HandOffDemo />,
+};
+
+/**
+ * HandOff's check: with focus on a link, the summary dropping to one error moves focus to that field.
+ * Hidden from the sidebar and the docs page (`!dev`, `!autodocs`): a play function runs as soon as a story opens,
+ * and this one moves the page. `pnpm test` still runs it.
+ */
+export const HandOffTest: Story = {
+  tags: ["!dev", "!autodocs"],
   render: () => <HandOffDemo />,
   play: async ({ canvas }) => {
     canvas.getByRole("link", { name: NAME.message }).focus();
