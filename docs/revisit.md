@@ -393,3 +393,13 @@ Raised while building RatingSlider (2026-11-17).
 **To decide:** when the first site rebrands: whether `rating-brand` should be worked out from `--brand` (CSS relative colors, darkened until it meets 3:1), or stay a token the brand file sets.
 
 Raised while adding the color prop to Rating and RatingSlider (2026-11-18).
+
+## Two rating components
+
+**Today:** the system ships both Rating (whole stars, a radio group with a Clear button) and RatingSlider (half or quarter stars, a slider). They ask the same question, and `docs/brand/ratings.md` says to use Rating unless part stars matter. RatingSlider was built beside Rating to compare them, and both were kept (2026-12-01).
+
+**Why it's in question:** two components for one question is more to learn, choose between, and maintain. One may turn out unused, or clearly harder to use than the other.
+
+**To decide:** once real pages use them, starting with the job tracker: if one goes unused, or one is clearly easier to use (with a mouse, on touch, with a keyboard, and with a screen reader), remove the other.
+
+Decided for now on 2026-12-01.
