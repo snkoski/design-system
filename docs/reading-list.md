@@ -59,6 +59,7 @@ Design system links appear twice on purpose: once by system, to see everything o
   - [Date pickers](#date-pickers)
   - [File inputs](#file-inputs)
   - [Chips](#chips)
+  - [Ratings](#ratings)
 
 ## Choosing and building colors
 
@@ -111,6 +112,8 @@ How each kind of component should work with a keyboard and screen reader. Read t
 - [APG pattern: Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
 - [WAI-ARIA 1.2: the meter role](https://www.w3.org/TR/wai-aria-1.2/#meter)
 - [Meter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/meter/)
+- [Rating radio group example](https://www.w3.org/WAI/ARIA/apg/patterns/radio/examples/radio-rating/)
+- [Rating slider example](https://www.w3.org/WAI/ARIA/apg/patterns/slider/examples/slider-rating/)
 
 ## Design systems, by system
 
@@ -146,6 +149,7 @@ Everything we read from each system, grouped by topic.
 - **Date pickers:** [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers)
 - **File inputs:** [Drag and drop](https://developer.apple.com/design/human-interface-guidelines/drag-and-drop)
 - **Chips:** [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) (switches, plus checkboxes and radio buttons in its macOS section)
+- **Ratings:** [Rating indicators](https://developer.apple.com/design/human-interface-guidelines/rating-indicators)
 
 ### Material Design 3 (Google)
 
@@ -285,6 +289,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [Spin button usage](https://fluent2.microsoft.design/components/web/react/core/spin/usage)
 - **Date pickers:** [DatePicker (compat)](https://storybooks.fluentui.dev/react/iframe.html?viewMode=docs&id=compat-components-datepicker--docs)
 - **Chips:** [Tag usage](https://fluent2.microsoft.design/components/web/react/core/tag/usage)
+- **Ratings:** [Rating](https://fluent2.microsoft.design/components/web/react/core/rating/usage)
 
 ### Shopify Polaris
 
@@ -680,3 +685,8 @@ Each system's page for the same kind of component. The names differ: Atlassian's
 - **Shopify Polaris:** [Choice list](https://polaris-react.shopify.com/components/selection-and-input/choice-list)
 - **GOV.UK Design System:** [Checkboxes](https://design-system.service.gov.uk/components/checkboxes/) and [Tag](https://design-system.service.gov.uk/components/tag/) (never a link or button; made lighter because tags were mistaken for buttons)
 - **U.S. Web Design System:** [Checkbox](https://designsystem.digital.gov/components/checkbox/) and [Tag](https://designsystem.digital.gov/components/tag/) (static, and announced with a live region when loaded after the page)
+
+### Ratings
+
+- **Apple Human Interface Guidelines:** [Rating indicators](https://developer.apple.com/design/human-interface-guidelines/rating-indicators)
+- **Microsoft Fluent 2:** [Rating](https://fluent2.microsoft.design/components/web/react/core/rating/usage)

@@ -10,6 +10,8 @@ When people pick from a set of options, how many there are and whether they need
 | `CheckboxGroup` | Any number of choices, including none, from a few options or ones with long labels | "Send me": Job alerts, Weekly digest, Product news |
 | `ChipGroup` | Any number of choices, including none, from many short options, where a list of checkboxes would be too tall | "Skills": TypeScript, React, CSS, and a dozen more |
 | `Switch` or `Checkbox` | One thing on or off | "Email me about new jobs" |
+| `Rating` | One score on a short scale where more is better, with no words for each step | "Interest": 1 to 5 stars |
+| `RatingSlider` | The same, in half or quarter stars, set by dragging or clicking | "Your rating": 3.5 of 5 |
 
 ## Why radios before a select
 
