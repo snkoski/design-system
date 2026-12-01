@@ -1,0 +1,250 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import * as ChipGroupStories from "./ChipGroup.stories";
+import { Chip, ChipGroup } from "@/components/ChipGroup";
+import { Code } from "@/how-it-works/Code";
+import { Inspect } from "@/how-it-works/Inspect";
+import { SkillsForm } from "@/how-it-works/components/ChipGroup";
+
+<Meta of={ChipGroupStories} name="How it works" />
+
+# How Chip group works
+
+A chip group is one question with many short answers, any of which can be chosen: "Skills: CSS, React, TypeScript". Under the pills, it's a [Checkbox group](?path=/docs/components-checkbox-group--how-it-works): every chip is a checkbox, so a screen reader hears "TypeScript, checkbox, checked", each chip is a Tab stop, Space chooses it, and each chosen chip submits its value with the form. What's different is how it's drawn: each checkbox is a pill with its words inside, and the pills wrap into rows.
+
+This page covers what's different from a checkbox group. [How Checkbox group works](?path=/docs/components-checkbox-group--how-it-works) explains the group itself: the label, description, and error, the link between the group and its options, and how the group follows a form reset.
+
+Every code block on this page is read from the real files when the page loads, so it's always the code that runs. Every demo is the real component.
+
+## 1. What it's made of
+
+<table>
+  <thead>
+    <tr><th>File</th><th>Its job</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ChipGroup/ChipGroup.tsx</code></td><td>The group. It turns your props into Base UI parts and tells the chips inside whether they're read-only.</td></tr>
+    <tr><td><code>ChipGroup/Chip.tsx</code></td><td>Each chip: a checkbox drawn as a pill, with its icons and words inside.</td></tr>
+    <tr><td><code>ChipGroup/chip-group.css</code></td><td>The row of chips, and each chip in every state. One stylesheet for both components.</td></tr>
+    <tr><td><code>internal/choice-group.css</code> and <code>internal/field.css</code></td><td>The wrapper and the group, shared with CheckboxGroup, RadioGroup, and SegmentedControl, and the label and description every form control shares.</td></tr>
+    <tr><td><code>ChipGroup/context.ts</code></td><td>What the group tells each chip: whether it's read-only.</td></tr>
+    <tr><td><code>internal/useResettableValues.ts</code></td><td>Keeps the chosen values, and puts them back when the form is reset. Shared with CheckboxGroup.</td></tr>
+    <tr><td><code>ChipGroup/index.ts</code></td><td>What the package exports: <code>ChipGroup</code>, <code>Chip</code>, and their props types.</td></tr>
+  </tbody>
+</table>
+
+Base UI has no chip, so this is built from the parts a checkbox group uses:
+
+<table>
+  <thead>
+    <tr><th>Base UI part</th><th>Renders</th><th>What it provides</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Field.Root</code></td><td><code>{"<div>"}</code></td><td>One form field for the whole group: the name, the disabled state, and the invalid state, which every chip shares.</td></tr>
+    <tr><td><code>Fieldset.Root</code>, rendered as <code>CheckboxGroup</code></td><td><code>{"<div role=\"group\">"}</code></td><td>The group, named by its legend. Base UI's <code>CheckboxGroup</code> holds the list of chosen values.</td></tr>
+    <tr><td><code>Fieldset.Legend</code></td><td><code>{"<div>"}</code></td><td>The group's label.</td></tr>
+    <tr><td><code>Field.Description</code> and <code>Field.Error</code></td><td><code>{"<p>"}</code> and <code>{"<div>"}</code></td><td>Help text and the error, linked to the group and to every chip.</td></tr>
+    <tr><td><code>Field.Item</code></td><td><code>{"<div>"}</code></td><td>Each chip's wrapper. It gives each chip its own id and leaves the field to the group.</td></tr>
+    <tr><td><code>Checkbox.Root</code></td><td><code>{"<span role=\"checkbox\">"}</code> and a hidden <code>{"<input>"}</code></td><td>The chip itself. It's focusable, takes Space, and says whether it's chosen with <code>aria-checked</code>. The hidden input is what the form sends.</td></tr>
+  </tbody>
+</table>
+
+Why checkboxes, when Material, Carbon, and Fluent build chips as toggle buttons? A toggle button (`aria-pressed`) has no place in a form: those systems' chips submit nothing. Checkboxes do, they get the group's description and error, and screen readers already know them. The cost is a Tab stop per chip. `docs/brand/industry.md` compares the systems.
+
+## 2. What it renders
+
+<Unstyled>
+  <Inspect hint="Choose and unchoose chips. Watch aria-checked on each chip, and its hidden input's value.">
+    <ChipGroup label="Skills" name="skills" defaultValue={["css"]} description="Pick any you use at work.">
+      <Chip value="css">CSS</Chip>
+      <Chip value="react">React</Chip>
+    </ChipGroup>
+  </Inspect>
+</Unstyled>
+
+<table>
+  <thead>
+    <tr><th>Element</th><th>Set by</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>{"<div class=\"choice-group chip-group\">"}</code></td><td>Base UI's <code>Field.Root</code></td><td>The wrapper for the whole field. Your <code>className</code> goes here.</td></tr>
+    <tr><td><code>{"<div role=\"group\">"}</code></td><td>Base UI's <code>Fieldset.Root</code> and <code>CheckboxGroup</code></td><td>Groups the chips under one name (<code>aria-labelledby</code>) and description (<code>aria-describedby</code>).</td></tr>
+    <tr><td><code>{"<div class=\"chip-group__options\">"}</code></td><td>This code</td><td>The row the chips wrap in, and where the group's context is provided.</td></tr>
+    <tr><td><code>{"<div class=\"chip\">"}</code></td><td>Base UI's <code>Field.Item</code></td><td>Each chip's wrapper. Your <code>className</code> on a <code>Chip</code> goes here.</td></tr>
+    <tr><td><code>{"<span role=\"checkbox\" class=\"chip__control\">"}</code></td><td>Base UI's <code>Checkbox.Root</code></td><td>The pill. <code>aria-checked</code> says whether it's chosen, and every look on this page is drawn from it. With no <code>aria-label</code> and no <code>{"<label>"}</code>, its name comes from the words inside it.</td></tr>
+    <tr><td><code>{"<span class=\"chip__icons\" aria-hidden=\"true\">"}</code></td><td>This code</td><td>The plus and the check, both always there, one on top of the other. <code>aria-hidden</code> keeps them out of the chip's name.</td></tr>
+    <tr><td><code>{"<span class=\"chip__label\">"}</code></td><td>This code</td><td>The chip's words, which are its name.</td></tr>
+    <tr><td><code>{"<input type=\"checkbox\">"}</code></td><td>Base UI</td><td>The hidden input the form sends: the group's <code>name</code>, and the chip's <code>value</code> while it's chosen.</td></tr>
+  </tbody>
+</table>
+
+### Invalid, disabled, and read-only
+
+<Unstyled>
+  <Inspect hint="The invalid group's chips have aria-invalid. The disabled chip has aria-disabled and leaves the tab order. The read-only group's chips have aria-readonly, and can't change.">
+    <div className="checkbox-demo__form">
+      <ChipGroup label="Skills (required)" invalid error="Choose at least one skill.">
+        <Chip value="css">CSS</Chip>
+        <Chip value="react" disabled>React</Chip>
+      </ChipGroup>
+      <ChipGroup label="Last review" readOnly defaultValue={["css"]}>
+        <Chip value="css">CSS</Chip>
+        <Chip value="react">React</Chip>
+      </ChipGroup>
+    </div>
+  </Inspect>
+</Unstyled>
+
+- **Invalid** goes to the group's `Field.Root`, and Base UI puts `aria-invalid="true"` on every chip and links the error to each.
+- **Disabled** on the group disables every chip, through its `Field.Root`. On one chip, it goes to that chip's `Field.Item` and `Checkbox.Root`. Either way the chip gets `data-disabled`, `aria-disabled="true"`, and `tabindex="-1"`, and its hidden input is disabled, so the form doesn't send it.
+- **Read-only** travels through the group's context to each chip's `readOnly`, which Base UI turns into `aria-readonly="true"` and `data-readonly`. The note beside the group's label is the shared `ReadOnlyNote`.
+
+## 3. From props to HTML
+
+### The group
+
+<Code file="components/ChipGroup/ChipGroup.tsx" name="ChipGroupProps" />
+
+The same props as CheckboxGroup's, minus `allValues`: there's no "select all" chip. A parent checkbox drawn as a chip has no clear look, and a page that wants one can add a Button.
+
+<Code file="components/ChipGroup/ChipGroup.tsx" name="ChipGroup" />
+
+It's CheckboxGroup's component, step for step: build the context, warn if it has no name, keep the value with `useResettableValues`, then render the field, the group, the legend, the description, the error, and the chips. The one difference is the row: `chip-group__options` instead of the shared `choice-group__options`, which stacks options in a column.
+
+### Each chip
+
+<Code file="components/ChipGroup/Chip.tsx" name="ChipProps" />
+
+A chip takes its words, a `value`, and `disabled`. Everything the group owns is left out of the type, so passing it doesn't compile: `name`, `required`, `readOnly`, `form`, `checked`, `defaultChecked`, `onCheckedChange`, and `uncheckedValue`. So are `aria-label` and `aria-labelledby`: a chip always has words, and its words are its name.
+
+<Code file="components/ChipGroup/Chip.tsx" name="Chip" />
+
+1. **Drop a stray name.** TypeScript doesn't check hyphenated attributes like `aria-label` against a props type, so one can still be passed. It would replace the chip's words as its name, so it's dropped before anything else sees it.
+2. **Read the context**, for whether the group is read-only.
+3. **Warn if the words are empty.** An empty string passes the type, and would leave the chip with no name.
+4. **Render the chip.** `Field.Item` is the wrapper, and `Checkbox.Root` is the pill, with the icons and words inside it.
+
+A `Chip` outside a `ChipGroup` doesn't work: its `Field.Item` needs the group's field, and Base UI throws an error saying so. A `Segment` outside a `SegmentedControl` does the same.
+
+<Code file="components/ChipGroup/Chip.tsx" name="Icons" />
+
+Both icons are always drawn, stacked in one spot. CSS shows one of them, so the chip is exactly as wide chosen as not. They're Lucide's plus and check, drawn with `currentColor`, so they're always the same color as the words.
+
+## 4. How it looks
+
+Like every component's CSS, it's in `@layer components` and uses only semantic tokens.
+
+<Code file="components/ChipGroup/chip-group.css" name=".chip-group__options" />
+
+The chips wrap into rows `--target-gap` (8px) apart, so a point between two chips belongs to neither. `justify-self: stretch` spreads the row across the group, which otherwise sizes its parts to their content.
+
+<Code file="components/ChipGroup/chip-group.css" name=".chip" />
+
+<Code file="components/ChipGroup/chip-group.css" name=".chip__control" />
+
+The pill is the whole target, so it needs no invisible hit area. Its height is a minimum: `--control-sm` (32px) with a mouse, and `--target-min` (44px) on touch, whichever is bigger. Its width is never less than `--target-min`, so a one-letter chip is still a full target. Its corners are half its one-line height, which makes a one-line chip a full pill; a chip whose words wrap grows taller and keeps the same corners, rather than turning into a lozenge that cuts into its words. Every chip has a `--border-thick` edge in `--border-strong`, which shows against any page at 3:1.
+
+<Code file="components/ChipGroup/chip-group.css" name=".chip__label" />
+
+A long word can break anywhere, so a chip never pushes the page wider than the screen.
+
+### The plus and the check
+
+<Code file="components/ChipGroup/chip-group.css" name=".chip__icons" />
+
+<Code file="components/ChipGroup/chip-group.css" name=".chip__check" />
+
+<Code file='components/ChipGroup/chip-group.css' name='.chip__control[aria-checked="true"] .chip__check' />
+
+Choosing a chip pops its check in: it grows from `--motion-scale` to full size over `--duration-base`, with `--ease-bounce`, while the plus fades out quickly. Unchoosing is quicker: the check fades and shrinks out over `--duration-fast` with `--ease-in`, and the plus fades back in. Only `opacity` and `transform` change, never the chip's size. Under reduced motion, `--motion-scale` is 1 and `--ease-bounce` is a plain ease-out, so it's a fade.
+
+### States
+
+<Code file='components/ChipGroup/chip-group.css' name='.chip__control[aria-checked="true"]' />
+
+A chosen chip is filled with `--action` and its words turn `--on-action`. The check, not only the fill, says it's chosen.
+
+<Code file='components/ChipGroup/chip-group.css' name='.chip__control[aria-checked="true"]:hover:not([data-disabled], [aria-readonly="true"], [data-readonly], [aria-invalid="true"])' />
+
+Hovering a chosen chip darkens its fill and edge, but never an invalid chip's edge: that stays `--danger`. Every hover rule leaves out disabled and read-only chips, which can't change.
+
+<Code file='components/ChipGroup/chip-group.css' name='.chip__control[aria-invalid="true"]' />
+
+An invalid chip's edge turns `--danger`, at the same width, so the chip doesn't change size. The error above the chips says what's wrong in words.
+
+<Code file="components/ChipGroup/chip-group.css" name=".chip__control[data-disabled]" />
+
+A disabled chip dims to half strength. The group's label and description don't: they often say why the chips can't change. Read-only dims nothing, and the note beside the label is its cue.
+
+### Hot dog and Windows Contrast themes
+
+<Code file='components/ChipGroup/chip-group.css' name='[data-theme="hotdog"] .chip__control' />
+
+<Code file='components/ChipGroup/chip-group.css' name='[data-theme="hotdog"] .chip__control:active:not([data-disabled], [aria-readonly="true"], [data-readonly])' />
+
+In hot dog mode, chips have a hard shadow and press into it, like a checkbox's box.
+
+<Code file="components/ChipGroup/chip-group.css" name="@media (forced-colors: active)" />
+
+Windows Contrast themes replace every color with a few system colors. Every chip gets a `ButtonText` edge, and a chosen one is filled with `Highlight` with `HighlightText` words. The browser normally draws a `Canvas` backplate behind text, which would hide those words, so a chosen chip turns that off with `forced-color-adjust: none`, and sets its own focus outline. The `--danger` edge would become the page color and hide the chip, so it goes back to `ButtonText`. A disabled chip is `GrayText`.
+
+## 5. Keyboard, screen readers, and forms
+
+<table>
+  <thead>
+    <tr><th>Key</th><th>What it does</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Tab and Shift+Tab</td><td>Move from chip to chip. Every chip is its own Tab stop, and disabled ones are skipped.</td></tr>
+    <tr><td>Space</td><td>Chooses or unchooses the focused chip.</td></tr>
+    <tr><td>Enter</td><td>Doesn't choose, as on any checkbox.</td></tr>
+    <tr><td>Arrow keys, Home, and End</td><td>Do nothing.</td></tr>
+  </tbody>
+</table>
+
+A screen reader announces the group and its name, then on each chip its words, "checkbox", whether it's checked, and the group's description and error.
+
+<Unstyled>
+  <SkillsForm />
+</Unstyled>
+
+- **Each chosen chip sends `name=value`**, all under the group's name, in page order.
+- **Nothing chosen sends nothing.**
+- **A disabled chip never sends**, chosen or not. Read-only chips do.
+- **Resetting the form** puts back the chips the group started with. [How Checkbox group works](?path=/docs/components-checkbox-group--how-it-works) explains how.
+
+## The whole files
+
+<details>
+<summary><code>ChipGroup.tsx</code></summary>
+
+<Code file="components/ChipGroup/ChipGroup.tsx" />
+
+</details>
+
+<details>
+<summary><code>Chip.tsx</code></summary>
+
+<Code file="components/ChipGroup/Chip.tsx" />
+
+</details>
+
+<details>
+<summary><code>chip-group.css</code></summary>
+
+<Code file="components/ChipGroup/chip-group.css" />
+
+</details>
+
+<details>
+<summary><code>context.ts</code></summary>
+
+<Code file="components/ChipGroup/context.ts" />
+
+</details>
+
+<details>
+<summary><code>index.ts</code></summary>
+
+<Code file="components/ChipGroup/index.ts" />
+
+</details>

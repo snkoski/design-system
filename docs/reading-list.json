@@ -208,6 +208,11 @@
       "group": "components"
     },
     {
+      "id": "chips",
+      "name": "Chips",
+      "group": "components"
+    },
+    {
       "id": "ratings",
       "name": "Ratings",
       "group": "components"
@@ -417,6 +422,13 @@
       ]
     },
     {
+      "title": "APG pattern: Checkbox",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",
+      "topics": [
+        "aria-patterns"
+      ]
+    },
+    {
       "title": "APG pattern: Dialog (modal)",
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
       "topics": [
@@ -547,7 +559,8 @@
       "topics": [
         "checkboxes",
         "radio-buttons",
-        "switches"
+        "switches",
+        "chips"
       ],
       "note": "Switches, plus checkboxes and radio buttons in its macOS section."
     },
@@ -1835,7 +1848,8 @@
       "url": "https://polaris-react.shopify.com/components/selection-and-input/choice-list",
       "system": "polaris",
       "topics": [
-        "radio-buttons"
+        "radio-buttons",
+        "chips"
       ]
     },
     {
@@ -1934,7 +1948,8 @@
       "url": "https://design-system.service.gov.uk/components/checkboxes/",
       "system": "govuk",
       "topics": [
-        "checkboxes"
+        "checkboxes",
+        "chips"
       ]
     },
     {
@@ -2068,7 +2083,8 @@
       "url": "https://designsystem.digital.gov/components/checkbox/",
       "system": "uswds",
       "topics": [
-        "checkboxes"
+        "checkboxes",
+        "chips"
       ]
     },
     {
@@ -2354,7 +2370,8 @@
       "url": "https://carbondesignsystem.com/components/tag/usage/",
       "system": "carbon",
       "topics": [
-        "badges"
+        "badges",
+        "chips"
       ],
       "note": "Twelve colors, under 20 characters, and long text cut off with a tooltip."
     },
@@ -2381,7 +2398,8 @@
       "url": "https://design-system.service.gov.uk/components/tag/",
       "system": "govuk",
       "topics": [
-        "badges"
+        "badges",
+        "chips"
       ],
       "note": "Never a link or button; made lighter because tags were mistaken for buttons."
     },
@@ -2390,7 +2408,8 @@
       "url": "https://designsystem.digital.gov/components/tag/",
       "system": "uswds",
       "topics": [
-        "badges"
+        "badges",
+        "chips"
       ],
       "note": "Static, and announced with a live region when loaded after the page."
     },
@@ -2867,6 +2886,49 @@
       "topics": [
         "wcag",
         "file-inputs"
+      ]
+    },
+    {
+      "title": "Chips",
+      "url": "https://github.com/material-components/material-web/blob/main/docs/components/chip.md",
+      "system": "material",
+      "topics": [
+        "chips"
+      ],
+      "note": "Filter chips are toggle buttons in a toolbar, with a check when chosen. They don't submit with a form."
+    },
+    {
+      "title": "Token",
+      "url": "https://primer.style/product/components/token/",
+      "system": "primer",
+      "topics": [
+        "chips"
+      ]
+    },
+    {
+      "title": "Tag usage",
+      "url": "https://atlassian.design/components/tag/usage",
+      "system": "atlassian",
+      "topics": [
+        "chips"
+      ],
+      "note": "Tags label and categorize; none can be selected."
+    },
+    {
+      "title": "Tag accessibility",
+      "url": "https://carbondesignsystem.com/components/tag/accessibility/",
+      "system": "carbon",
+      "topics": [
+        "chips",
+        "accessibility"
+      ]
+    },
+    {
+      "title": "Tag usage",
+      "url": "https://fluent2.microsoft.design/components/web/react/core/tag/usage",
+      "system": "fluent",
+      "topics": [
+        "chips"
       ]
     },
     {

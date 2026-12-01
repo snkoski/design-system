@@ -1,0 +1,181 @@
+/* ChipGroup and Chip: the row of chips, and each chip. The wrapper, label, and description are shared with the other groups
+   in internal/choice-group.css and field.css (.choice-group, .choice-group__group, .field-label, .field-description), and
+   the error is .field-error. A chip doesn't use internal/choice.css: that's a box, circle, or track beside its label, and
+   nearly everything about a chip differs. Where the group sits (margin, width) is the layout's job. */
+@layer components {
+  /* The chips wrap into rows, target-gap apart, across the group's full width */
+  .chip-group__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--target-gap);
+    justify-self: stretch;
+    min-width: 0;
+  }
+
+  .chip {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* The pill. It's the whole target: at least control-sm tall, and never less than target-min either way, so it needs
+     no invisible hit area. A minimum, not a height, so a long label wraps and the chip grows. Its corners are half its
+     one-line height, so a one-line chip is a full pill and a wrapped one keeps the same corners. */
+  .chip__control {
+    --chip-height: max(var(--control-sm), var(--target-min));
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    min-width: var(--target-min);
+    min-height: var(--chip-height);
+    max-width: 100%;
+    padding-block: calc(var(--space-1) / 2);
+    padding-inline: var(--space-3);
+    border: var(--border-thick) solid var(--border-strong); /* the 3:1 edge; a chosen chip's is action, also checked at 3:1 */
+    border-radius: calc(var(--chip-height) / 2);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    font-weight: 400;
+    line-height: var(--leading-control);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .chip__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The plus and the check share one cell, so the chip is as wide chosen as not. Only one shows. */
+  .chip__icons {
+    display: grid;
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+  .chip__icons > svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    stroke-width: var(--icon-stroke);
+  }
+
+  .chip__control:hover:not([data-disabled], [aria-readonly="true"], [data-readonly]) {
+    background: var(--surface-hover);
+  }
+
+  .chip__control:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Chosen: filled, with the check, which is what says so besides the fill */
+  .chip__control[aria-checked="true"] {
+    border-color: var(--action);
+    background: var(--action);
+    color: var(--on-action);
+  }
+  .chip__control[aria-checked="true"]:hover:not([data-disabled], [aria-readonly="true"], [data-readonly]) {
+    background: var(--action-hover);
+  }
+  /* A hovered invalid chip keeps its danger edge */
+  .chip__control[aria-checked="true"]:hover:not([data-disabled], [aria-readonly="true"], [data-readonly], [aria-invalid="true"]) {
+    border-color: var(--action-hover);
+  }
+
+  /* Invalid: the danger edge at the same width, so the chip doesn't change size. The error's words say what's wrong. */
+  .chip__control[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  /* Read-only: full strength, and the "Read only" note beside the group's label is the cue (ReadOnlyNote) */
+  .chip__control[aria-readonly="true"],
+  .chip__control[data-readonly] {
+    cursor: default;
+  }
+
+  /* Disabled: the chip dims, not the group's label or description */
+  .chip__control[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* Unchoosing: the check fades and shrinks out quickly, and the plus fades back in */
+  .chip__plus {
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+  .chip__check {
+    opacity: 0;
+    transform: scale(var(--motion-scale));
+    transition:
+      opacity var(--duration-fast) var(--ease-in),
+      transform var(--duration-fast) var(--ease-in);
+  }
+
+  /* Choosing: the check pops in, and the plus fades out quickly */
+  .chip__control[aria-checked="true"] .chip__plus {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-in);
+  }
+  .chip__control[aria-checked="true"] .chip__check {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-bounce);
+  }
+
+  /* Hot dog mode: a hard shadow to press into */
+  [data-theme="hotdog"] .chip__control {
+    box-shadow: var(--shadow-sm);
+  }
+  [data-theme="hotdog"] .chip__control:active:not([data-disabled], [aria-readonly="true"], [data-readonly]) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  /* Windows Contrast themes: system colors */
+  @media (forced-colors: active) {
+    .chip__control {
+      border-color: ButtonText;
+      background: Canvas;
+      color: ButtonText;
+    }
+    /* The danger edge outranks the rule above, and forced colors would draw it in the page color, hiding the chip */
+    .chip__control[aria-invalid="true"] {
+      border-color: ButtonText;
+    }
+    /* The browser draws a Canvas backplate behind text, which would hide HighlightText on Highlight. Turning that off
+       keeps the system colors below, so the outline needs one too. The hover rules are repeated, or their fill wins. */
+    .chip__control[aria-checked="true"],
+    .chip__control[aria-checked="true"]:hover:not([data-disabled], [aria-readonly="true"], [data-readonly]),
+    .chip__control[aria-checked="true"]:hover:not([data-disabled], [aria-readonly="true"], [data-readonly], [aria-invalid="true"]) {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .chip__control[aria-checked="true"]:focus-visible {
+      outline-color: CanvasText;
+    }
+    .chip__control[data-disabled] {
+      opacity: 1;
+      border-color: GrayText;
+      color: GrayText;
+    }
+    .chip__control[data-disabled][aria-checked="true"] {
+      border-color: GrayText;
+      background: GrayText;
+      color: Canvas;
+    }
+  }
+}

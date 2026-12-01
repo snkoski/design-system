@@ -29,6 +29,7 @@ Every code block on this page is read from the real files when the page loads, s
     <tr><td><code>CheckboxGroup/context.ts</code></td><td>What the group tells each checkbox inside it.</td></tr>
     <tr><td><code>CheckboxGroup/index.ts</code></td><td>What the package exports: <code>CheckboxGroup</code> and its props type, <code>CheckboxGroupProps</code>.</td></tr>
     <tr><td><code>Checkbox/Checkbox.tsx</code></td><td>Each option. In a group, it reads the context and renders <code>Field.Item</code> instead of a field of its own (section 3).</td></tr>
+    <tr><td><code>internal/useResettableValues.ts</code></td><td>Keeps the ticked values, and puts them back when the form is reset (section 5).</td></tr>
     <tr><td><code>internal/FieldError.tsx</code>, <code>internal/warn.ts</code>, and <code>internal/cx.ts</code></td><td>The shared error message, dev warnings, and class joining, explained on <a href="?path=/docs/components-checkbox--how-it-works">How Checkbox works</a>.</td></tr>
   </tbody>
 </table>
@@ -188,10 +189,11 @@ It runs top to bottom on every render:
 
 1. **Build the context.** `hasAllValues` is whether `allValues` was passed. `useMemo` keeps the same context object until `readOnly` or `hasAllValues` changes. Every option reads the context, and React re-renders all of them whenever its value is a new object, so a new object on every render would re-render every option for nothing.
 2. **Warn if it has no name**, with the shared `warnIfUnnamed`.
-3. **Make it one field.** `Field.Root` takes `name`, `disabled`, and `invalid`, and every option inside shares them.
-4. **Make the group.** `Fieldset.Root` is rendered as `BaseCheckboxGroup`, which gets the rest of the props: `value`, `defaultValue`, `onValueChange`, `allValues`, and anything else, such as `data-testid`. `ref` goes there too, so it reaches the element with `role="group"`.
-5. **The label**, only when there is one. With only an `aria-label`, there's no legend, and `aria-label` names the group directly.
-6. **The description, the error, and the options.** The error comes after the description and before the options, inside the group, and shows while `invalid` is true. The options sit inside the context provider, so every `Checkbox` among them knows it's in a group.
+3. **Keep the value.** `useResettableValues` holds the ticked values when you don't control the group, and gives back `shown`: your `value` if you pass one, or its own. `handleValueChange` updates its own value, then calls your `onValueChange`. Section 5 explains why the group keeps the value itself rather than leave it to Base UI.
+4. **Make it one field.** `Field.Root` takes `name`, `disabled`, and `invalid`, and every option inside shares them. It also gets `groupRef`, an internal ref the reset helper uses to find the form.
+5. **Make the group.** `Fieldset.Root` is rendered as `BaseCheckboxGroup`, which always gets `shown` as its `value`, `handleValueChange` as its `onValueChange`, and the rest of the props: `allValues`, and anything else, such as `data-testid`. `ref` goes there too, so it reaches the element with `role="group"`.
+6. **The label**, only when there is one. With only an `aria-label`, there's no legend, and `aria-label` names the group directly.
+7. **The description, the error, and the options.** The error comes after the description and before the options, inside the group, and shows while `invalid` is true. The options sit inside the context provider, so every `Checkbox` among them knows it's in a group.
 
 `readOnly` isn't a prop of Base UI's `CheckboxGroup`, so it goes through the context: each option reads it and becomes read-only itself.
 
@@ -291,6 +293,25 @@ Moving into the group, a screen reader can announce the group and its name from 
 - **Nothing ticked sends nothing.** There's no empty entry, so a server should read a missing name as an empty list.
 - **Disabled options never send**, ticked or not, and nor does anything in a disabled group. Read-only options do send.
 - **The "select all" box never sends**, because it has no name.
+- **Resetting the form** puts back the options the group started with. The next section explains how.
+
+### Following a form reset
+
+A form's Reset button (`<button type="reset">`) puts every field back as it was when the page loaded. For a checkbox, the browser does this to the hidden input: it sets `checked` back to what it was at first. But the box you see is a `<span>` drawn from Base UI's state, and a reset doesn't tell Base UI anything. Left alone, the boxes would keep showing the last choice while the form sent the first one, and since an unticked option's hidden input has an empty `value`, it could even send an empty entry.
+
+So the group never leaves its value to Base UI. It always passes `value`, from the shared `useResettableValues`, and the helper listens for the form's `reset` event:
+
+<Code file="internal/useResettableValues.ts" name="useResettableValues" />
+
+- **It finds the form** from `groupRef`, the group's own wrapper, with `closest("form")`. Outside a form, it does nothing. The group has no `form` prop, so it's always inside the form it belongs to.
+- **It waits.** The `reset` event fires before the browser resets the fields, so the work runs in a `setTimeout` of 0, once the browser has finished. It listens in `useLayoutEffect`, so a reset straight after the group first appears is still heard.
+- **A cancelled reset changes nothing.** A page can ask "Discard your changes?" and call `preventDefault()` on the `reset` event when the answer is no. The browser then leaves the fields alone, and so does the helper. It checks `event.defaultPrevented` once the timer runs, not when the event arrives, so a page's listener added after the helper's still counts.
+- **An uncontrolled group goes back to `defaultValue`**, or to nothing without one. It reads the current `defaultValue` through a ref, so if the page changed it since, the reset uses the new one. `flushSync` makes React draw the boxes at once, before the next step reads them.
+- **A controlled group keeps `value`.** The page owns it, so a reset doesn't change it. A page that wants to clear it listens for the form's `reset` itself.
+- **Then each hidden input copies its box.** Base UI renders each box's hidden input straight after it, so the input's `previousElementSibling` is its box, and the input is `checked` exactly when the box's `aria-checked` is `"true"`. This is what fixes the form's data when a controlled value doesn't match what the page first loaded with, and it covers the "select all" box too.
+- **`onValueChange` isn't called.** Nobody chose anything.
+
+The forms demo above has a Reset form button to try it.
 
 ## The whole files
 

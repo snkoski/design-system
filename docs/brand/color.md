@@ -16,7 +16,7 @@ Components are drawn in black, white, and grays, with one exception: a rating's 
 
 - Page ground is `bg`. Cards, menus, dialogs, and inputs sit on `surface`.
 - All body text is `ink`; secondary text is `ink-muted`. Both pass AA on `bg`, `surface`, `surface-tint`, and `surface-hover` in every theme.
-- Controls: `action` fills a primary button, a ticked checkbox, a selected radio, and an on switch, with `on-action` for the label or mark on it and `action-hover` on hover and press. Near black in light and hot dog, near white in dark.
+- Controls: `action` fills a primary button, a ticked checkbox, a selected radio, an on switch, and a chosen chip (its edge too), with `on-action` for the label or mark on it and `action-hover` on hover and press. Near black in light and hot dog, near white in dark.
 - Hover: `surface-hover`, a light gray (dark gray in dark mode), for secondary and ghost buttons and unchecked choice controls.
 - Tracks: a segmented control's options sit on `track`, a gray with no visible edge, and hover in `track-hover`. The chosen option is a rounded `surface` highlight with an `ink` border, set `segment-inset` inside the option so a little of the track shows around it; hovering an option draws the same rounded shape in `track-hover`. Meter and Progress draw their bar as a `track` with an `action` fill (or a status color, for a Meter's tone).
 - Brand: `brand` for bands and panels in a layout, with `on-brand` text. Never white text on `brand`. Highlighted panels and callouts use `surface-tint`.

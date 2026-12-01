@@ -43,7 +43,8 @@ export function RequiredServices() {
 
 /**
  * A group with a "select all" box and a disabled option, and what the form would send: one entry per ticked option,
- * all under the group's name. The parent box and the disabled option never send.
+ * all under the group's name. The parent box and the disabled option never send. Resetting the form puts back the
+ * options it started with.
  */
 export function ServicesForm() {
   const form = useRef<HTMLFormElement>(null);
@@ -52,10 +53,10 @@ export function ServicesForm() {
   return (
     <div className="explain">
       <p className="explain__note">
-        Tick and untick the options, or use "All services". Under them is what the form would send right now, read
-        with <code>new FormData(form)</code>.
+        Tick and untick the options, or use "All services", then reset the form. Under them is what the form would
+        send right now, read with <code>new FormData(form)</code>.
       </p>
-      <form ref={form} onSubmit={(event) => event.preventDefault()}>
+      <form ref={form} className="checkbox-demo__form" onSubmit={(event) => event.preventDefault()}>
         <CheckboxGroup
           label="Services"
           name="services"
@@ -69,6 +70,9 @@ export function ServicesForm() {
             Writing (fully booked)
           </Checkbox>
         </CheckboxGroup>
+        <Button type="reset" variant="secondary">
+          Reset form
+        </Button>
       </form>
       <Entries entries={entries} />
       <p className="explain__readout">

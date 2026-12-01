@@ -1,4 +1,4 @@
-/* CheckboxGroup: what's its own. The wrapper, label, description, and the stack of options are shared with RadioGroup
+/* CheckboxGroup: what's its own. The wrapper, label, description, and the stack of options are shared with the other groups
    in internal/choice-group.css and field.css (.choice-group and its parts, .field-label, .field-description). Each option is a
    Checkbox and styles itself. Where the group sits (margin, width) is the layout's job. */
 @layer components {

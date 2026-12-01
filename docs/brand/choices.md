@@ -7,7 +7,8 @@ When people pick from a set of options, how many there are and whether they need
 | `RadioGroup` | One choice from two to five options, when seeing them all side by side helps people choose | "How should we contact you?": Email, Phone, Post |
 | `SegmentedControl` | One choice from two to five short options, usually switching a view or a setting right away | "Show": List, Board |
 | `NativeSelect` | One choice from more options than fit comfortably on screen, or where space is tight | "Status": Saved, Applied, Interview, Offer, Rejected |
-| `CheckboxGroup` | Any number of choices, including none | "Skills": TypeScript, React, CSS |
+| `CheckboxGroup` | Any number of choices, including none, from a few options or ones with long labels | "Send me": Job alerts, Weekly digest, Product news |
+| `ChipGroup` | Any number of choices, including none, from many short options, where a list of checkboxes would be too tall | "Skills": TypeScript, React, CSS, and a dozen more |
 | `Switch` or `Checkbox` | One thing on or off | "Email me about new jobs" |
 | `Rating` | One score on a short scale where more is better, with no words for each step | "Interest": 1 to 5 stars |
 | `RatingSlider` | The same, in half or quarter stars, set by dragging or clicking | "Your rating": 3.5 of 5 |
@@ -29,3 +30,13 @@ When people pick from a set of options, how many there are and whether they need
 - An optional select with a placeholder can be cleared by choosing the placeholder again. A required one fails the form's check while the placeholder is chosen.
 - It can't be read-only yet (browsers ignore `readonly` on a select). To show a value that can't be changed, use `disabled`, or show the value as text.
 - To search a very long list (hundreds of options), people need a combobox, where they type to filter (not built yet).
+
+## ChipGroup
+
+- **Chips are checkboxes**, drawn as pills that wrap into rows. Screen readers announce each one as a checkbox, each is a Tab stop, and Space chooses it. Each chosen chip submits its value with the form.
+- **Use them for many short options**: about six to thirty, each one to three words, like skills, tags, or filters. For a few options, or labels that need a second line or a description, use a `CheckboxGroup`.
+- **Keep labels short.** A label that wraps still works, but a row of short chips is what makes them quick to scan.
+- **Order them** the way people expect. Use alphabetical order only when there's no natural one, as for a list of skills.
+- **When at least one is needed**, say "(required)" in the group's label, check the value when the form is sent, and set `invalid` and `error`.
+- **Not for actions.** A chip chooses something; a button does something. Don't use a chip to open a dialog, run a search, or delete anything.
+- **Not for values people add and remove**, like the recipients of an email. That's a tag (not built yet).

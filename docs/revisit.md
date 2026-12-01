@@ -149,7 +149,7 @@ Raised while reviewing the iconography guidance (2026-10-22).
 
 ## Hot dog's pressed shadow on a black button
 
-**Today:** in hot dog mode, a primary button is now black with a black hard shadow, so the shadow reads as a thicker edge on the bottom and right rather than a separate shape. Pressing still moves the button into it. Secondary buttons, checkboxes, and switches are white or black with the same black shadow.
+**Today:** in hot dog mode, a primary button is now black with a black hard shadow, so the shadow reads as a thicker edge on the bottom and right rather than a separate shape. Pressing still moves the button into it. Secondary buttons, checkboxes, switches, and chips are white or black with the same black shadow, so a chosen chip is black on black too.
 
 **Why it's in question:** before, the shadow stood out against a ketchup button. Hot dog mode is the one place where the brand is the joke, so a ketchup or mustard shadow could bring the theme's color back to its controls without making them brand-colored.
 
