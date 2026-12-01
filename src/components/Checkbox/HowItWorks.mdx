@@ -29,7 +29,7 @@ Checkbox doesn't write its own keyboard handling, focus management, or ARIA. It'
     <tr><td><code>internal/choice.css</code> and <code>internal/field.css</code></td><td>The look Checkbox shares with Radio and Switch: the row, the label, the box's edge and fill, the hit area, every state, the mark's motion, hot dog mode, and Windows Contrast themes (<code>choice.css</code>), and the description every form control shares (<code>field.css</code>). Part of the published stylesheet.</td></tr>
     <tr><td><code>Checkbox/index.ts</code></td><td>What the package exports: <code>Checkbox</code> and its props type, <code>CheckboxProps</code>.</td></tr>
     <tr><td><code>CheckboxGroup/context.ts</code></td><td>How a checkbox knows it's inside a <a href="?path=/docs/components-checkbox-group--how-it-works">Checkbox group</a>, and what the group tells it.</td></tr>
-    <tr><td><code>internal/FieldError.tsx</code> and <code>internal/field-error.css</code></td><td>The error message every form control shows: an icon and words. Shared, and not exported from the package.</td></tr>
+    <tr><td><code>internal/FieldError.tsx</code>, <code>internal/ErrorIcon.tsx</code>, and <code>internal/field-error.css</code></td><td>The error message every form control shows: an icon and words. Shared, and not exported from the package.</td></tr>
     <tr><td><code>internal/ReadOnlyNote.tsx</code> and <code>internal/read-only-note.css</code></td><td>The "Read only" note, with a lock, that every form control shows beside its label when it's read-only. Shared, and not exported.</td></tr>
     <tr><td><code>internal/warn.ts</code></td><td>Development warnings, such as a checkbox with no accessible name. Shared, and not exported.</td></tr>
     <tr><td><code>internal/cx.ts</code></td><td>Joins class names. Shared, and not exported.</td></tr>
@@ -232,11 +232,11 @@ Every form control in the system (Checkbox, CheckboxGroup, Switch, Radio group, 
 
 <Code file="internal/FieldError.tsx" name="FieldError" />
 
-<Code file="internal/FieldError.tsx" name="ErrorIcon" />
+<Code file="internal/ErrorIcon.tsx" name="ErrorIcon" />
 
 - **It's Base UI's `Field.Error`**, so Base UI gives it an id and adds that id to the control's `aria-describedby`, but only while it shows. A screen reader reads the error after the control's name and state.
 - **`match` decides when it shows.** Each control passes its `invalid` prop. When `match` is `true`, Base UI always shows the message. Otherwise, Base UI would only show it if its own validation had failed, and these components don't use Base UI's validation. So in practice, `invalid` alone decides. A unit test checks the error is hidden when the checkbox is valid.
-- **An icon and words.** The error is never only a red border. The icon is a warning triangle, Lucide's triangle-alert, drawn here because Lucide is only a development dependency. It's `aria-hidden`, because the words carry the meaning.
+- **An icon and words.** The error is never only a red border. The icon is a warning triangle, Lucide's triangle-alert, drawn in `internal/ErrorIcon.tsx` (shared with ErrorSummary's heading) because Lucide is only a development dependency. It's `aria-hidden`, because the words carry the meaning.
 - **A hidden "Error:".** A control reads its description and its error one after the other, so without it a screen reader user can't tell where the hint ends and the problem starts. Sighted people already have the red, the icon, and the position, so the word is hidden from view but not from screen readers. The space after it is its own text node, between the two `<span>`s: a space inside the prefix would be trimmed when the parts are joined, and read as "Error:Enter".
 - **`className`** is the control's own class for this part, such as `checkbox__error`, added next to `field-error`. The shared CSS draws it, and the control's CSS only places it.
 
@@ -559,6 +559,13 @@ Two props reach the hidden input for layouts that need them. `form` takes the id
 <summary><code>internal/FieldError.tsx</code></summary>
 
 <Code file="internal/FieldError.tsx" />
+
+</details>
+
+<details>
+<summary><code>internal/ErrorIcon.tsx</code></summary>
+
+<Code file="internal/ErrorIcon.tsx" />
 
 </details>
 

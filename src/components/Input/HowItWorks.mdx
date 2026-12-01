@@ -25,7 +25,7 @@ Input is a thin layer over [Base UI](https://base-ui.com), an unstyled React lib
     <tr><td><code>input.css</code></td><td>The look that's Input's own: the field's height, the icons, and the large size's height. It only uses design tokens.</td></tr>
     <tr><td><code>src/internal/text-field.css</code> and <code>field.css</code></td><td>The look Input shares with TextArea: the wrapper, the field, its edge, every state, hot dog mode, and Windows high contrast (<code>text-field.css</code>), and the label and help text every form control shares (<code>field.css</code>). Not components, but part of the published stylesheet.</td></tr>
     <tr><td><code>index.ts</code></td><td>What the package exports: <code>Input</code> and the <code>InputProps</code>, <code>InputSize</code>, and <code>InputType</code> types.</td></tr>
-    <tr><td><code>src/internal/FieldError.tsx</code> and <code>field-error.css</code></td><td>The error message every form control shares: an icon and words. Not exported.</td></tr>
+    <tr><td><code>src/internal/FieldError.tsx</code>, <code>ErrorIcon.tsx</code>, and <code>field-error.css</code></td><td>The error message every form control shares: an icon and words. Not exported.</td></tr>
     <tr><td><code>src/internal/warn.ts</code> and <code>cx.ts</code></td><td>A development warning for an input with no name, and a helper that joins class names. Not exported.</td></tr>
     <tr><td><code>Input.test.tsx</code> and <code>Input.stories.tsx</code></td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
   </tbody>
@@ -353,5 +353,12 @@ In forced colors mode (Windows Contrast themes), the browser replaces the page's
 <summary><code>src/internal/FieldError.tsx</code></summary>
 
 <Code file="internal/FieldError.tsx" />
+
+</details>
+
+<details>
+<summary><code>src/internal/ErrorIcon.tsx</code></summary>
+
+<Code file="internal/ErrorIcon.tsx" />
 
 </details>

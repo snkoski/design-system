@@ -65,7 +65,8 @@ scripts/build-tokens.mjs     generates src/styles/tokens.css and src/styles/tail
 scripts/copy-css.mjs         writes the published CSS into dist/
 src/styles/                  index.css (layer order and imports), base.css, fonts.css, generated CSS
 src/components/<Name>/       Name.tsx, name.css, Name.test.tsx, Name.stories.tsx, index.ts
-src/internal/                pieces several components share (cx, FieldError and field-error.css, ReadOnlyNote and
+src/internal/                pieces several components share (cx, FieldError and field-error.css, ErrorIcon (the warning icon
+                             FieldError and ErrorSummary draw), ReadOnlyNote and
                              read-only-note.css, SpinnerGraphic and spinner-graphic.css, bar.ts and bar.css for the look Meter and
                              Progress share, useLoadingAnnouncement, warn, usePortalScope for popups, useMergedRef for a component that
                              needs its own element and also forwards `ref`, useResettableValues for a group of
