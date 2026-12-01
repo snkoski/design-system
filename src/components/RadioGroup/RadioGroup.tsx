@@ -56,6 +56,11 @@ interface OwnProps {
   readOnly?: boolean;
   /** The id of a `<form>` to submit with, when the group sits outside that form. */
   form?: string;
+  /**
+   * The id of the element with the `radiogroup` role, so a link can reach the group, such as an error summary's. A summary's link
+   * focuses the group's Tab stop.
+   */
+  id?: string;
   /** Applied to the outer wrapper, so it's the place for layout classes such as margin. */
   className?: string;
   /** Reaches the element with the radiogroup role. */

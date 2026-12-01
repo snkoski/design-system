@@ -172,7 +172,7 @@ A group needs a name a screen reader can announce, so the type requires a visibl
 
 <Code file="components/CheckboxGroup/CheckboxGroup.tsx" name="CheckboxGroupProps" />
 
-The rest of the props come from Base UI's `CheckboxGroup`, minus `className` (here it goes on the outer wrapper), `render` (which would swap the group element for another), and `aria-label` (which `Labelled` types).
+The rest of the props come from Base UI's `CheckboxGroup`, minus `className` (here it goes on the outer wrapper), `render` (which would swap the group element for another), and `aria-label` (which `Labelled` types). `id` is declared too, though Base UI's props already carry it, so Storybook shows it: it lands on the group element, where a link such as an error summary's can reach the whole group.
 
 <details>
 <summary><code>OwnProps</code>, every prop this component documents</summary>

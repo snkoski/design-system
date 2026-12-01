@@ -118,6 +118,18 @@ describe("Rating", () => {
       expect(container.firstElementChild).toHaveClass("rating", "mt-4");
     });
 
+    it("puts its id on the group element, keeping the group's name, description, and error", () => {
+      render(
+        <Rating label="Interest" id="field-rating" description="How keen you are on this job." invalid error="Choose a rating." />,
+      );
+      const group = getGroup();
+      expect(group).toHaveAttribute("id", "field-rating");
+      expect(document.getElementById("field-rating")).toBe(group);
+      expect(group).toHaveAccessibleName("Interest");
+      expect(group).toHaveAccessibleDescription(expect.stringContaining("How keen you are on this job."));
+      expect(group).toHaveAccessibleDescription(expect.stringContaining("Choose a rating."));
+    });
+
     it("passes other props through to the radio group", () => {
       render(<Rating label="Interest" data-testid="interest" />);
       expect(screen.getByTestId("interest")).toBe(getGroup());
@@ -994,6 +1006,10 @@ describe("Rating", () => {
   });
 
   describe("types", () => {
+    it("takes an id for links to the group", () => {
+      expectTypeOf<RatingProps["id"]>().toEqualTypeOf<string | undefined>();
+    });
+
     it("requires a visible label or an aria-label", () => {
       expectTypeOf<{ label: string }>().toExtend<RatingProps>();
       expectTypeOf<{ "aria-label": string }>().toExtend<RatingProps>();

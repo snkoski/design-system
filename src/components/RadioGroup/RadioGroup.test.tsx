@@ -83,6 +83,20 @@ describe("RadioGroup", () => {
       expect(container.firstElementChild).toHaveClass("radio-group", "mt-4");
     });
 
+    it("puts its id on the group element, keeping the group's name, description, and error", () => {
+      render(
+        <RadioGroup label="Plan" id="field-radiogroup" description="Pick the plan that fits your team." invalid error="Choose a plan.">
+          {options}
+        </RadioGroup>,
+      );
+      const group = getGroup();
+      expect(group).toHaveAttribute("id", "field-radiogroup");
+      expect(document.getElementById("field-radiogroup")).toBe(group);
+      expect(group).toHaveAccessibleName("Plan");
+      expect(group).toHaveAccessibleDescription(expect.stringContaining("Pick the plan that fits your team."));
+      expect(group).toHaveAccessibleDescription(expect.stringContaining("Choose a plan."));
+    });
+
     it("passes other props through to the group element", () => {
       render(
         <RadioGroup label="Plan" data-testid="plan">
@@ -885,6 +899,10 @@ describe("RadioGroup", () => {
   });
 
   describe("types", () => {
+    it("takes an id for links to the group", () => {
+      expectTypeOf<RadioGroupProps["id"]>().toEqualTypeOf<string | undefined>();
+    });
+
     it("requires a visible label or an aria-label", () => {
       expectTypeOf<{ label: string }>().toExtend<RadioGroupProps>();
       expectTypeOf<{ "aria-label": string }>().toExtend<RadioGroupProps>();

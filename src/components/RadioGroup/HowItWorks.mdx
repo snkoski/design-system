@@ -172,7 +172,7 @@ The props are three types joined with `&`:
 
 - **`Labelled`**, which makes sure the group has a name (below).
 - **`OwnProps`**, every prop RadioGroup documents itself, with a comment that Storybook shows in the props table. Most are Base UI's, declared again here because Storybook's props table leaves out props inherited from packages in `node_modules`. It's in the whole file at the end of this page.
-- **Base UI's RadioGroup props, minus some.** `className` (Base UI's can be a function; this one is a string), `render` (RadioGroup uses it itself), `aria-label` (`Labelled` owns it), and `inputRef` (a ref to one hidden input; Radio has its own), and every prop `OwnProps` declares again. Everything left, such as `onBlur` or `data-*` attributes, passes through.
+- **Base UI's RadioGroup props, minus some.** `className` (Base UI's can be a function; this one is a string), `render` (RadioGroup uses it itself), `aria-label` (`Labelled` owns it), and `inputRef` (a ref to one hidden input; Radio has its own), and every prop `OwnProps` declares again. Everything left, such as `onBlur` or `data-*` attributes, passes through. `id` lands on the element with the radiogroup role, so a link such as an error summary's can reach the whole group.
 
 An **accessible name** is what a screen reader says a control is called. The props type won't compile without one:
 
