@@ -69,7 +69,8 @@ src/internal/                pieces several components share (cx, FieldError and
                              FieldError and ErrorSummary draw), ReadOnlyNote and
                              read-only-note.css, SpinnerGraphic and spinner-graphic.css, bar.ts and bar.css for the look Meter and
                              Progress share, useLoadingAnnouncement, warn, usePortalScope for popups, useMergedRef for a component that
-                             needs its own element and also forwards `ref`, useResettableValues for a group of
+                             needs its own element and also forwards `ref`, focusField (scrolls a field's label into
+                             view and focuses its control, for ErrorSummary's links), useResettableValues for a group of
                              checkboxes and useResettableValue for a group of radios to follow a form reset, star.ts
                              (the star Rating and RatingSlider draw), ratingColor.ts (the color prop they share),
                              dates.ts and Calendar
