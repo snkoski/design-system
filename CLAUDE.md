@@ -88,6 +88,7 @@ scripts/look.mjs             pnpm look: a component's stories, screenshots, and 
 vitest.config.ts             two projects: `unit` (jsdom) and `storybook` (Chromium)
 docs/brand/                  the brand book, one Markdown file per topic
 docs/revisit.md              decisions to come back to, and open questions
+docs/stories-with-play.md    the stories whose play function moves the page when opened, to decide on (see revisit.md)
 docs/reading-list.json       articles and design system pages to read later: the only place links are added
 docs/reading-list.md, .html  generated from the JSON by scripts/build-reading-list.mjs (pnpm reading-list); never edit
 src/date-locales.ts          the package's second entry point, `design-system/date-locales`: date-fns's locales,

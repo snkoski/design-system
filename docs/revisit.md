@@ -413,3 +413,14 @@ Decided for now on 2026-12-01.
 **To decide:** when a page uses form actions with ErrorSummary: test the effect pattern in a story, and document it in `forms.md`, or have `focus()` wait for the next change to `items` instead.
 
 Raised while reviewing ErrorSummary (2026-12-01).
+
+## Stories that move when you open them
+
+**Today:** a story's `play` function runs as soon as the story opens in Storybook. 54 visible stories click, type, or press keys when opened (DatePicker's open their calendar, RatingSlider's fill their stars), and 22 more flash touch sizes for a moment while they measure. `docs/stories-with-play.md` lists them all, by component. CLAUDE.md's Testing section has a way to split one: the story you open shows the component at rest, and a hidden `<Story>Test` twin (`tags: ["!dev", "!autodocs"]`) holds the play function, still run by `pnpm test` and `pnpm look`. Only ErrorSummary's InAForm, LinksToEveryField, and HandOff are split so far.
+
+**Why it's in question:** seeing a story move on its own is distracting when you only want to look at the component. But some play functions show a behavior worth watching, such as a keyboard sequence, and splitting every one doubles the number of stories.
+
+**To decide:** go through `docs/stories-with-play.md` and pick, story by story, which to split. Then split them, and delete this entry and that page.
+
+Raised while building ErrorSummary (2026-12-01).
+
