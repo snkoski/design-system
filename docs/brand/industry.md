@@ -229,10 +229,25 @@ Most systems stretch one progress bar to cover both jobs; only Spectrum and Appl
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Mark required or optional | Optional | Required | Required (asterisk) | The minority | Optional | Required (asterisk) | **Optional, no asterisks** |
 | When to validate | On submit | On submit | As you type | On leaving a field | On leaving a field | — | **On submit, then as you type** |
-| Error summary | Always | 3+ errors | — | — | — | — | **2+ errors** |
+| Error summary | Always | 3+ errors | — | — | Long or complex forms (a banner) | — | **2+ errors** |
 | Where an inline error goes | Above the field | Below the field | Below the field | Below the field | Below the field | Above the field | **Above the field** |
 | Disable submit button | No | No | No | Short forms only | — | — | **No** |
 | Placeholder as label | No | No | — | — | No essential info | — | **No** |
+
+## Error summaries
+
+| System | Component | Shown when | Heading | Focus on submit | A link's click | A group's link goes to | Changes as errors are fixed | Look |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GOV.UK | Error summary | Every failed submit, even with one error | "There is a problem", `h2` | Yes: its script focuses the summary; `role="alert"` on an inner element, apart from the focused one; `disableAutoFocus` turns it off | Its script scrolls the label or legend to the top, then focuses the input | The first radio or checkbox; the scroll goes to the legend | Not stated (the page reloads) | A 5px red edge, bold red links |
+| Primer | No component: a critical Banner, in the Forms pattern | Optional at 3+ errors; otherwise focus the first invalid field | The Banner's `h2` (h2–h6) | Yes; "Live regions should not be used for form validation" | Focuses the field | Not stated | Not stated | A red edge, a light red fill, a stop icon |
+| Fluent 2 | MessageBar (error), at the top of the form | On submit | Not stated | Yes; error bars are assertive live regions | Doesn't list each field | — | Not stated | Not stated |
+| Polaris | No component: a critical Banner, for long or complex forms | Long or complex forms | Optional ("To save this product, make 2 changes:") | Yes; `role="alert"` | Its example's items aren't links | — | Not stated | Red, with the critical icon |
+| Spectrum | No component: an in-line alert that sums up the errors | Several errors | "Unable to submit" | `autoFocus`; `role="alert"` | No links: "Don't point out each and every field" | — | "Persists until all errors have been resolved" | The negative variant |
+| WAI (tutorial, G139, SCR32, ARIA19) | A list of errors | On submit | "There are 2 errors in this form" | The tutorial focuses the first invalid field; SCR32 the heading | Links to each field's `id`; SCR32's script focuses the field | Not stated | — | — |
+| USWDS, Atlassian, Carbon, Material 3, Apple, shadcn/ui | None (USWDS closed its "Add error summary" issue in 2026 as not planned) | — | — | — | — | — | — | — |
+| **Sherbet** | **ErrorSummary** | **2+ errors; with one, that field takes focus** | **"There was a problem", `h2` (props for its words and h2–h6)** | **Yes, its heading, when it appears and when the page calls `focus()`; no live region** | **Like GOV.UK: scroll the field's label and error into view, then focus** | **The group's Tab stop: the chosen radio or star, else the first option** | **No: the errors from the last submit** | **A `danger` edge, the warning icon, `ink` links** |
+
+Every system with one puts it at the top and keeps an error next to each field too. They split on when it shows: GOV.UK always, Primer at 3 or more, Spectrum with several, and Sherbet at 2 or more, since one error only repeats the message beside its field. They split on live regions as well: GOV.UK, Polaris, Fluent, and Spectrum add `role="alert"` or an assertive live region, while Primer forbids them for validation. Sherbet moves focus to the summary's heading and adds no live region: a focused heading is announced by every screen reader, and many screen readers miss text that arrives together with its live region, as this summary's would. Only GOV.UK and Primer link each error to its field, and only GOV.UK says what a click does; Sherbet follows it. Its heading is in the past tense, "There was a problem", since it describes the submit that just failed. Spectrum leaves the fields out on purpose, for security. Sherbet's summary keeps the errors from the last submit while the errors beside the fields re-check as they change, so the list never shrinks above the field being typed in.
 
 ## Selects
 
@@ -467,3 +482,10 @@ Most of the compared systems have no rating at all. Those that do, and the libra
 - [MUI Rating](https://mui.com/material-ui/react-rating/) and its [API](https://mui.com/material-ui/api/rating/)
 - [Ant Design Rate](https://ant.design/components/rate)
 - [WAI-ARIA APG: rating radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/examples/radio-rating/) and [rating slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/examples/slider-rating/)
+- [GOV.UK Error summary](https://design-system.service.gov.uk/components/error-summary/), its [validation pattern](https://design-system.service.gov.uk/patterns/validation/), and its [script](https://github.com/alphagov/govuk-frontend/blob/main/packages/govuk-frontend/src/govuk/components/error-summary/error-summary.mjs)
+- [Primer Forms: validation](https://primer.style/product/ui-patterns/forms/) and [Banner accessibility](https://primer.style/product/components/banner/accessibility/)
+- [Fluent 2 MessageBar](https://fluent2.microsoft.design/components/web/react/core/messagebar/usage)
+- [Polaris Banner](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/feedback-indicators/banner.mdx) (archived docs source)
+- [Spectrum form errors](https://web.archive.org/web/20260416014226/https://spectrum.adobe.com/page/form-errors/) (archived) and [React Spectrum InlineAlert](https://react-spectrum.adobe.com/react-spectrum/InlineAlert.html)
+- [USWDS: "Add error summary component"](https://github.com/uswds/uswds/issues/4019)
+- [WAI forms tutorial: user notifications](https://www.w3.org/WAI/tutorials/forms/notifications/), [G139](https://www.w3.org/WAI/WCAG22/Techniques/general/G139), [SCR32](https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR32), and [ARIA19](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA19)

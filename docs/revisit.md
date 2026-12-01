@@ -376,7 +376,7 @@ Raised while building RatingSlider (2026-11-17).
 
 ## A RatingSlider's id and read-only state arrive with JavaScript
 
-**Today:** Base UI's slider passes only a few props to its `<input type="range">`, and gives it an id of its own. So RatingSlider puts the page's `id` and `aria-readonly` on the input itself once it's on the page (a layout effect). Server-rendered HTML has neither until JavaScript runs: a link to `#id` (such as a future error summary's) doesn't reach the field, and a read-only slider isn't announced as read-only. Before JavaScript runs, a slider can't be dragged either, so only the link and the announcement are affected. Tests check both the server HTML and hydration.
+**Today:** Base UI's slider passes only a few props to its `<input type="range">`, and gives it an id of its own. So RatingSlider puts the page's `id` and `aria-readonly` on the input itself once it's on the page (a layout effect). Server-rendered HTML has neither until JavaScript runs: a link to `#id` (such as an ErrorSummary's) doesn't reach the field, and a read-only slider isn't announced as read-only. Before JavaScript runs, a slider can't be dragged either, so only the link and the announcement are affected. Tests check both the server HTML and hydration.
 
 **Why it's in question:** an Astro page that renders RatingSlider without an island never gets them.
 
@@ -403,3 +403,13 @@ Raised while adding the color prop to Rating and RatingSlider (2026-11-18).
 **To decide:** once real pages use them, starting with the job tracker: if one goes unused, or one is clearly easier to use (with a mouse, on touch, with a keyboard, and with a screen reader), remove the other.
 
 Decided for now on 2026-12-01.
+
+## ErrorSummary with React's form actions
+
+**Today:** the page calls the summary's `focus()` in the same handler that sets its new errors, and React renders the two together, so focus goes to the new errors. React's form actions (`<form action>`, `useActionState`) set state inside a transition, which renders after `focus()`'s own update, so focus would use the errors from the submit before. `forms.md` says not to set the errors inside `startTransition`.
+
+**Why it's in question:** a page built on form actions can't follow that. An effect keyed to the action's result (`useEffect(() => summary.current?.focus(), [state])`) should work, but nothing tests it yet.
+
+**To decide:** when a page uses form actions with ErrorSummary: test the effect pattern in a story, and document it in `forms.md`, or have `focus()` wait for the next change to `items` instead.
+
+Raised while reviewing ErrorSummary (2026-12-01).

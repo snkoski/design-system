@@ -60,6 +60,7 @@ Design system links appear twice on purpose: once by system, to see everything o
   - [File inputs](#file-inputs)
   - [Chips](#chips)
   - [Ratings](#ratings)
+  - [Error summaries](#error-summaries)
 
 ## Choosing and building colors
 
@@ -97,6 +98,10 @@ Each design system's own accessibility pages are under Accessibility in the desi
 - [Understanding WCAG: Focus not obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
 - [Understanding WCAG: Focus appearance](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html)
 - [Understanding Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
+- [User notifications: listing errors](https://www.w3.org/WAI/tutorials/forms/notifications/): WAI's forms tutorial: a list of errors at the top of the form, linked to each field.
+- [G139: Creating a mechanism that allows users to jump to errors](https://www.w3.org/WAI/WCAG22/Techniques/general/G139)
+- [SCR32: Providing client-side validation and adding error text via the DOM](https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR32): focuses the summary's heading, then a script focuses each field from its link.
+- [ARIA19: Using ARIA role=alert to identify errors](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA19)
 
 ### ARIA Authoring Practices Guide
 
@@ -202,6 +207,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [TextInput](https://primer.style/product/components/text-input)
 - **Date pickers:** [DatePicker (internal)](https://primer.style/product/internal-components/date-picker/) (gitHub's own; not for use outside GitHub)
 - **Chips:** [Token](https://primer.style/product/components/token/)
+- **Error summaries:** [Forms](https://primer.style/product/ui-patterns/forms/) and [Banner accessibility](https://primer.style/product/components/banner/accessibility/) (moving focus to an error banner after a form is checked)
 
 ### Atlassian Design System
 
@@ -290,6 +296,7 @@ Everything we read from each system, grouped by topic.
 - **Date pickers:** [DatePicker (compat)](https://storybooks.fluentui.dev/react/iframe.html?viewMode=docs&id=compat-components-datepicker--docs)
 - **Chips:** [Tag usage](https://fluent2.microsoft.design/components/web/react/core/tag/usage)
 - **Ratings:** [Rating](https://fluent2.microsoft.design/components/web/react/core/rating/usage)
+- **Error summaries:** [MessageBar usage](https://fluent2.microsoft.design/components/web/react/core/messagebar/usage) (focus moves to an error bar at the top of the form; it doesn't list each field)
 
 ### Shopify Polaris
 
@@ -317,6 +324,7 @@ Everything we read from each system, grouped by topic.
 - **Date pickers:** [Date field](https://shopify.dev/docs/api/app-home/latest/web-components/forms/date-field)
 - **File inputs:** [Drop zone](https://shopify.dev/docs/api/app-home/web-components/forms/drop-zone.md)
 - **Chips:** [Choice list](https://polaris-react.shopify.com/components/selection-and-input/choice-list)
+- **Error summaries:** [Banner (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/feedback-indicators/banner.mdx) (A critical banner at the top of a long or complex form, focused on submit)
 
 ### GOV.UK Design System
 
@@ -331,7 +339,7 @@ Everything we read from each system, grouped by topic.
 - **Radio buttons:** [Radios](https://design-system.service.gov.uk/components/radios/)
 - **Text fields:** [Text input](https://design-system.service.gov.uk/components/text-input/)
 - **Text areas:** [Textarea](https://design-system.service.gov.uk/components/textarea/)
-- **Forms and errors:** [Question pages](https://design-system.service.gov.uk/patterns/question-pages) (where "mark optional fields, no asterisks" comes from), [Error message](https://design-system.service.gov.uk/components/error-message/), and [Error summary](https://design-system.service.gov.uk/components/error-summary/)
+- **Forms and errors:** [Question pages](https://design-system.service.gov.uk/patterns/question-pages) (where "mark optional fields, no asterisks" comes from), [Error message](https://design-system.service.gov.uk/components/error-message/), [Error summary](https://design-system.service.gov.uk/components/error-summary/), and [Recover from validation errors](https://design-system.service.gov.uk/patterns/validation/) (show the error summary and move focus to it; add "Error: " to the page title)
 - **Separators:** [Section break](https://design-system.service.gov.uk/styles/section-break/) (an <hr> whose margin is the point; the line is optional)
 - **Badges:** [Tag](https://design-system.service.gov.uk/components/tag/) (never a link or button; made lighter because tags were mistaken for buttons)
 - **Selects:** [Select](https://design-system.service.gov.uk/components/select/)
@@ -339,6 +347,7 @@ Everything we read from each system, grouped by topic.
 - **Date pickers:** [Date input](https://design-system.service.gov.uk/components/date-input/) and [Dates pattern](https://design-system.service.gov.uk/patterns/dates/)
 - **File inputs:** [File upload](https://design-system.service.gov.uk/components/file-upload/)
 - **Chips:** [Checkboxes](https://design-system.service.gov.uk/components/checkboxes/) and [Tag](https://design-system.service.gov.uk/components/tag/) (never a link or button; made lighter because tags were mistaken for buttons)
+- **Error summaries:** [Error summary](https://design-system.service.gov.uk/components/error-summary/) and [Recover from validation errors](https://design-system.service.gov.uk/patterns/validation/) (show the error summary and move focus to it; add "Error: " to the page title)
 
 ### U.S. Web Design System
 
@@ -561,7 +570,7 @@ Each system's page for the same kind of component. The names differ: Atlassian's
 - **GitHub Primer:** [Forms](https://primer.style/product/ui-patterns/forms/)
 - **Atlassian Design System:** [Form](https://atlassian.design/components/form/usage)
 - **IBM Carbon:** [Forms pattern](https://carbondesignsystem.com/patterns/forms-pattern/)
-- **GOV.UK Design System:** [Question pages](https://design-system.service.gov.uk/patterns/question-pages) (where "mark optional fields, no asterisks" comes from), [Error message](https://design-system.service.gov.uk/components/error-message/), and [Error summary](https://design-system.service.gov.uk/components/error-summary/)
+- **GOV.UK Design System:** [Question pages](https://design-system.service.gov.uk/patterns/question-pages) (where "mark optional fields, no asterisks" comes from), [Error message](https://design-system.service.gov.uk/components/error-message/), [Error summary](https://design-system.service.gov.uk/components/error-summary/), and [Recover from validation errors](https://design-system.service.gov.uk/patterns/validation/) (show the error summary and move focus to it; add "Error: " to the page title)
 - **U.S. Web Design System:** [Form](https://designsystem.digital.gov/components/form/)
 
 ### Dialogs
@@ -690,3 +699,10 @@ Each system's page for the same kind of component. The names differ: Atlassian's
 
 - **Apple Human Interface Guidelines:** [Rating indicators](https://developer.apple.com/design/human-interface-guidelines/rating-indicators)
 - **Microsoft Fluent 2:** [Rating](https://fluent2.microsoft.design/components/web/react/core/rating/usage)
+
+### Error summaries
+
+- **GitHub Primer:** [Forms](https://primer.style/product/ui-patterns/forms/) and [Banner accessibility](https://primer.style/product/components/banner/accessibility/) (moving focus to an error banner after a form is checked)
+- **Microsoft Fluent 2:** [MessageBar usage](https://fluent2.microsoft.design/components/web/react/core/messagebar/usage) (focus moves to an error bar at the top of the form; it doesn't list each field)
+- **Shopify Polaris:** [Banner (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/feedback-indicators/banner.mdx) (A critical banner at the top of a long or complex form, focused on submit)
+- **GOV.UK Design System:** [Error summary](https://design-system.service.gov.uk/components/error-summary/) and [Recover from validation errors](https://design-system.service.gov.uk/patterns/validation/) (show the error summary and move focus to it; add "Error: " to the page title)
