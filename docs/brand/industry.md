@@ -363,6 +363,26 @@ Only five of the systems have a file component, and every one keeps a button as 
 
 Most of the compared systems have no rating at all. Those that do, and the libraries beside them, mostly build it from radios, as the APG's example does, so each star is a radio with a name and the group submits one value. Sherbet does too. They split on clearing: MUI and Ant clear when the chosen star is clicked again, which only works with a pointer and can't be discovered; Fluent can't clear at all. Sherbet adds a Clear button after the stars, as FileInput has Remove, so clearing works with a keyboard and a screen reader too. Fluent keeps showing an average (RatingDisplay) separate from the input; Sherbet hasn't built a display yet (`docs/revisit.md`). For part stars, Sherbet also has RatingSlider, built as a slider like Spectrum's Rating and the APG's 10-point example rather than with more radios (Fluent's `step`, MUI's `precision`, Ant's `allowHalf`): one control that's dragged, clicked, or stepped with the keys, cleared by going to 0. Sherbet's stars are gold by default, the one color its components draw outside gray and the status colors, and take `color="brand"` or any CSS color (`docs/brand/ratings.md`).
 
+## Cards
+
+| System | Component | Parts | Variants | Element and title | Whole-card click | Look |
+| --- | --- | --- | --- | --- | --- | --- |
+| Apple | None (Boxes, a group box with an optional title) | Title | — | Not stated | — | A border or background; keep small, don't nest |
+| Material 3 | Card | Container only required; headline, subhead, text, media, buttons | Elevated, filled, outlined | Not stated | One action, or a container of actions: "An action shouldn't be placed on an actionable surface" | 12dp radius, 16dp padding |
+| Primer | Card (experimental) | Separate parts | `padding`, `shadow`, radius, layout | `div` (or `section`, labelled by its heading); heading `h3` by default | `fullCardHitArea`: the heading link stretched with `::after`; no other controls; text can't be selected; ring on the overlay | Thin border, small shadow, large radius, 24px padding |
+| Atlassian | None (Box; elevation tokens for cards) | — | Flat or raised | — | — | "Don't use raised elevation to group content when a border or white space would suffice" |
+| Carbon | Tile ("Carbon does not have a card pattern") | Container | Base, clickable, selectable, expandable | `div`; clickable wraps it in a link | "Clickable tiles cannot contain separate internal CTAs" | No shadow; 16px padding |
+| Fluent 2 | Card | Header, preview, footer | Filled, filled alternative, outline, subtle; sizes; selectable | `div role="group"`; header isn't a heading | A click handler; "Cards that have multiple actions within them cannot be clickable" | Shadow, stronger on hover |
+| Polaris | Card (archived) | Children | Background, padding | `div`; example title `h2` | None | 8px radius, shadow, 16px padding |
+| GOV.UK | Summary list's summary card | Title, actions, content | — | `div`; title `h2`, `headingLevel` 1–6 | None | 1px border, no radius or shadow |
+| USWDS | Card | Header, media, body, footer | Flag, media right, header first, and more | `li` in a `ul`; heading level follows the outline | None: a link in the footer | 2px border, large radius |
+| Spectrum 2 | Card | Preview, title, description, footer, menu | Primary, secondary, tertiary, quiet; sizes; densities | `div`; title is a `span` | `href` wraps everything; "must not contain interactive elements" | Large radius; shadow, stronger on hover |
+| shadcn/ui | Card | Header, title, description, action, content, footer | `size` | All `div`s | None | Border or ring, large radius, 16–24px padding |
+| Inclusive Components | "Cards" article | Heading, text, image, call to action | — | `li` in a `ul`; a real heading | The heading link stretched with `::after`; raise other links above it | Hover shadow; ring with `:focus-within` |
+| **Sherbet** | **Card** | **Props: `title`, `description`, `actions`, content, `footer`** | **None to start** | **`as` (`div`, `li`, `article`, `section`, named by its title); a real heading, `h3` by default (`headingLevel` 2–6)** | **None yet: a title can hold a link, with a touch-sized hit area** | **`surface`, hairline edge, `radius-lg`, `space-6` padding** |
+
+They agree a card groups content about one thing, and the ones that say how to group cards put them in a `ul` of `li`s. Most make the title a real heading with a level the author sets; Fluent, Spectrum, and shadcn/ui don't. On clicking, nearly all say a card is one action or a container of actions, never both. Primer follows Inclusive Components' stretched heading link, which keeps the link's name short. Sherbet starts as a container: its title can hold a link, and a whole-card link waits until real pages show how links on cards are used (`docs/revisit.md`). Sherbet takes its parts as props, as shadcn/ui's parts but in a fixed order, the way its other components take their text.
+
 ## Sources
 
 - [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/accessibility)
@@ -489,3 +509,15 @@ Most of the compared systems have no rating at all. Those that do, and the libra
 - [Spectrum form errors](https://web.archive.org/web/20260416014226/https://spectrum.adobe.com/page/form-errors/) (archived) and [React Spectrum InlineAlert](https://react-spectrum.adobe.com/react-spectrum/InlineAlert.html)
 - [USWDS: "Add error summary component"](https://github.com/uswds/uswds/issues/4019)
 - [WAI forms tutorial: user notifications](https://www.w3.org/WAI/tutorials/forms/notifications/), [G139](https://www.w3.org/WAI/WCAG22/Techniques/general/G139), [SCR32](https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR32), and [ARIA19](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA19)
+- [Apple Boxes](https://developer.apple.com/design/human-interface-guidelines/boxes)
+- [Material 3 cards](https://m3.material.io/components/cards/guidelines), their [accessibility](https://m3.material.io/components/cards/accessibility) and [specs](https://m3.material.io/components/cards/specs)
+- [Primer Card](https://primer.style/product/components/card/) and its [docs data](https://github.com/primer/react/blob/main/packages/react/src/Card/Card.docs.json)
+- [Atlassian elevation](https://atlassian.design/foundations/elevation)
+- [Carbon Tile](https://carbondesignsystem.com/components/tile/usage/) and its [accessibility](https://carbondesignsystem.com/components/tile/accessibility/)
+- [Fluent 2 Card](https://fluent2.microsoft.design/components/web/react/core/card/usage)
+- [Polaris Card](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/layout-and-structure/card.mdx) (archived docs source)
+- [GOV.UK Summary list](https://design-system.service.gov.uk/components/summary-list/) (summary cards)
+- [USWDS Card](https://designsystem.digital.gov/components/card/)
+- [React Spectrum S2 Card](https://react-spectrum.adobe.com/Card)
+- [shadcn/ui Card](https://ui.shadcn.com/docs/components/card)
+- [Inclusive Components: Cards](https://inclusive-components.design/cards/)

@@ -44,7 +44,7 @@ The "Blocks" column says what can't be built well until the question is answered
 
 ### Q3. Brand colors near components
 
-**Decided (2026-11-04):** neutral versions inside components, for now. A link inside a component (a breadcrumb, a terms link in a checkbox label) is `ink` and underlined; a tag or chip is gray. `link` and `highlight` stay brand colors for the page around components, and `pnpm check` now fails if a component uses `link`, `highlight`, or `on-highlight`. Form controls already style any link in their label, description, or error this way (`src/internal/field.css`). Badge colors are part of Q6. More color can come back later, once the components are built. Recorded in `docs/brand/color.md`, `tokens/tokens.json`, and `CLAUDE.md`. **Changed (2026-11-18):** a rating's filled stars (Rating and RatingSlider) are the one exception: gold by default (`rating-gold`), the brand's hue with `color="brand"` (`rating-brand`, its own token, darkened in light to meet 3:1), or any CSS color. Every other component stays neutral, and `link`, `highlight`, and `brand` are still never used in components.
+**Decided (2026-11-04):** neutral versions inside components, for now. A link inside a component (a breadcrumb, a terms link in a checkbox label) is `ink` and underlined; a tag or chip is gray. `link` and `highlight` stay brand colors for the page around components, and `pnpm check` now fails if a component uses `link`, `highlight`, or `on-highlight`. Form controls already style any link in their label, description, or error this way (`src/internal/field.css`). Badge colors are part of Q6. More color can come back later, once the components are built. Recorded in `docs/brand/color.md`, `tokens/tokens.json`, and `CLAUDE.md`. **Changed (2026-11-18):** a rating's filled stars (Rating and RatingSlider) are the one exception: gold by default (`rating-gold`), the brand's hue with `color="brand"` (`rating-brand`, its own token, darkened in light to meet 3:1), or any CSS color. Every other component stays neutral, and `link`, `highlight`, and `brand` are still never used in components. **Changed (2026-12-02):** the `ink` rule covers a component's own words (a label, description, or error, and a card's title and description). Content a page passes into a container's slots (a card's content and footer) is the page's own, and the component doesn't restyle it, so a link there keeps the page's `link` style; the component's CSS still never uses `link`. Decided for now: `docs/revisit.md`'s "Links in a card's content and footer" entry stays open, so following "The rule" doesn't delete it.
 
 ### Q4. A danger style for buttons
 
@@ -152,7 +152,7 @@ Start only after the open questions are answered.
 
 ### Phase 3: showing and hiding content
 
-1. **Card.**
+1. **Card.** Done (2026-12-02). Plain HTML, since Base UI has none: a box on `surface` with a hairline edge, `radius-lg` corners, and `space-6` padding, with a `title` (an `h3` by default, `headingLevel` 2 to 6), a `description`, `actions` at the end of the title's row, the content as children, and a `footer`, each shown only when it has something in it. `as` makes it an `li`, `article`, or `section` (named by its title). A title can hold a link, with a touch-sized hit area that moves nothing; the whole card isn't a link yet (see `docs/revisit.md`). See `docs/brand/cards.md`.
 2. **Tag**, which can be removed, built from Badge and a ghost icon-only Button.
 3. **Collapsible and Accordion**, on Base UI.
 4. **Tabs**, on Base UI.

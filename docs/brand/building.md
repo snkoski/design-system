@@ -45,6 +45,7 @@ Each job has exactly one convention. Never use two conventions for the same job.
 - Style state from the ARIA attribute whenever one exists, so the look and what a screen reader announces can never disagree. Only fall back to a `data-*` state attribute when ARIA has no equivalent.
 - Every variant has a default. With no `data-variant`, a component renders its default variant.
 - Attribute selectors have the same specificity as a class, so `.button[data-variant="secondary"]` overrides `.button` cleanly with no `!important`.
+- **The outer element.** When a component's right element depends on where it's used (Card: a `div`, an `li` in a list, an `article`, or a `section`), it takes an `as` prop with a fixed list of elements, never any tag or component. A `section` is named by the component's heading, unless the page names it: an unnamed section isn't a landmark.
 
 ```css
 @layer components {
@@ -84,7 +85,7 @@ Each job has exactly one convention. Never use two conventions for the same job.
 - **rem** for font sizes, spacing, radii, component sizes, icon sizes, and max widths, so everything scales with the reader's browser font setting.
 - **px** only for details that should stay crisp and not grow: `border-thin` (1px), `border-thick` (2px), `focus-width`, `focus-offset`, and shadow offsets.
 - **em** for media queries (`@media (min-width: 48em)`), so breakpoints follow the reader's font size too.
-- **lh** and **em** elsewhere only where a part must match the text around it: TextArea's padding and Badge's corners use `1lh` (one line height), and Skeleton's text lines are `1lh` tall with a `1em` bar.
+- **lh** and **em** elsewhere only where a part must match the text around it: TextArea's padding and Badge's corners use `1lh` (one line height), Skeleton's text lines are `1lh` tall with a `1em` bar, ErrorSummary's icon is centered on its heading's first line with `1lh`, and Card's title links reach `--target-min` with padding worked out from `1em`, the least a line of text is tall.
 - Never set a px font size, and never set `html { font-size }` to a px value.
 
 ## Themes
