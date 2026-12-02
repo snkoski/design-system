@@ -341,6 +341,26 @@ Only five of the systems have a file component, and every one keeps a button as 
 
 "Source" means the system's published code, where its docs don't say. Every system that ships a chip people can choose (Material, Carbon, and Fluent) builds it from toggle buttons, and none of them submit with a form; Spectrum uses grid rows. The government systems and Atlassian have no selectable tag at all, and use checkboxes. Material and Fluent give the group one Tab stop and move with the arrows; Carbon puts every tag in the Tab order. Only Material adds a check; the others swap to an inverted fill. Sherbet keeps checkbox semantics, so chips work in a form like every other control and get the group's description and error, and it adds a mark as well as the fill, as Apple asks. The cost is a Tab stop per chip, as in Carbon.
 
+## Tags
+
+| System | Component | Structure | The remove button's name | Keyboard | Focus after a removal | Group role |
+| --- | --- | --- | --- | --- | --- | --- |
+| Apple | None: token fields on macOS | — | — | — | — | — |
+| Material 3 | Input chip | A chip plus a separate remove button | "Remove" and the label (source) | One Tab stop for the set; arrows (source) | Not stated | Toolbar |
+| Primer | Token | Its text plus a remove button | "Remove token" (source) | Tab to the button | TextInputWithTokens: the previous token, or the input (source) | — |
+| Atlassian | Tag | Its text plus a separate remove button | "Remove" and the text (source) | Enter or Space on the button | The app's job, through a callback | Group |
+| Carbon | Dismissible tag | Its text plus a close button | Not stated | Tab to the close icon; Enter or Space | Not stated | Not stated; 8px between tags |
+| Fluent 2 | Tag, `dismissible`, in a TagGroup | The whole tag is one button | The app adds one | Arrows; Delete or Backspace | The next tag, else the previous one (source); none left: the app's job | Toolbar |
+| Polaris | Tag (archived), with `onRemove` | Its text plus a remove button | "Remove" and the text (source) | Tab, then Enter or Space | The app's job: "Moving focus to the next element in the page is recommended" | Not stated |
+| GOV.UK | None. The Ministry of Justice's Filter, built on it, shows applied filters | Each filter is a link that reloads the page | A hidden "Remove this filter" | A link | A page reload | List |
+| USWDS | Tag, which can't be removed | — | — | — | — | — |
+| Spectrum | TagGroup | Grid rows plus a remove button | "Remove" and the tag's name (source) | One Tab stop, with arrows; Delete or Backspace | None left: the group (source) | Grid |
+| shadcn/ui and Base UI | Combobox chips | A chip plus a `ChipRemove` button, only inside a multi-select Combobox | Base UI's example: "Remove" and the item | Arrows from the input; Backspace or Delete | A nearby chip, or the input (source) | — |
+| WAI-ARIA APG | No tag pattern | — | — | — | — | — |
+| **Sherbet** | **Tag in a TagList** | **Its words plus a separate × button** | **"Remove" and the words** | **One Tab stop per ×; Enter or Space** | **The next ×, else the previous one, else the page's add field or the list, done by the component** | **List** |
+
+"Source" means the system's published code, where its docs don't say. The Ministry of Justice's Filter is here because GOV.UK itself has no removable tag, and Base UI because its chips are what Sherbet's Combobox will use, styled with Tag's classes. Most systems draw a tag as its words plus a separate remove button, named "Remove" and the tag's words. They split on one Tab stop for the group (Material, Fluent, and Spectrum) or one per tag (Atlassian, Carbon, and Polaris), and disagree most about focus after a removal: only Fluent and Base UI handle it in the component, and Polaris and Atlassian leave it to the app. Sherbet handles it too, since losing focus to the top of the page is the failure `accessibility.md` names. Only Primer gives the remove button a size (24px); Sherbet's hit area is `target-min`, 24px with a mouse and 44px on touch.
+
 ## Ratings
 
 | System | Component | Built as | Each star's name | Clearing | Half values | Hover preview | Max |
@@ -521,3 +541,12 @@ They agree a card groups content about one thing, and the ones that say how to g
 - [React Spectrum S2 Card](https://react-spectrum.adobe.com/Card)
 - [shadcn/ui Card](https://ui.shadcn.com/docs/components/card)
 - [Inclusive Components: Cards](https://inclusive-components.design/cards/)
+- [Material 3 chips (material-web)](https://github.com/material-components/material-web/blob/main/docs/components/chip.md)
+- [Primer Token](https://primer.style/product/components/token/)
+- [Atlassian Tag](https://atlassian.design/components/tag/usage)
+- [Carbon Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
+- [Fluent 2 Tag](https://fluent2.microsoft.design/components/web/react/core/tag/usage)
+- [Polaris Tag (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/selection-and-input/tag.mdx)
+- [Ministry of Justice Filter](https://design-patterns.service.justice.gov.uk/components/filter/)
+- [React Spectrum TagGroup](https://react-spectrum.adobe.com/TagGroup)
+- [shadcn/ui Combobox (Base UI)](https://ui.shadcn.com/docs/components/base/combobox)

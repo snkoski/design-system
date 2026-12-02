@@ -1,0 +1,311 @@
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import * as TagStories from "./Tag.stories";
+import * as TagListStories from "./TagList.stories";
+import { Code } from "@/how-it-works/Code";
+import { Removing } from "@/how-it-works/components/TagList";
+import { Contents } from "@/how-it-works/Contents";
+
+<Meta of={TagListStories} name="How it works" />
+
+# How Tag list works
+
+A tag is a short label for something a person added and can take away, such as a skill on a profile: its words, and a × button that removes it. Tags come in a tag list, which lays them out in rows and does the one hard part: when the focused × disappears with its tag, the browser drops focus to the top of the page, and the list moves it on to a sensible neighbor instead. This page walks through the real code: what the two components render, how their props become HTML, how the list moves focus, and how the CSS draws the pill, its hit area, and its focus ring. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+
+<Contents />
+
+## What it's made of
+
+[Base UI](https://base-ui.com), the library most components are built on, has no tag that works on its own. Its `Combobox.Chip` and `Combobox.ChipRemove` only work inside a multi-select Combobox, which will use this component's classes when it's built. shadcn/ui's chips are the same Combobox. A tag's behavior is a native `<button>`, which the browser handles completely: Enter and Space press it. So it's plain HTML, and the one thing a library would have to do, moving focus after a removal, the list does itself, as ErrorSummary moves focus after a submit.
+
+<table>
+  <thead>
+    <tr><th>File</th><th>Its job</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>TagList.tsx</code></td><td>The list. It renders the <code>{"<ul>"}</code>, remembers which tag's × had focus, and moves focus after a removal.</td></tr>
+    <tr><td><code>Tag.tsx</code></td><td>Each tag: its words, and its × button, named "Remove" and the words.</td></tr>
+    <tr><td><code>tag-list.css</code></td><td>The rows, the pill, the ×, its hit area and focus ring, hot dog mode, and forced colors. One stylesheet for both components, using design tokens only.</td></tr>
+    <tr><td><code>src/internal/useMergedRef.ts</code>, <code>warn.ts</code>, <code>cx.ts</code>, and <code>visually-hidden.css</code></td><td>One ref for the list's own use and yours, the development warnings, a helper that joins class names, and the class that hides "Remove" from view but not from screen readers. Not exported.</td></tr>
+    <tr><td><code>index.ts</code></td><td>What the package exports: <code>TagList</code>, <code>Tag</code>, and the <code>TagListProps</code>, <code>TagProps</code>, and <code>TagText</code> types.</td></tr>
+    <tr><td><code>TagList.test.tsx</code>, <code>Tag.test.tsx</code>, and the two stories files</td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
+  </tbody>
+</table>
+
+## Using it in React
+
+Import both components from the package: `import { TagList, Tag } from "design-system"`. The list takes a name, an `aria-label` such as "Skills" or the `aria-labelledby` of a visible heading, and `emptyFocusRef`, a ref to the field that adds tags, where focus goes when the last one is removed. Its children are the tags: a `Tag` for each, keyed by a stable value such as its id, with its words as its children and an `onRemove` that removes it from your data. The tag doesn't remove itself. Keep the list rendered when it's empty, so it can move focus when the last tag goes.
+
+Here's a real tag list, the JSX that makes it, and the HTML it has rendered right now. Remove tags with the mouse or the keyboard, watch each `<li>` leave the HTML, and see where focus lands. Remove them all and focus moves to the Add skill field; type a skill there and press Enter to add one back.
+
+<Unstyled>
+  <Removing />
+</Unstyled>
+
+## What it renders
+
+Each element in the HTML above, and why it's there:
+
+<table>
+  <thead>
+    <tr><th>Element</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>{"<ul class=\"tag-list\" role=\"list\" tabindex=\"-1\">"}</code></td><td>A real list, so a screen reader says how many tags there are ("Skills, list, 3 items"), named by your <code>aria-label</code> or <code>aria-labelledby</code>. <code>role="list"</code> because it has no markers, and Safari with VoiceOver stops treating a list without markers as a list. <code>tabindex="-1"</code> lets the list take focus from code, when its last tag goes, but never makes it a Tab stop.</td></tr>
+    <tr><td><code>{"<li class=\"tag-list__tag\">"}</code></td><td>One tag, the pill. Your <code>className</code>, <code>ref</code>, and other props on a <code>Tag</code> land here. It has no role and no name of its own.</td></tr>
+    <tr><td><code>{"<span class=\"tag-list__label\">"}</code></td><td>The words, with an id the button's name points at.</td></tr>
+    <tr><td><code>{"<button type=\"button\" class=\"tag-list__remove\">"}</code></td><td>The ×: the tag's one Tab stop. <code>type="button"</code> so it never submits a form around it. Its <code>aria-labelledby</code> names it from a hidden "Remove" and the tag's own words: "Remove TypeScript", so two tags never have the same button name, and the words aren't read twice.</td></tr>
+    <tr><td><code>{"<span class=\"visually-hidden\">Remove</span>"}</code></td><td>The first half of the button's name, hidden from view.</td></tr>
+    <tr><td><code>{"<svg class=\"tag-list__icon\" aria-hidden=\"true\">"}</code></td><td>Lucide's X, drawn inline. <code>aria-hidden</code> keeps it out of the name.</td></tr>
+  </tbody>
+</table>
+
+## Types
+
+Every type the two components' code uses: the seven of their own, four from React, and the TypeScript syntax that builds them. First, every prop of each component with its type and default, read from the code and its comments when the page loads. The list:
+
+<ArgTypes of={TagListStories} />
+
+And one tag:
+
+<ArgTypes of={TagStories} />
+
+### `TagListProps`
+
+<Code file="components/TagList/TagList.tsx" name="TagListProps" />
+
+Everything `<TagList>` takes. It starts from `HTMLAttributes<HTMLUListElement>`, every attribute a `<ul>` takes, so `id`, `data-*`, `aria-describedby`, and the rest reach the list. `Omit` takes out the props declared again in `OwnProps` (`keyof OwnProps`, the names of its props), and four the list sets itself or types differently: `role` and `tabIndex`, which are always `list` and `-1`, and `aria-label` and `aria-labelledby`, which come from `Named`. The two `&` join them: a value has to fit all three. It's exported, so an app can type a component that passes props on to a tag list: `import type { TagListProps } from "design-system"`.
+
+### `Named`
+
+<Code file="components/TagList/TagList.tsx" name="Named" />
+
+The list's name. The `|` makes it a union: the props fit one branch or the other. In the first, `aria-label` is required and `aria-labelledby` optional; in the second, the other way round. So either one, or both, compiles, and neither doesn't. A blank string still compiles, so a development warning catches that. Not exported: it only exists to build `TagListProps`.
+
+### `OwnProps` in `TagList.tsx`
+
+<Code file="components/TagList/TagList.tsx" name="OwnProps" />
+
+The props the list declares itself, with the comments the props table reads. The `?` after each name makes it optional: `children` too, so an empty list compiles. Not exported.
+
+### `Remembered`
+
+<Code file="components/TagList/TagList.tsx" name="Remembered" />
+
+What the list keeps about the × that last had focus: the button, and its place among the list's × buttons, which is where focus goes if the button disappears. Internal to `TagList`, held in a ref so changing it never draws the list again.
+
+### `TagProps`
+
+<Code file="components/TagList/Tag.tsx" name="TagProps" />
+
+Everything `<Tag>` takes: every attribute an `<li>` takes, less the props declared again in `OwnProps`, and `role`, `tabIndex`, `aria-label`, and `aria-labelledby`, which are left out: the item isn't a Tab stop, and a name on it would name the item, not its button. They're dropped at runtime too, if passed anyway. It's exported, like `TagListProps`.
+
+### `OwnProps` in `Tag.tsx`
+
+<Code file="components/TagList/Tag.tsx" name="OwnProps" />
+
+The tag's own props. `children` and `onRemove` have no `?`, so both are required: a tag without words would have a button named only "Remove", and one without `onRemove` couldn't be removed. Not exported.
+
+### `TagText`
+
+<Code file="components/TagList/Tag.tsx" name="TagText" />
+
+What a tag's words can be: a string, a number, or a list of them, which is what JSX makes of `{years} years`. Not a `ReactNode`, so nothing clickable ends up inside the pill or inside the button's name. `ReadonlyArray` is a list the code promises not to change. It's exported, like Badge's `BadgeText`, so an app can type the words it passes.
+
+### From React
+
+The two components' code imports four types from React (`import type { HTMLAttributes, ReactNode, Ref, RefObject } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where they use it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HTMLAttributes&lt;HTMLUListElement&gt;</code> and <code>HTMLAttributes&lt;HTMLLIElement&gt;</code></td><td>Every attribute an HTML element takes, as React props: <code>id</code>, <code>style</code>, <code>{"aria-*"}</code>, <code>{"data-*"}</code>, and event handlers such as <code>onClick</code>.</td><td>The start of <code>TagListProps</code> and <code>TagProps</code>. Whatever a component doesn't use itself goes on to its <code>{"<ul>"}</code> or <code>{"<li>"}</code>.</td></tr>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td>The list's <code>children</code>, the tags, and the tag's words when they're handed to <code>warnIfUnnamed</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLUListElement&gt;</code> and <code>Ref&lt;HTMLLIElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code> on each component, reaching the <code>{"<ul>"}</code> or the <code>{"<li>"}</code>.</td></tr>
+    <tr><td><code>RefObject&lt;HTMLElement | null&gt;</code></td><td>The object <code>useRef</code> makes: <code>current</code> holds the element, or <code>null</code> before it renders. <code>HTMLElement</code> is the type every HTML element shares.</td><td><code>emptyFocusRef</code>, so any element's ref fits, such as an input's from <code>useRef&lt;HTMLInputElement&gt;(null)</code>.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where they use it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>TagListProps</code> and <code>TagProps</code>, to take props out of the HTML attributes.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of <code>Type</code>'s props, as a union of strings.</td><td><code>keyof OwnProps</code> in both, so every prop declared again is taken out of the HTML attributes.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Named</code> and <code>TagText</code>, and <code>HTMLElement | null</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>TagListProps</code> and <code>TagProps</code>.</td></tr>
+    <tr><td><code>ReadonlyArray&lt;Type&gt;</code></td><td>A list of <code>Type</code> that the code can read but not change.</td><td><code>TagText</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop but a tag's <code>children</code> and <code>onRemove</code>, and in each branch of <code>Named</code>, the name that isn't required.</td></tr>
+  </tbody>
+</table>
+
+## Tag
+
+<Code file="components/TagList/Tag.tsx" name="Tag" />
+
+- **What it drops.** `role`, `tabIndex`, `aria-label`, and `aria-labelledby` are taken out of the props before the rest go on the `<li>`, in case they're passed anyway.
+- **The name.** Two ids from React's `useId`, one for the hidden "Remove" and one for the words, joined in the button's `aria-labelledby`. FileInput names its Remove button the same way.
+- **The warning.** Blank words would leave a button named only "Remove", which TypeScript can't catch when the words come from data, so a development warning says so.
+
+## Focus after a removal
+
+When a focused button is removed from the page, the browser moves focus to `<body>`: a keyboard user's next Tab starts again at the top, and a screen reader says nothing useful. The list prevents that in three steps.
+
+<Code file="components/TagList/TagList.tsx" name="TagList" />
+
+- **It remembers.** One `focusin` listener on the document notes the × that last had focus in this list, and its place among the list's × buttons. Focus on the list itself, after a click on a gap or a tag's words, keeps that note. Focus anywhere else on the page clears it: the person has moved on.
+- **It checks after every change.** A layout effect with no dependency list runs after every render of the list, in the same commit as the removal, so focus moves before the browser paints. A `MutationObserver` on the list catches a tag removed by a component inside it with its own state, which doesn't render the list again. Both are set up in layout effects, so the first key press of a test isn't missed.
+- **It moves focus only when focus was lost.** If the remembered × is still in the list, the check only updates its place, in case tags before it went. Once it's gone, and focus is on `<body>` or the list, focus moves to the × now at its place (the next tag), else the last × (the previous tag), else `emptyFocusRef` if it takes focus (a disabled field doesn't), else the list. If focus is anywhere else, the person has moved on, and it stays there.
+
+That covers a tag removed at once, and one removed later, after a save, as long as focus is still where the person left it. If the save fails and the page keeps the tag, nothing moves. Moving focus with `.focus()` after a mouse click doesn't show a focus ring in Chromium, since the browser shows rings for keyboard use; after Enter or Space, it does. A text field passed as `emptyFocusRef` shows its ring either way, as a text field always does.
+
+Two things the page must do: key each tag by a stable value, never its position, or React reuses the removed tag's button for the next tag and nothing moves; and keep the list rendered when it's empty, or nothing is left to move focus.
+
+## Functions
+
+Every function the two components' code calls: their own, the ones they borrow from `src/internal/`, and React's. Where the page already explains one, its entry links there.
+
+### In `TagList.tsx`
+
+#### `TagList`
+
+The list itself, walked through in [Focus after a removal](#focus-after-a-removal).
+
+#### `removeButtonsIn`
+
+<Code file="components/TagList/TagList.tsx" name="removeButtonsIn" />
+
+Every tag's × in the list, in the order they're on the page, found by their class. The list counts places among these, so it finds tags however the page renders them: in a `.map()`, in fragments, or inside a component of the page's own.
+
+#### `check`
+
+<Code file="components/TagList/TagList.tsx" name="TagList > check" />
+
+The check that runs after every change, declared inside `TagList` with `useCallback` and no dependencies, so it's the same function for the life of the list: the observer is handed it once. It reads everything it needs from refs, so it never sees stale props.
+
+#### `onFocusIn`
+
+<Code file="components/TagList/TagList.tsx" name="TagList > onFocusIn" />
+
+The `focusin` listener, declared inside the layout effect that subscribes it, so the effect's cleanup can remove the same function. It notes a × in this list, keeps the note for the list itself, and clears it for anything else.
+
+### In `Tag.tsx`
+
+#### `Tag`
+
+One tag, walked through in [Tag](#tag).
+
+#### `RemoveIcon`
+
+<Code file="components/TagList/Tag.tsx" name="RemoveIcon" />
+
+Lucide's X, drawn inline as FileInput's and Rating's are, so the package doesn't depend on an icon library. Hidden from screen readers, and `focusable="false"` keeps old browsers from giving an SVG a Tab stop.
+
+### From `src/internal`
+
+The function the list imports from `src/internal/`, apart from the ones every component shares (below). It isn't exported from the package.
+
+#### `useMergedRef`
+
+<Code file="internal/useMergedRef.ts" name="useMergedRef" />
+
+One callback ref that fills the list's own ref, which it needs for its listener and observer, and the `ref` you pass, with the same `<ul>`. When the list unmounts it undoes each the way React would: an object ref is emptied, and a callback ref is called with `null`, or its own cleanup runs.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What TagList and Tag use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the classes with yours: <code>tag-list</code> on the list, <code>tag-list__tag</code> on each tag.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A list whose <code>aria-label</code> and <code>aria-labelledby</code> are blank, and a tag whose words are empty.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What TagList and Tag use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useId</code></td><td>An id that's unique on the page, and the same on the server and in the browser.</td><td>A tag's two ids, for the hidden "Remove" and the words, which the button's name points at.</td></tr>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td>The list's own <code>{"<ul>"}</code>, the remembered ×, and the latest <code>emptyFocusRef</code>.</td></tr>
+    <tr><td><code>useCallback</code></td><td>Keeps the same function between renders, until what it depends on changes.</td><td><code>check</code>, which never changes, so the observer can keep it.</td></tr>
+    <tr><td><code>useLayoutEffect</code></td><td>Runs after React changes the page and before the browser paints it, unlike <code>useEffect</code>, which runs after.</td><td>Subscribing the listener and the observer once, and running <code>check</code> after every render, in the same commit as a removal.</td></tr>
+  </tbody>
+</table>
+
+## The CSS
+
+<Code file="components/TagList/tag-list.css" name=".tag-list" />
+
+The rows wrap, `target-gap` (8px) apart. A tag's height is worked out from tokens: one line of its text plus its two edges, 23px (25px in hot dog). On touch, each ×'s hit area reaches above and below its pill, so the rows spread until one row's hit areas meet the next row's without overlapping: 44px minus a tag's height, 21px. An empty list stays one tag tall, so its focus ring has a shape and adding the first tag doesn't move the page. The browser's own list margin, indent, and markers are reset, for pages with no CSS reset.
+
+<Code file="components/TagList/tag-list.css" name=".tag-list:focus-visible" />
+
+<Code file="components/TagList/tag-list.css" name=".tag-list__tag" />
+
+<Code file="components/TagList/tag-list.css" name=".tag-list__label" />
+
+Badge's pill: `track` gray, `ink` words at 14px and weight 600, and corners of half a line plus the edge, so a tag whose words wrap becomes a rounded rectangle with the same corners, and its × stays on the first line (`align-items: flex-start`). Padding is `space-2` before the words and `space-1` after the ×, written with `inline-start` and `inline-end`, so in right-to-left text the × sits at the start.
+
+<Code file="components/TagList/tag-list.css" name=".tag-list__remove" />
+
+The × is its own button, not a Button: a small Button is 32px tall and wouldn't fit inside a 23px pill. It's a circle one line of the tag's text tall (`1lh`), so it fills the pill's height, with its transparent edge inside it (`box-sizing: border-box`), for forced colors to show. The browser's own button look is reset.
+
+<Code file="components/TagList/tag-list.css" name=".tag-list__remove::after" />
+
+The hit area, as Button's: an invisible square of at least `target-min` centered on the circle, 24px with a mouse and 44px on touch. On touch it reaches a little over the end of the words and past the pill, into the gap beside it, never into the next tag.
+
+<Code file="components/TagList/tag-list.css" name=".tag-list__icon" />
+
+<Code file="components/TagList/tag-list.css" name=".tag-list__remove:hover" />
+
+Hovering or pressing fills the circle `track-hover`, a step from the pill's gray, fading over `duration-fast`. It doesn't press into a shadow: it has none.
+
+<Code file="components/TagList/tag-list.css" name=".tag-list__remove:focus-visible" />
+
+<Code file="components/TagList/tag-list.css" name=".tag-list__tag:has(.tag-list__remove:focus-visible)" />
+
+The focus ring goes around the whole pill rather than the small circle, where it would cross the pill's edge. It's the system's standard outline, on the pill instead of the button, and the browser rounds it with the pill's corners. `pnpm check` fails on any `outline: none`, unless the line before it is a `focus ring moved to:` comment naming a selector that contains the ×'s own (`.tag-list__remove:focus-visible`), and a rule in the same file with that selector draws the standard outline, as here.
+
+<Code file="components/TagList/tag-list.css" name='[data-theme="hotdog"] :is(.tag-list, .tag-list__tag)' />
+
+<Code file="components/TagList/tag-list.css" name='[data-theme="hotdog"] .tag-list__tag' />
+
+In hot dog mode a tag has Badge's thick ink edge and no shadow, since nothing presses. The list's rows work out the thicker edge too.
+
+<Code file="components/TagList/tag-list.css" name="@media (forced-colors: active)" />
+
+In Windows Contrast themes fills disappear, so the pill shows as an outline in the text color, and the × as an outlined circle in the button text color, in the highlight color on hover and press. There the circle is `space-1` smaller, so its outline doesn't run along the pill's at the top and bottom. Its hit area is the same.
+
+## The whole files
+
+<details>
+<summary><code>TagList.tsx</code></summary>
+
+<Code file="components/TagList/TagList.tsx" />
+
+</details>
+
+<details>
+<summary><code>Tag.tsx</code></summary>
+
+<Code file="components/TagList/Tag.tsx" />
+
+</details>
+
+<details>
+<summary><code>tag-list.css</code></summary>
+
+<Code file="components/TagList/tag-list.css" />
+
+</details>

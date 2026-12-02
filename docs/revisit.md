@@ -274,7 +274,7 @@ Raised while building DatePicker (2026-11-13).
 
 ## Translating the system's own words
 
-**Today:** the words the components supply themselves are English on every page: Base UI's "Increase" and "Decrease", FieldError's "Error:", ReadOnlyNote's "Read only", DatePicker's "Choose date", "Previous month", "Next month", "Today", and "selected", FileInput's "Choose file", "2 files" (for any count), "Remove file", and "Remove files", Rating's star names ("1 star", "3 stars") and "Clear rating", and RatingSlider's "No rating", "3.5 stars", and "3.5 of 5" (its numbers aren't formatted for the locale either: "3.5", not "3,5"). What screen readers hear from FileInput's input ("No file chosen", a count) is the browser's, in the browser's language. DatePicker's month and weekday names, and its dates, follow its `locale`, so a day's name can mix languages ("Today, 12 listopada 2026, selected").
+**Today:** the words the components supply themselves are English on every page: Base UI's "Increase" and "Decrease", FieldError's "Error:", ReadOnlyNote's "Read only", DatePicker's "Choose date", "Previous month", "Next month", "Today", and "selected", FileInput's "Choose file", "2 files" (for any count), "Remove file", and "Remove files", Rating's star names ("1 star", "3 stars") and "Clear rating", a tag's "Remove" (its × is named "Remove TypeScript"), and RatingSlider's "No rating", "3.5 stars", and "3.5 of 5" (its numbers aren't formatted for the locale either: "3.5", not "3,5"). What screen readers hear from FileInput's input ("No file chosen", a count) is the browser's, in the browser's language. DatePicker's month and weekday names, and its dates, follow its `locale`, so a day's name can mix languages ("Today, 12 listopada 2026, selected").
 
 **Why it's in question:** a page in another language would want them all in its language, and a screen reader reads mixed languages with one voice.
 
@@ -477,3 +477,19 @@ Raised while adding Types sections to the How it works pages (2026-12-02).
 **To decide:** read each component's new sections against its code. Fix what's wrong or unclear, and note anything that should become a rule in `CLAUDE.md`. Delete this entry once every page has been read.
 
 Raised while adding Types and Functions sections to the How it works pages (2026-12-02).
+
+## Focus after removing a tag
+
+**Today:** TagList moves focus itself after the page removes a tag: to the next tag's ×, else the previous one's, else `emptyFocusRef` (the page's add field), else the empty list. It does this only when focus was lost with the removed button, on `<body>` or on the list. A page that confirms in a dialog removes the tag after the dialog has closed (`onOpenChangeComplete(false)`), when focus is back on the ×.
+
+**Why it's in question:**
+- Both choices were made for now, to see how they work: the list moving focus, rather than each page doing it as Polaris and Atlassian leave it, and `emptyFocusRef`, rather than always the empty list.
+- Removing a tag while a dialog is still open, or from a TagList inside a popup, isn't checked: Base UI's popups move focus themselves when it falls to `<body>`, which may race the list's own move. Dialog, AlertDialog, and Popover aren't built yet.
+- Inside a shadow root, `document.activeElement` is the shadow host, never `<body>`, so the list never moves focus there.
+
+**To decide:**
+- Use in the job tracker: if a page fights the list's focus move, or never passes `emptyFocusRef`, reconsider.
+- When Dialog, AlertDialog, and Popover are built (the roadmap's Phase 4), their stories remove a tag from inside them and after a confirmation.
+- Only if something renders a TagList in a shadow root: read the focused element through the list's own root (`getRootNode().activeElement`).
+
+Raised while building Tag (2026-12-02).

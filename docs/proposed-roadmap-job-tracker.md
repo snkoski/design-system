@@ -153,7 +153,7 @@ Start only after the open questions are answered.
 ### Phase 3: showing and hiding content
 
 1. **Card.** Done (2026-12-02). Plain HTML, since Base UI has none: a box on `surface` with a hairline edge, `radius-lg` corners, and `space-6` padding, with a `title` (an `h3` by default, `headingLevel` 2 to 6), a `description`, `actions` at the end of the title's row, the content as children, and a `footer`, each shown only when it has something in it. `as` makes it an `li`, `article`, or `section` (named by its title). A title can hold a link, with a touch-sized hit area that moves nothing; the whole card isn't a link yet (see `docs/revisit.md`). See `docs/brand/cards.md`.
-2. **Tag**, which can be removed, built from Badge and a ghost icon-only Button.
+2. **Tag and TagList.** Done (2026-12-02). Plain HTML, since Base UI's chips only work inside its Combobox: a list of gray pills like Badge, each with its own × button named "Remove" and the tag's words, one Tab stop per tag. After the page removes a tag, TagList moves focus to the next tag's ×, else the previous one's, else the page's add field (`emptyFocusRef`), else the empty list. The focus ring goes around the whole pill. See `docs/brand/tags.md`.
 3. **Collapsible and Accordion**, on Base UI.
 4. **Tabs**, on Base UI.
 5. **Table**: plain CSS, works with compact density, and `aria-sort` on sortable headers.

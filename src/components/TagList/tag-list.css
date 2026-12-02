@@ -1,0 +1,142 @@
+/* TagList and Tag: what they are (the list's wrapping rows, the pill, its words, and its remove button). Where the
+   list sits (margin, width) is the layout's job: use Tailwind in the markup. Styled by class only, never by element,
+   so a multi-select combobox can put the same classes on its own chips later. */
+@layer components {
+  /* The list: tags in rows that wrap. The browser's own list margin, indent, and markers are reset, for pages with no
+     CSS reset; role="list" keeps Safari with VoiceOver treating it as a list without them. */
+  .tag-list {
+    --tag-edge: var(--border-thin); /* the pill's edge, thicker in hot dog */
+    /* One tag's height, from tokens rather than 1lh, since the list's own text isn't the tag's */
+    --tag-height: calc(var(--text-small) * var(--leading-control) + 2 * var(--tag-edge));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: var(--target-gap);
+    /* With a mouse, target-gap. On touch, each remove button's hit area reaches past its pill, above and below, so
+       the rows spread apart until one row's hit areas meet the next row's without overlapping. */
+    row-gap: max(var(--target-gap), calc(var(--target-min) - var(--tag-height)));
+    /* One tag tall when it's empty, so its focus ring has a shape and the first tag added doesn't move the page */
+    min-block-size: var(--tag-height);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The empty list takes focus when its last tag is removed and the page gave nowhere else to go */
+  .tag-list:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* The pill: Badge's look and type, with the remove button in a circle at its end. A tag wider than its container
+     wraps into a rounded rectangle with the same corners, like a badge, and the button stays on the first line. */
+  .tag-list__tag {
+    --tag-edge: var(--border-thin); /* also here, so a tag outside a TagList (a combobox chip, later) has one */
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    max-inline-size: 100%;
+    padding-inline-start: var(--space-2);
+    padding-inline-end: var(--space-1);
+    border: var(--tag-edge) solid transparent; /* an outline in forced colors, where fills disappear */
+    border-radius: calc(1lh / 2 + var(--tag-edge));
+    background: var(--track);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-control);
+  }
+
+  .tag-list__label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The remove button: a circle one line tall, so it fills the pill's height. The browser's own button look is reset,
+     for pages with no CSS reset. Its transparent edge sits inside the circle (border-box), and forced colors shows it. */
+  .tag-list__remove {
+    position: relative; /* holds the hit area and the hidden "Remove" */
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: 1lh;
+    block-size: 1lh;
+    margin: 0;
+    padding: 0;
+    border: var(--border-thin) solid transparent;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    appearance: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  /* The hit area: at least target-min square (24px with a mouse, 44px on touch), centered on the circle, as Button's.
+     On touch it reaches a little over the end of the words and past the pill, inside the gaps around it. */
+  .tag-list__remove::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--target-min)) / 2));
+  }
+
+  .tag-list__icon {
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+    stroke-width: var(--icon-stroke);
+  }
+
+  /* Hover and press: a step from the pill's gray, darker in light and hot dog, lighter in dark. It doesn't press:
+     it has no shadow. */
+  .tag-list__remove:hover,
+  .tag-list__remove:active {
+    background-color: var(--track-hover);
+  }
+
+  /* The focus ring goes around the whole pill rather than the small circle, where it would cross the pill's edge.
+     The browser rounds the outline with the pill's corners. */
+  .tag-list__remove:focus-visible {
+    /* focus ring moved to: .tag-list__tag:has(.tag-list__remove:focus-visible) */
+    outline: none;
+  }
+  .tag-list__tag:has(.tag-list__remove:focus-visible) {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Hot dog mode: Badge's chunky ink edge on the pill, and no shadow, since nothing presses. The circle's own edge
+     stays thin. */
+  [data-theme="hotdog"] :is(.tag-list, .tag-list__tag) {
+    --tag-edge: var(--border-thick);
+  }
+  [data-theme="hotdog"] .tag-list__tag {
+    border-color: var(--ink);
+  }
+
+  /* Windows Contrast themes: fills are replaced, so the pill shows as an outline in the text color and the button as
+     an outlined circle in the button text color, in the highlight color on hover and press. The circle is space-1
+     smaller here, centered on the line, so its outline doesn't run along the pill's. Its hit area stays target-min. */
+  @media (forced-colors: active) {
+    .tag-list__tag {
+      border-color: CanvasText;
+    }
+    .tag-list__remove {
+      inline-size: calc(1lh - var(--space-1));
+      block-size: calc(1lh - var(--space-1));
+      margin-block: calc(var(--space-1) / 2);
+      border-color: ButtonText;
+      color: ButtonText;
+    }
+    .tag-list__remove:hover,
+    .tag-list__remove:active {
+      border-color: Highlight;
+      color: Highlight;
+    }
+  }
+}
