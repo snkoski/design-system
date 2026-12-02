@@ -18,6 +18,88 @@ const walk = (dir) =>
 // Blank out comments but keep newlines, so line numbers stay right
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\n]/g, " "));
 const lineOf = (text, index) => text.slice(0, index).split("\n").length;
+const collapse = (text) => text.replace(/\s+/g, " ").trim();
+/** A selector list split on its top-level commas, not the ones inside `:is()`, `:has()`, and the like */
+function selectorList(prelude) {
+  const selectors = [];
+  let depth = 0;
+  let current = "";
+  for (const char of prelude) {
+    if (char === "(") depth++;
+    else if (char === ")") depth--;
+    if (char === "," && depth === 0) {
+      selectors.push(collapse(current));
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  selectors.push(collapse(current));
+  return selectors;
+}
+
+/**
+ * Every `{ … }` block in comment-stripped CSS, nested ones included (`@layer`, `@media`), with its prelude (the
+ * selector or at-rule before the brace, whitespace collapsed) and its own declarations (its body without its
+ * nested blocks).
+ */
+function cssBlocks(css) {
+  const blocks = [];
+  const open = [];
+  let start = 0;
+  for (let index = 0; index < css.length; index++) {
+    const char = css[index];
+    if (char === "{") {
+      const block = { prelude: collapse(css.slice(start, index)), start, open: index, close: css.length, children: [] };
+      open.at(-1)?.children.push(block);
+      open.push(block);
+      start = index + 1;
+    } else if (char === "}") {
+      const block = open.pop();
+      if (block) {
+        block.close = index;
+        blocks.push(block);
+      }
+      start = index + 1;
+    } else if (char === ";") {
+      start = index + 1;
+    }
+  }
+  for (const block of blocks) {
+    let own = "";
+    let from = block.open + 1;
+    for (const child of block.children) {
+      own += css.slice(from, child.start);
+      from = child.close + 1;
+    }
+    block.own = collapse(own + css.slice(from, block.close));
+  }
+  return blocks;
+}
+
+/**
+ * A focus ring may move from a control to the element around it (Tag's × draws its ring around the whole pill).
+ * The control's `outline: none` is allowed only when the line directly before it is a comment of its own,
+ * `/* focus ring moved to: <selector> *\/`. The selector must contain one of the selectors of the rule the
+ * `outline: none` is in (`.tag-list__tag:has(.tag-list__remove:focus-visible)` contains `.tag-list__remove:focus-visible`), so the ring
+ * is about that control's focus, and a rule in the same file with exactly that selector in its list must draw the
+ * standard ring: `outline: var(--focus-width) solid var(--focus)` and an `outline-offset`.
+ */
+function ringMovedTo(raw, css, line, index) {
+  const marker = raw.split("\n")[line - 2]?.match(/^\s*\/\*\s*focus ring moved to:\s*(.+?)\s*\*\/\s*$/);
+  if (!marker) return false;
+  const selector = collapse(marker[1]);
+  const blocks = cssBlocks(css);
+  // The innermost rule around the declaration: the control's own focus rule, such as `.tag-list__remove:focus-visible`
+  const own = blocks.filter((block) => block.open < index && index < block.close).sort((a, b) => b.open - a.open)[0];
+  if (!own || !selectorList(own.prelude).some((control) => control.includes(":focus") && selector.includes(control))) return false;
+  return blocks.some(
+    (block) =>
+      selectorList(block.prelude).includes(selector) &&
+      /(^|[;\s])outline\s*:\s*var\(--focus-width\)\s+solid\s+var\(--focus\)\s*(;|$)/.test(block.own) &&
+      /(^|[;\s])outline-offset\s*:/.test(block.own),
+  );
+}
 
 // CSS named colors. System colors (Canvas, ButtonText, Highlight, and so on) are not listed, so they're allowed.
 const NAMED_COLORS = new Set(
@@ -127,7 +209,7 @@ for (const file of cssFiles) {
       if (Number(time[1]) === 0) continue;
       report(file, line, "raw-duration", `${prop}: ${time[0]} — use a --duration-* token`);
     }
-    if (/^outline(-style)?$/.test(prop) && /^(none|0)$/.test(value.trim())) {
+    if (/^outline(-style)?$/.test(prop) && /^(none|0)$/.test(value.trim()) && !ringMovedTo(raw, css, line, match.index)) {
       report(file, line, "focus-outline", "do not remove an outline without replacing it");
     }
   }
