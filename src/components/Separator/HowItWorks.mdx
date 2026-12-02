@@ -1,13 +1,16 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as SeparatorStories from "./Separator.stories";
 import { Code } from "@/how-it-works/Code";
 import { Kinds } from "@/how-it-works/components/Separator";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={SeparatorStories} name="How it works" />
 
 # How Separator works
 
-A separator is a line between groups of content: across a page, or down between two groups in a row. This page walks through the real code underneath it: which element it renders and why, what screen readers hear, and how the CSS draws the line. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+A separator is a line between groups of content: across a page, or down between two groups in a row. This page walks through the real code underneath it: how to use it in React, which element it renders and why, what screen readers hear, its types, and how the CSS draws the line. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -26,13 +29,19 @@ Separator is built on [Base UI](https://base-ui.com)'s `Separator`, which adds `
   </tbody>
 </table>
 
-## What it renders
+## Using it in React
 
-Here's a real separator, and under it the HTML it has rendered right now. Switch between the three kinds and watch the element and its attributes change.
+Import `Separator` from the package: `import { Separator } from "design-system"`. It takes no children. `orientation` says which way the line runs, `horizontal` (the default) or `vertical`, and a horizontal one can have a `label`, short plain words such as "or" in the middle of the line. A vertical line takes its height from its row, so put it in a flex or grid row. It adds no space of its own: the layout's `gap` or margin sets the space around it.
+
+Here's a real separator, the JSX that makes it, and the HTML it has rendered right now. Switch between the three kinds and watch the element and its attributes change.
 
 <Unstyled>
   <Kinds />
 </Unstyled>
+
+## What it renders
+
+Each element and attribute in the HTML above, and why it's there:
 
 <table>
   <thead>
@@ -44,7 +53,7 @@ Here's a real separator, and under it the HTML it has rendered right now. Switch
     <tr><td><code>role="separator"</code></td><td>Set by Base UI. An <code>&lt;hr&gt;</code> has this role already; on the <code>&lt;div&gt;</code> it's what makes it a separator at all.</td></tr>
     <tr><td><code>aria-orientation</code></td><td>Set by Base UI from the <code>orientation</code> prop, so a screen reader knows which way the line runs.</td></tr>
     <tr><td><code>data-orientation</code></td><td>Also set by Base UI. The CSS uses it to draw a vertical line instead of a horizontal one.</td></tr>
-    <tr><td><code>&lt;span class="separator__label" aria-hidden="true"&gt;</code></td><td>Only with a label. The words in the middle of the line, hidden from screen readers, as the next section explains.</td></tr>
+    <tr><td><code>&lt;span class="separator__label" aria-hidden="true"&gt;</code></td><td>Only with a label. The words in the middle of the line, hidden from screen readers, as [What screen readers hear](#what-screen-readers-hear) explains.</td></tr>
   </tbody>
 </table>
 
@@ -54,15 +63,112 @@ A screen reader announces a separator as one word: NVDA says "separator", and Vo
 
 A label's words are hidden from screen readers (`aria-hidden="true"`). ARIA says a separator's contents are *presentational*: screen readers treat the separator as one blank line and skip what's inside, so most wouldn't read the words anyway. Hiding them makes every screen reader behave the same. That's why a label is only for words like "or", which repeat what the page already shows. A section's name belongs in a heading.
 
-## How props become attributes
+## Types
 
-The props type has two shapes. A horizontal separator may have a `label`; a vertical one may not, so `<Separator orientation="vertical" label="or" />` doesn't compile. `children`, `role`, and `render` aren't props at all: the element and its role are fixed.
+Every type Separator's code uses: the three of its own, two from React, and a few pieces of TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
+
+<ArgTypes of={SeparatorStories} />
+
+### `SeparatorProps`
 
 <Code file="components/Separator/Separator.tsx" name="SeparatorProps" />
 
-The component passes every other prop to Base UI's `Separator`, not to the `<hr>` itself, because props on a `render` element would override Base UI's own. TypeScript doesn't check hyphenated attributes such as `aria-hidden` against the props type, so the component also drops `role`, `aria-orientation`, and `aria-hidden` if they arrive anyway: otherwise a line drawn horizontally could be announced as vertical, or not at all. With a label it leaves `render` out, and Base UI renders its default `<div>`. An empty or blank label counts as none, and so does a label passed to a vertical separator from code the types don't check.
+Everything `<Separator>` takes: `SharedProps`, below, together with one of two shapes. The `|` makes a union: the props fit one branch or the other. A horizontal separator may have a `label`. A vertical one's `label` is `never`, a type no value has, so it can only be left out, and `<Separator orientation="vertical" label="or" />` doesn't compile. In the first branch `orientation` is optional, since horizontal is the default; in the second it's required, so a vertical separator always says so.
+
+It's exported, so an app can type a component that passes props on to a separator: `import type { SeparatorProps } from "design-system"`.
+
+### `SharedProps`
+
+<Code file="components/Separator/Separator.tsx" name="SharedProps" />
+
+The props both shapes have. It starts from `HTMLAttributes<HTMLElement>`, every attribute an HTML element takes, so `id`, `data-*`, and the rest reach the separator. `Omit` takes five of them out:
+
+- **`children` and `role`.** The element and its role are fixed, and the only words a separator shows are its `label`.
+- **`aria-orientation` and `aria-hidden`.** Base UI sets `aria-orientation` from `orientation`, and a separator is always announced.
+- **`className`.** Declared again below with its own comment, so the props table above lists and describes it.
+
+`ref` is typed for any HTML element, since the separator is an `<hr>` or a `<div>`. Not exported: it only exists to build `SeparatorProps`.
+
+### `SeparatorOrientation`
+
+<Code file="components/Separator/Separator.tsx" name="SeparatorOrientation" />
+
+The two values `orientation` takes. `SeparatorProps` spells each one out in its own branch rather than using this type, since each branch allows only one of them. It's exported, so an app can type an orientation it works out or passes along: `import type { SeparatorOrientation } from "design-system"`.
+
+### From React
+
+Separator's code imports two types from React (`import type { HTMLAttributes, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Separator uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HTMLAttributes&lt;HTMLElement&gt;</code></td><td>Every attribute an HTML element takes, as React props: <code>id</code>, <code>style</code>, <code>{"aria-*"}</code>, <code>{"data-*"}</code>, and event handlers such as <code>onClick</code>. <code>HTMLElement</code> is the type every HTML element shares.</td><td>The start of <code>SharedProps</code>. The component also reads the props as this type when it drops the attributes it doesn't allow, and casts them to <code>HTMLAttributes&lt;HTMLDivElement&gt;</code> for Base UI.</td></tr>
+    <tr><td><code>Ref&lt;HTMLElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the <code>&lt;hr&gt;</code> or the <code>&lt;div&gt;</code>.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where Separator uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>SharedProps</code>, to take five attributes out of the HTML ones.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>SeparatorProps</code> and <code>SeparatorOrientation</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>SharedProps</code> and <code>SeparatorProps</code>.</td></tr>
+    <tr><td><code>"vertical"</code></td><td>A literal type: that exact value and no other.</td><td><code>orientation</code> in each branch, and <code>SeparatorOrientation</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop but <code>orientation</code> in the vertical branch.</td></tr>
+    <tr><td><code>never</code></td><td>A type no value has, so a prop typed <code>never</code> can only be left out.</td><td><code>label</code> in the vertical branch.</td></tr>
+    <tr><td><code>value as Type</code></td><td>A cast: tells TypeScript to treat a value as another type, without changing it.</td><td>The props and the ref passed to Base UI, in [The component](#the-component).</td></tr>
+  </tbody>
+</table>
+
+## The component
 
 <Code file="components/Separator/Separator.tsx" name="Separator" />
+
+- **Base UI gets the props.** The component passes every other prop to Base UI's `Separator`, not to the `<hr>` itself, because props on a `render` element would override Base UI's own. With a label it leaves `render` out, and Base UI renders its default `<div>`.
+- **Attributes it drops.** TypeScript doesn't check hyphenated attributes such as `aria-hidden` against the props type, so the component also drops `role`, `aria-orientation`, and `aria-hidden` if they arrive anyway: otherwise a line drawn horizontally could be announced as vertical, or not at all. Each is taken out into a constant whose name starts with `_`, which says it's never used.
+- **What counts as a label.** An empty or blank label counts as none, and so does a label passed to a vertical separator from code the types don't check.
+- **The casts.** Base UI's props and ref are typed for a `<div>`. The element is an `<hr>` or a `<div>`, and both take every prop here, so `as` tells TypeScript to treat them as a `<div>`'s.
+
+## Functions
+
+Every function Separator's code calls: the component itself, two shared helpers, and Base UI's `Separator`. It calls nothing from React.
+
+### In `Separator.tsx`
+
+#### `Separator`
+
+The component itself, walked through in [The component](#the-component).
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Separator uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the separator's class, <code>separator</code>, with yours.</td></tr>
+    <tr><td>[`hasContent`](?path=/docs/components-shared-pieces--how-it-works#hascontent)</td><td>Treats an empty or blank label as no label, so the separator stays a plain <code>&lt;hr&gt;</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+<table>
+  <thead>
+    <tr><th>Component</th><th>What it does</th><th>What Separator uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Separator</code>, imported as <code>BaseSeparator</code></td><td>Renders a <code>&lt;div&gt;</code> with <code>role="separator"</code>, <code>aria-orientation</code>, and <code>data-orientation</code>. Its <code>render</code> prop swaps the <code>&lt;div&gt;</code> for another element.</td><td>Every separator. It's imported under another name so it doesn't clash with our own <code>Separator</code>.</td></tr>
+  </tbody>
+</table>
 
 ## The CSS, rule by rule
 
@@ -103,3 +209,19 @@ Nothing about a separator can be pressed or focused, so it has no hit area, no f
 ## How it's tested
 
 The unit tests check the element, its attributes, the label, refs, and the props type. The stories check what needs real CSS: the line's thickness and margins, that a vertical line fills its row, and that hot dog mode draws thick ink lines. Storybook loads Tailwind's reset, which would hide a missing reset in `separator.css`, so the **Without CSS reset** story renders the real separator in a shadow root that holds only `separator.css`, and checks the line is still flat with no margin.
+
+## The whole files
+
+<details>
+<summary><code>Separator.tsx</code></summary>
+
+<Code file="components/Separator/Separator.tsx" />
+
+</details>
+
+<details>
+<summary><code>separator.css</code></summary>
+
+<Code file="components/Separator/separator.css" />
+
+</details>

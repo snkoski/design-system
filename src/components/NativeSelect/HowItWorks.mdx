@@ -1,15 +1,18 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as NativeSelectStories from "./NativeSelect.stories";
 import { NativeSelect } from "@/components/NativeSelect/NativeSelect";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { StatusForm } from "@/how-it-works/components/NativeSelect";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={NativeSelectStories} name="How it works" />
 
 # How Native select works
 
 A native select is a field for choosing one option from a list, drawn by the browser's own `<select>`. The browser opens the list (on a phone, its own picker), handles the keyboard, and submits the value with the form. Around it, it's a text field like [Input](?path=/docs/components-input--how-it-works) and [Text area](?path=/docs/components-text-area--how-it-works): the same label, help text, error, edge, states, and themes. This page covers what's different, and links to the Input page for the rest. Every code block is read from the source files when the page loads, so it's always the code that ships, and every demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -22,22 +25,28 @@ A native select is a field for choosing one option from a list, drawn by the bro
     <tr><td><code>native-select.css</code></td><td>The look that's its own: the height, the arrow and the room for it, the muted placeholder, and the options' colors.</td></tr>
     <tr><td><code>src/internal/text-field.css</code> and <code>field.css</code></td><td>The look it shares with Input and TextArea (<code>text-field.css</code>: the field, its edge, every state, hot dog mode, and Windows high contrast) and with every form control (<code>field.css</code>: the label and description). Part of the published stylesheet.</td></tr>
     <tr><td><code>index.ts</code></td><td>What the package exports: <code>NativeSelect</code> and the <code>NativeSelectProps</code>, <code>NativeSelectSize</code>, <code>NativeSelectOption</code>, and <code>NativeSelectGroup</code> types.</td></tr>
-    <tr><td><code>src/internal/FieldError.tsx</code> (with <code>ErrorIcon.tsx</code>), <code>warn.ts</code>, and <code>cx.ts</code></td><td>The shared error message, the development warnings, and the class name helper. Not exported.</td></tr>
+    <tr><td><code>src/internal/FieldError.tsx</code> (with <code>ErrorIcon.tsx</code>), <code>warn.ts</code>, and <code>cx.ts</code></td><td>The shared error message, the development warnings, and the class name helper. Not exported. They're explained on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works).</td></tr>
     <tr><td><code>NativeSelect.test.tsx</code> and <code>NativeSelect.stories.tsx</code></td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
   </tbody>
 </table>
 
 It uses the same Base UI parts as TextArea: `Field.Root`, `Field.Label`, `Field.Description`, `Field.Error` (through `FieldError`), and `Field.Control`. [Base UI](https://base-ui.com), the unstyled library underneath, handles linking labels and help text, ARIA attributes, and forms. Base UI's own `Select` is a different thing: a list it draws itself, for options that need more than text. This one is the browser's.
 
-## What it renders
+## Using it in React
 
-Here's a real select in a real form. It's required, has a placeholder and a description, and checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again each time it changes.
+Import it from the package, `import { NativeSelect } from "design-system"`, and give it a `label` and its `options`: an array of `{ value, label }` objects, and groups of them under a heading. `placeholder` adds an empty first choice, such as "Choose a status". `description` adds help text, and `invalid` with `error` shows a problem in words. `name` is what the form sends it as. Leave the choice to the select, starting from `defaultValue`, or hold it yourself with `value` and `onValueChange`, which is called with the chosen option's value.
+
+`label`, `description`, and `error` take anything React can render, not only words, such as a link or other inline elements. The options can't: an `<option>` only shows plain text, so each option's `label` is a string, and there's no `children`. [`NativeSelectOption`](#nativeselectoption) explains why.
+
+Here's a real select in a real form, the JSX that makes it, and the HTML it has rendered right now. It's required, has a placeholder and a description, and checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again each time it changes.
 
 <Unstyled>
-  <Inspect hint="Select Save status while the placeholder is chosen. Then choose a status, and watch the error go. Then save it.">
-    <StatusForm />
-  </Inspect>
+  <StatusForm />
 </Unstyled>
+
+## What it renders
+
+Each element in the HTML above, who puts it there, and why:
 
 <table>
   <thead>
@@ -57,27 +66,17 @@ Here's a real select in a real form. It's required, has a placeholder and a desc
 
 The chosen option doesn't show in the HTML: like a text field's text, it lives in the select's `value` property. `selected` isn't written onto an `<option>` either, because React sets it as a property.
 
-## From props to HTML
+## Types
 
-### The options
+Every type NativeSelect's code uses: the six of its own, three from React, two from Base UI, and a few of TypeScript's own. First, every prop with its type and default, read from the code and its comments when the page loads:
 
-<Code file="components/NativeSelect/NativeSelect.tsx" name="NativeSelectOption" />
+<ArgTypes of={NativeSelectStories} />
 
-<Code file="components/NativeSelect/NativeSelect.tsx" name="NativeSelectGroup" />
-
-The options are data, not children. An `<option>` can only show plain text, so a `label` string is all it needs, and the component can see every option: that's how it can warn about a value that matches none of them. RadioGroup and CheckboxGroup take their options as children, because each one is a whole component with its own label, which can hold anything.
-
-### The props
-
-<Code file="components/NativeSelect/NativeSelect.tsx" name="Labelled" />
-
-The same union as Input's and TextArea's: a `label`, or an `aria-label`, or the code doesn't compile.
-
-<Code file="components/NativeSelect/NativeSelect.tsx" name="OwnProps" />
+### `NativeSelectProps`
 
 <Code file="components/NativeSelect/NativeSelect.tsx" name="NativeSelectProps" />
 
-The type is built from React's `SelectHTMLAttributes`, so it takes exactly a select's attributes, and its events are typed for a `<select>`. Five are left out:
+Everything `<NativeSelect>` takes. The `&` makes it an intersection: a value has to fit every part at once. So it's the label pair from `Labelled`, our props from `OwnProps`, and every other attribute a `<select>` takes. It's built from React's `SelectHTMLAttributes`, so it takes exactly a select's attributes, and its events are typed for a `<select>`. `Omit` leaves five of them out:
 
 - `className` goes on the wrapper, as on every form control.
 - `children`, because the options come from `options`.
@@ -85,7 +84,94 @@ The type is built from React's `SelectHTMLAttributes`, so it takes exactly a sel
 - `multiple`, which would make the value a list. To choose several, use a CheckboxGroup.
 - `readOnly`, because browsers ignore it on a select: the value still changes and is submitted, and screen readers aren't told. A read-only select is an open question in `docs/revisit.md`.
 
-### The component
+`aria-label` and `keyof OwnProps`, every prop `OwnProps` declares, are left out too, so each of those is typed in one place: `Labelled` or `OwnProps`.
+
+It's exported, so an app can type a component that passes props on to a select: `import type { NativeSelectProps } from "design-system"`.
+
+### `NativeSelectOption`
+
+<Code file="components/NativeSelect/NativeSelect.tsx" name="NativeSelectOption" />
+
+One choice in `options`. An `interface` is a named list of props and their types. The options are data, not children. An `<option>` can only show plain text, so a `label` string is all it needs, and the component can see every option: that's how it can warn about a value that matches none of them (see [A value that matches no option](#a-value-that-matches-no-option)). RadioGroup and CheckboxGroup take their options as children, because each one is a whole component with its own label, which can hold anything.
+
+It's exported, so an app can type the options it builds: `import type { NativeSelectOption } from "design-system"`.
+
+### `NativeSelectGroup`
+
+<Code file="components/NativeSelect/NativeSelect.tsx" name="NativeSelectGroup" />
+
+A heading with options under it, which becomes an `<optgroup>`. The component tells a group from an option by whether it has `options` (`isGroup`, in [Functions](#isgroup)). Exported, like `NativeSelectOption`.
+
+### `Labelled`
+
+<Code file="components/NativeSelect/NativeSelect.tsx" name="Labelled" />
+
+The same union as Input's and TextArea's: a `label`, or an `aria-label`, or the code doesn't compile. [How Input works](?path=/docs/components-input--how-it-works#labelled) explains it. Not exported: it only exists to build `NativeSelectProps`.
+
+### `OwnProps`
+
+<Code file="components/NativeSelect/NativeSelect.tsx" name="OwnProps" />
+
+The props are declared here, with our comments, so Storybook's props table above can show them. It doesn't read types inherited from `node_modules`. `options` is `(NativeSelectOption | NativeSelectGroup)[]`: an array, each item of which is an option or a group. `autoComplete` borrows its type from React's, as the type of the `autoComplete` prop inside React's select attributes. Not exported.
+
+### `NativeSelectSize`
+
+<Code file="components/NativeSelect/NativeSelect.tsx" name="NativeSelectSize" />
+
+The same two sizes as Input's, so a select lines up with an input beside it. It becomes `data-size` on the wrapper. Exported: `import type { NativeSelectSize } from "design-system"`.
+
+### From React
+
+NativeSelect's code imports three types from React (`import type { ReactNode, Ref, SelectHTMLAttributes } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where NativeSelect uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code> (less the values that render nothing), <code>description</code>, and <code>error</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLSelectElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the <code>&lt;select&gt;</code>.</td></tr>
+    <tr><td><code>SelectHTMLAttributes&lt;HTMLSelectElement&gt;</code></td><td>Every attribute an HTML <code>&lt;select&gt;</code> takes, as React props, with its events typed for a select.</td><td>The last part of <code>NativeSelectProps</code>, and the type of <code>autoComplete</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+Base UI keeps each part's types under the part's name, so `Field.Control.Props` is a type inside `Field.Control`.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where NativeSelect uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Field.Control.ChangeEventDetails</code></td><td>The second thing <code>onValueChange</code> is called with: the browser's <code>event</code> behind the change, a <code>reason</code>, and <code>cancel()</code>, which stops Base UI handling the change.</td><td>The type of <code>onValueChange</code>, in <code>OwnProps</code>.</td></tr>
+    <tr><td><code>Field.Control.Props</code></td><td>Every prop <code>Field.Control</code> takes, typed for an <code>&lt;input&gt;</code>.</td><td>The cast on the props spread onto <code>Field.Control</code>, in the component. [How Text area works](?path=/docs/components-text-area--how-it-works#fieldcontrol-with-render) explains why.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where NativeSelect uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out. Built into TypeScript.</td><td><code>Labelled</code>, to take <code>undefined</code>, <code>null</code>, and booleans out of <code>ReactNode</code>.</td></tr>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>NativeSelectProps</code>, to take props out of a select's attributes.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of a type's props, as a union.</td><td><code>keyof OwnProps</code>, in <code>NativeSelectProps</code>.</td></tr>
+    <tr><td><code>Type["prop"]</code></td><td>The type of one prop of another type.</td><td><code>autoComplete</code>, in <code>OwnProps</code>, and <code>OwnProps["options"]</code>, in <code>valuesOf</code>.</td></tr>
+    <tr><td><code>Type[]</code></td><td>An array of <code>Type</code>.</td><td><code>options</code> in <code>OwnProps</code> and in <code>NativeSelectGroup</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Labelled</code>, <code>NativeSelectSize</code>, and each item of <code>options</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>NativeSelectProps</code>, and the cast that picks out <code>readOnly</code>, <code>multiple</code>, and <code>children</code> in the component.</td></tr>
+    <tr><td><code>"md"</code></td><td>A literal type: that exact value and no other.</td><td><code>NativeSelectSize</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Most props in <code>OwnProps</code>, <code>disabled</code> in each option and group, and one in each branch of <code>Labelled</code>.</td></tr>
+    <tr><td><code>item is NativeSelectGroup</code></td><td>A type predicate: a function that returns <code>true</code> or <code>false</code> and, where it returns <code>true</code>, tells TypeScript the value has that type.</td><td><code>isGroup</code>, so after it the code can read a group's <code>options</code>.</td></tr>
+    <tr><td><code>typeof value</code></td><td>The type of a value, in a type.</td><td><code>typeof rest</code>, in the component's cast.</td></tr>
+    <tr><td><code>value as Type</code></td><td>A cast: tells TypeScript to treat a value as another type. It changes what's checked, not what runs.</td><td>The two casts in the component.</td></tr>
+  </tbody>
+</table>
+
+## The component
 
 <Code file="components/NativeSelect/NativeSelect.tsx" name="NativeSelect" />
 
@@ -104,6 +190,81 @@ Reading it top to bottom:
 If `value` is `"hired"` and no option has that value, React doesn't show an empty select: it quietly chooses the first option it can. The page thinks the value is "hired", the screen shows "Saved", and the form sends "saved". Nothing on the page looks broken, so this prints a development warning, once per value, saying what's wrong and how to fix it. It stays quiet before any options have arrived, because options are often still loading, and it counts a disabled option as a match, because React still chooses that one.
 
 Loading has a catch of its own. React applies `defaultValue` once, when the select first appears. If the options arrive later, the browser chooses the first one, whatever `defaultValue` said. So a second warning fires when the options arrive after a `defaultValue` was set: pass `value` while they load, or render the select once they have. A controlled `value` doesn't have this problem, because React applies it on every render.
+
+## Functions
+
+Every function NativeSelect's code calls, one at a time: the ones in `NativeSelect.tsx`, the one declared inside the component, the ones it shares with every component, and React's. Where the page already explains one, its entry links there.
+
+### In `NativeSelect.tsx`
+
+#### `NativeSelect`
+
+The component itself, walked through top to bottom in [The component](#the-component).
+
+#### `ChevronIcon`
+
+<Code file="components/NativeSelect/NativeSelect.tsx" name="ChevronIcon" />
+
+The arrow at the end of the field, drawn as Lucide's chevron-down. It's `aria-hidden`, since screen readers already announce a select as something that opens. Its size, place, and line width come from the CSS, in [The arrow](#the-arrow).
+
+#### `isGroup`
+
+<Code file="components/NativeSelect/NativeSelect.tsx" name="isGroup" />
+
+Whether an item in `options` is a group: a group has `options` of its own, and an option doesn't. Its return type, `item is NativeSelectGroup`, tells TypeScript that wherever it returns `true`, the item is a group, so the code after it can read `item.options`.
+
+#### `keyMaker`
+
+<Code file="components/NativeSelect/NativeSelect.tsx" name="keyMaker" />
+
+Makes a function that turns a value into a key React can use, the value itself the first time and the value with a count after it the next times (`"saved"`, then `"saved#1"`). Each call to `keyMaker` starts its own count, and the component makes two on every render: `optionKey` for options and `groupKey` for groups. [The component](#the-component) says why the keys are values, not positions.
+
+#### `valuesOf`
+
+<Code file="components/NativeSelect/NativeSelect.tsx" name="valuesOf" />
+
+Every option's value, in order, with the groups' options flattened in. `flatMap` maps each item to a list and joins the lists. `warnIfNoMatch` checks the value against it, and the component checks whether there are any options yet by its length.
+
+#### `warnIfNoMatch`
+
+A development warning when `value` (or `defaultValue`) matches no option. Its code is in [A value that matches no option](#a-value-that-matches-no-option).
+
+### Inside the component
+
+#### `optionElement`
+
+<Code file="components/NativeSelect/NativeSelect.tsx" name="NativeSelect > optionElement" />
+
+One option as an `<option>` element. Its key comes from `optionKey`, the component's own `keyMaker` for options, made afresh on every render. The component calls it for each option on its own, and for each option in a group, inside the group's `<optgroup>`.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What NativeSelect uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the wrapper's classes, <code>text-field</code> and <code>native-select</code>, with yours.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>A value that matches no option, and a <code>defaultValue</code> set before any options arrived.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A select whose label renders nothing, with no <code>aria-label</code> or <code>aria-labelledby</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error between the description and the field.</td></tr>
+  </tbody>
+</table>
+
+NativeSelect has no "Read only" note: it can't be read-only (see [`NativeSelectProps`](#nativeselectprops)).
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What NativeSelect uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes.</td><td><code>startedEmpty</code>: whether the select first rendered with no options, so it can warn when they arrive after a <code>defaultValue</code>.</td></tr>
+  </tbody>
+</table>
 
 ## How it looks
 

@@ -1,15 +1,18 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as TextAreaStories from "./TextArea.stories";
 import { TextArea } from "@/components/TextArea/TextArea";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { Growing, MessageForm } from "@/how-it-works/components/TextArea";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={TextAreaStories} name="How it works" />
 
 # How Text area works
 
 A text area is a text field for more than one line: messages, comments, and notes. It follows [Input](?path=/docs/components-input--how-it-works), the pattern for every text field, almost exactly: the same label, help text, error, edge, states, and themes. This page covers what's different, and links to the Input page for the rest. Every code block is read from the source files when the page loads, so it's always the code that ships, and every demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -22,24 +25,28 @@ A text area is a text field for more than one line: messages, comments, and note
     <tr><td><code>text-area.css</code></td><td>The look that's its own: the padding that lines it up with an Input, and resizing.</td></tr>
     <tr><td><code>src/internal/text-field.css</code> and <code>field.css</code></td><td>The look it shares with Input (<code>text-field.css</code>: the field, its edge, every state, hot dog mode, and Windows high contrast) and with every form control (<code>field.css</code>: the label and description). Part of the published stylesheet.</td></tr>
     <tr><td><code>index.ts</code></td><td>What the package exports: <code>TextArea</code> and the <code>TextAreaProps</code>, <code>TextAreaSize</code>, and <code>TextAreaResize</code> types.</td></tr>
-    <tr><td><code>src/internal/FieldError.tsx</code> (with <code>ErrorIcon.tsx</code>), <code>warn.ts</code>, and <code>cx.ts</code></td><td>The shared error message, the development warning for a text area with no name, and the class name helper. Not exported.</td></tr>
+    <tr><td><code>src/internal/FieldError.tsx</code> (with <code>ErrorIcon.tsx</code>), <code>ReadOnlyNote.tsx</code>, <code>warn.ts</code>, and <code>cx.ts</code></td><td>The shared error message, the "Read only" note, the development warning for a text area with no name, and the class name helper. Not exported. They're explained on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works).</td></tr>
     <tr><td><code>TextArea.test.tsx</code> and <code>TextArea.stories.tsx</code></td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
   </tbody>
 </table>
 
 It uses the same Base UI parts as Input: `Field.Root`, `Field.Label`, `Field.Description`, and `Field.Error` (through `FieldError`). [Base UI](https://base-ui.com), the unstyled library underneath, handles linking labels and help text, ARIA attributes, and forms. The difference is the control. Base UI has an `Input` part but no textarea, so TextArea uses `Field.Control`, the field's general-purpose control, and tells it to render a `<textarea>` instead of its usual `<input>`.
 
-## What it renders
+## Using it in React
 
-Here's a real text area in a real form. It has a description, and checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again each time it changes.
+Import it from the package, `import { TextArea } from "design-system"`, and give it a `label`. `rows` sets how many lines tall it starts, and `resize` whether people can drag it taller. `description` adds help text, and `invalid` with `error` shows a problem in words. `name` is what the form sends it as. Leave the text to the field, starting from `defaultValue`, or hold it yourself with `value` and `onValueChange`. Any other attribute a `<textarea>` takes, such as `maxLength` or `spellCheck`, passes through to it.
+
+`label`, `description`, and `error` take anything React can render, not only words, such as a link or other inline elements. There's no `children`: see [`Labelled`](#labelled) for why.
+
+Here's a real text area in a real form, the JSX that makes it, and the HTML it has rendered right now. It has a description, and checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again each time it changes.
 
 <Unstyled>
-  <Inspect hint="Select Send message while it's empty. Then type a message over two lines (Enter adds a line), and watch the error go as you type. Then send it.">
-    <MessageForm />
-  </Inspect>
+  <MessageForm />
 </Unstyled>
 
-It's the same shape as an Input, with one element fewer:
+## What it renders
+
+The HTML above is the same shape as an Input's, with one element fewer:
 
 <table>
   <thead>
@@ -55,7 +62,7 @@ It's the same shape as an Input, with one element fewer:
 
 There's no box around the field, because a text area has no icons. And what you type doesn't show in the HTML: the text lives in the textarea's `value` property, as with an Input. A `defaultValue` appears as text inside the `<textarea>` tags, but only as the starting text.
 
-The error appears between the description and the field, for the same reasons as the description, and its `id` joins the description's in `aria-describedby`. The error is drawn by the shared `FieldError`, which [How Checkbox works](?path=/docs/components-checkbox--how-it-works) explains, with the development warnings. [How Input works](?path=/docs/components-input--how-it-works) explains why the description sits between the label and the field, and how disabled and read-only render: they're the same native attributes here.
+The error appears between the description and the field, for the same reasons as the description, and its `id` joins the description's in `aria-describedby`. The error is drawn by the shared [`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror), which every form control uses. [How Input works](?path=/docs/components-input--how-it-works) explains why the description sits between the label and the field, and how disabled and read-only render: they're the same native attributes here.
 
 ### A description of your own
 
@@ -68,29 +75,97 @@ A page can point the text area at more help text of its own with `aria-described
   </Inspect>
 </Unstyled>
 
-That only works because of where the prop goes, which the next section explains.
+That only works because of where the prop goes, which [`Field.Control` with `render`](#fieldcontrol-with-render) explains.
 
-## From props to HTML
+## Types
 
-### The props
+Every type TextArea's code uses: the five of its own, three from React, two from Base UI, and a few of TypeScript's own. First, every prop with its type and default, read from the code and its comments when the page loads:
 
-<Code file="components/TextArea/TextArea.tsx" name="Labelled" />
+<ArgTypes of={TextAreaStories} />
 
-The same union as Input's: a `label`, or an `aria-label`, or the code doesn't compile. The label's type, `Exclude<ReactNode, undefined | null | boolean>`, leaves out the values that render nothing. [How Input works](?path=/docs/components-input--how-it-works) explains why a text field's label is a prop rather than its children. A text area has one more reason: in HTML, a `<textarea>`'s children are its starting text, so `children` here would be easy to misread, and the type doesn't accept it.
-
-<Code file="components/TextArea/TextArea.tsx" name="TextAreaSize" />
-
-<Code file="components/TextArea/TextArea.tsx" name="TextAreaResize" />
-
-<Code file="components/TextArea/TextArea.tsx" name="OwnProps" />
-
-The props are declared here, with our JSDoc, so Storybook's docs table can show them. It doesn't read types inherited from `node_modules`.
+### `TextAreaProps`
 
 <Code file="components/TextArea/TextArea.tsx" name="TextAreaProps" />
 
-**Why the props type is built from `TextareaHTMLAttributes`.** Input's type is built from Base UI's `Input` props. But `Field.Control`'s props are typed for an `<input>`, so building on them would accept attributes a textarea doesn't have, such as `type`, `accept`, or `pattern`. Building on React's `TextareaHTMLAttributes` instead gives exactly a textarea's attributes. Three are left out: `className` (it goes on the wrapper), `children` (see above), and `cols`, a width in characters, because width is the page's job. `aria-label` is left out because `Labelled` declares it.
+Everything `<TextArea>` takes. The `&` makes it an intersection: a value has to fit every part at once. So it's the label pair from `Labelled`, our props from `OwnProps`, and every other attribute a `<textarea>` takes.
 
-### The component
+**Why it's built from `TextareaHTMLAttributes`.** Input's type is built from Base UI's `Input` props. But `Field.Control`'s props are typed for an `<input>`, so building on them would accept attributes a textarea doesn't have, such as `type`, `accept`, or `pattern`. Building on React's `TextareaHTMLAttributes` instead gives exactly a textarea's attributes. `Omit` takes some out: `className` (it goes on the wrapper), `children` (see `Labelled`), and `cols`, a width in characters, because width is the page's job. `aria-label` and `keyof OwnProps`, every prop `OwnProps` declares, are left out too, so each of those is typed in one place: `Labelled` or `OwnProps`.
+
+It's exported, so an app can type a component that passes props on to a text area: `import type { TextAreaProps } from "design-system"`.
+
+### `Labelled`
+
+<Code file="components/TextArea/TextArea.tsx" name="Labelled" />
+
+The same union as Input's: a `label`, or an `aria-label`, or the code doesn't compile. The `|` makes it a union, and the props fit one branch or the other. The label's type, `Exclude<ReactNode, undefined | null | boolean>`, leaves out the values that render nothing. [How Input works](?path=/docs/components-input--how-it-works#labelled) explains why a text field's label is a prop rather than its children. A text area has one more reason: in HTML, a `<textarea>`'s children are its starting text, so `children` here would be easy to misread, and the type doesn't accept it. Not exported: it only exists to build `TextAreaProps`.
+
+### `OwnProps`
+
+<Code file="components/TextArea/TextArea.tsx" name="OwnProps" />
+
+The props are declared here, with our comments, so Storybook's props table above can show them. It doesn't read types inherited from `node_modules`. `autoComplete` and `inputMode` borrow their types from React's: `TextareaHTMLAttributes<HTMLTextAreaElement>["autoComplete"]` is the type of the `autoComplete` prop inside React's textarea attributes. Not exported.
+
+### `TextAreaSize`
+
+<Code file="components/TextArea/TextArea.tsx" name="TextAreaSize" />
+
+The same two sizes as Input's, so a text area lines up with an input beside it: see [Lining up with an Input](#lining-up-with-an-input). It becomes `data-size` on the wrapper. Exported: `import type { TextAreaSize } from "design-system"`.
+
+### `TextAreaResize`
+
+<Code file="components/TextArea/TextArea.tsx" name="TextAreaResize" />
+
+Whether people can drag it taller, `vertical`, or not at all, `none`. There's no `horizontal` or `both`, because width is the page's job. It becomes `data-resize` on the wrapper: see [How it grows](#how-it-grows). Exported, like `TextAreaSize`.
+
+### From React
+
+TextArea's code imports three types from React (`import type { ReactNode, Ref, TextareaHTMLAttributes } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where TextArea uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code> (less the values that render nothing), <code>description</code>, and <code>error</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLTextAreaElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the <code>&lt;textarea&gt;</code>.</td></tr>
+    <tr><td><code>TextareaHTMLAttributes&lt;HTMLTextAreaElement&gt;</code></td><td>Every attribute an HTML <code>&lt;textarea&gt;</code> takes, as React props, with its events typed for a textarea.</td><td>The last part of <code>TextAreaProps</code>, and the types of <code>autoComplete</code> and <code>inputMode</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+Base UI keeps each part's types under the part's name, so `Field.Control.Props` is a type inside `Field.Control`.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where TextArea uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Field.Control.ChangeEventDetails</code></td><td>The second thing <code>onValueChange</code> is called with: the browser's <code>event</code> behind the change, a <code>reason</code>, and <code>cancel()</code>, which stops Base UI handling the change.</td><td>The type of <code>onValueChange</code>, in <code>OwnProps</code>.</td></tr>
+    <tr><td><code>Field.Control.Props</code></td><td>Every prop <code>Field.Control</code> takes, typed for an <code>&lt;input&gt;</code>.</td><td>The cast in the component, explained in [`Field.Control` with `render`](#fieldcontrol-with-render).</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where TextArea uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out. Built into TypeScript.</td><td><code>Labelled</code>, to take <code>undefined</code>, <code>null</code>, and booleans out of <code>ReactNode</code>.</td></tr>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>TextAreaProps</code>, to take props out of a textarea's attributes.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of a type's props, as a union.</td><td><code>keyof OwnProps</code>, in <code>TextAreaProps</code>.</td></tr>
+    <tr><td><code>Type["prop"]</code></td><td>The type of one prop of another type.</td><td><code>autoComplete</code> and <code>inputMode</code>, in <code>OwnProps</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Labelled</code>, <code>TextAreaSize</code>, <code>TextAreaResize</code>, and <code>wrap</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>TextAreaProps</code>.</td></tr>
+    <tr><td><code>"vertical"</code>, <code>"md"</code></td><td>A literal type: that exact value and no other.</td><td><code>TextAreaSize</code>, <code>TextAreaResize</code>, and <code>wrap</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop in <code>OwnProps</code>, and one in each branch of <code>Labelled</code>.</td></tr>
+    <tr><td><code>value as Type</code></td><td>A cast: tells TypeScript to treat a value as another type. It changes what's checked, not what runs.</td><td><code>rest as Field.Control.Props</code>, in the component.</td></tr>
+  </tbody>
+</table>
+
+## The component
 
 <Code file="components/TextArea/TextArea.tsx" name="TextArea" />
 
@@ -113,6 +188,36 @@ So there are two places a prop could go:
 Only `rows` goes on the `render` element, because `Field.Control`'s types are an input's and an input has no `rows`. Everything else goes through `Field.Control`, so Base UI can combine it with its own. That's what made the demo above work: the page's `aria-describedby="reply-note"` went through `Field.Control`, and Base UI added the description's and error's ids after it. Put on the `render` element, it would have replaced them, and the field's own description and error would no longer be read.
 
 `rest` is passed with a cast, `as Field.Control.Props`, because its type is a textarea's and `Field.Control` expects an input's. The cast only changes what TypeScript checks. At runtime, Base UI passes every prop on to the textarea, and a test checks textarea attributes such as `maxLength`, `wrap`, and `spellCheck` arrive.
+
+## Functions
+
+Every function TextArea's code calls. `TextArea.tsx` declares only one, the component itself. The others are the pieces every form control shares.
+
+### In `TextArea.tsx`
+
+#### `TextArea`
+
+The component itself, walked through top to bottom in [The component](#the-component).
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What TextArea uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the wrapper's classes, <code>text-field</code> and <code>text-area</code>, with yours.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A text area whose label renders nothing, with no <code>aria-label</code> or <code>aria-labelledby</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error between the description and the field.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the label, when the text area is read-only and not disabled.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+TextArea calls none of React's functions: it keeps no state of its own. Base UI's parts keep the field's state, such as whether it has focus or has been changed.
 
 ## How it looks
 

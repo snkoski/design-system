@@ -1,5 +1,7 @@
+import { Source } from "@storybook/addon-docs/blocks";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { toJsx } from "@/how-it-works/jsx";
 import "@/how-it-works/demo.css";
 
 /* A live view of the HTML a real component renders, for "How it works" pages: use the component, and every attribute it
@@ -88,8 +90,10 @@ interface InspectProps {
 }
 
 /**
- * Renders a real component, and under it the HTML it has rendered right now, kept up to date as you use it. Attributes
- * that just changed are marked, so clicking a checkbox shows `aria-checked` and `data-checked` change.
+ * Renders a real component, then the JSX that makes it and the HTML it has rendered right now, both kept up to date
+ * as you use it, so you can see what you'd write and what it becomes. The JSX is written out from the elements passed
+ * as children, so pass the real components, not a demo component that wraps them. In the HTML, attributes that just
+ * changed are marked, so clicking a checkbox shows `aria-checked` and `data-checked` change.
  */
 export function Inspect({ children, hint, controls }: InspectProps) {
   const stage = useRef<HTMLDivElement>(null);
@@ -123,6 +127,12 @@ export function Inspect({ children, hint, controls }: InspectProps) {
       <div className="explain-inspect__stage" ref={stage}>
         {children}
       </div>
+      <figure className="explain-inspect">
+        <figcaption className="explain-inspect__title">
+          The JSX that makes it <span className="explain-inspect__key">(changes with the demo)</span>
+        </figcaption>
+        <Source code={toJsx(children)} language="tsx" format={false} />
+      </figure>
       <figure className="explain-inspect">
         <figcaption className="explain-inspect__title">
           The HTML it renders now{" "}

@@ -1,9 +1,11 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import * as ChipStories from "./Chip.stories";
 import * as ChipGroupStories from "./ChipGroup.stories";
 import { Chip, ChipGroup } from "@/components/ChipGroup";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { SkillsForm } from "@/how-it-works/components/ChipGroup";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={ChipGroupStories} name="How it works" />
 
@@ -15,7 +17,9 @@ This page covers what's different from a checkbox group. [How Checkbox group wor
 
 Every code block on this page is read from the real files when the page loads, so it's always the code that runs. Every demo is the real component.
 
-## 1. What it's made of
+<Contents />
+
+## What it's made of
 
 <table>
   <thead>
@@ -28,6 +32,7 @@ Every code block on this page is read from the real files when the page loads, s
     <tr><td><code>internal/choice-group.css</code> and <code>internal/field.css</code></td><td>The wrapper and the group, shared with CheckboxGroup, RadioGroup, and SegmentedControl, and the label and description every form control shares.</td></tr>
     <tr><td><code>ChipGroup/context.ts</code></td><td>What the group tells each chip: whether it's read-only.</td></tr>
     <tr><td><code>internal/useResettableValues.ts</code></td><td>Keeps the chosen values, and puts them back when the form is reset. Shared with CheckboxGroup.</td></tr>
+    <tr><td><code>internal/cx.ts</code>, <code>warn.ts</code>, <code>FieldError.tsx</code>, and <code>ReadOnlyNote.tsx</code></td><td>The pieces every form control shares: joining class names, the warning for a missing name, the error, and the "Read only" note. [The shared pieces page](?path=/docs/components-shared-pieces--how-it-works) explains them.</td></tr>
     <tr><td><code>ChipGroup/index.ts</code></td><td>What the package exports: <code>ChipGroup</code>, <code>Chip</code>, and their props types.</td></tr>
   </tbody>
 </table>
@@ -50,7 +55,11 @@ Base UI has no chip, so this is built from the parts a checkbox group uses:
 
 Why checkboxes, when Material, Carbon, and Fluent build chips as toggle buttons? A toggle button (`aria-pressed`) has no place in a form: those systems' chips submit nothing. Checkboxes do, they get the group's description and error, and screen readers already know them. The cost is a Tab stop per chip. `docs/brand/industry.md` compares the systems.
 
-## 2. What it renders
+## Using it in React
+
+Import both components from the package: `import { ChipGroup, Chip } from "design-system"`. The group takes a `label` (or an `aria-label`), a `name` for the form, and the chosen values as a list, `defaultValue`, or `value` with `onValueChange` to control it, plus `description`, `error`, `invalid`, `disabled`, and `readOnly`. `label`, `description`, and `error` take any React content, not only text. Its children are the chips: a `Chip` for each option, with a `value`, and its words as its children. A chip's words are its name, so they're required, and a chip takes no `aria-label`.
+
+Here's a real chip group, the JSX that makes it, and the HTML it has rendered right now. The HTML updates as you use it, and an attribute that just changed is underlined.
 
 <Unstyled>
   <Inspect hint="Choose and unchoose chips. Watch aria-checked on each chip, and its hidden input's value.">
@@ -60,6 +69,10 @@ Why checkboxes, when Material, Carbon, and Fluent build chips as toggle buttons?
     </ChipGroup>
   </Inspect>
 </Unstyled>
+
+## What it renders
+
+Each element in the HTML above, and why it's there:
 
 <table>
   <thead>
@@ -96,25 +109,117 @@ Why checkboxes, when Material, Carbon, and Fluent build chips as toggle buttons?
 
 - **Invalid** goes to the group's `Field.Root`, and Base UI puts `aria-invalid="true"` on every chip and links the error to each.
 - **Disabled** on the group disables every chip, through its `Field.Root`. On one chip, it goes to that chip's `Field.Item` and `Checkbox.Root`. Either way the chip gets `data-disabled`, `aria-disabled="true"`, and `tabindex="-1"`, and its hidden input is disabled, so the form doesn't send it.
-- **Read-only** travels through the group's context to each chip's `readOnly`, which Base UI turns into `aria-readonly="true"` and `data-readonly`. The note beside the group's label is the shared `ReadOnlyNote`.
+- **Read-only** travels through the group's context to each chip's `readOnly`, which Base UI turns into `aria-readonly="true"` and `data-readonly`. The note beside the group's label is the shared [`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote).
 
-## 3. From props to HTML
+## Types
 
-### The group
+Every type the two components' code uses: the six of their own, and the ones they borrow from React, Base UI, and TypeScript itself. First, every prop of each component with its type and default, read from the code and its comments when the page loads. The group:
+
+<ArgTypes of={ChipGroupStories} />
+
+And one chip:
+
+<ArgTypes of={ChipStories} />
+
+### `ChipGroupProps`
 
 <Code file="components/ChipGroup/ChipGroup.tsx" name="ChipGroupProps" />
 
-The same props as CheckboxGroup's, minus `allValues`: there's no "select all" chip. A parent checkbox drawn as a chip has no clear look, and a page that wants one can add a Button. Like CheckboxGroup's, its `id` lands on the group element, for a link such as an error summary's.
+Everything `<ChipGroup>` takes. The `&` makes it an intersection: a value has to fit every part at once. So it's the name rule in `Labelled`, the documented props in `OwnProps`, and the rest of Base UI's CheckboxGroup props, minus `className`, `render`, `aria-label`, and `allValues`. `keyof OwnProps` is the names of every prop in `OwnProps`, so `Omit` takes those out of Base UI's props too, and only the documented versions are left.
 
-<Code file="components/ChipGroup/ChipGroup.tsx" name="ChipGroup" />
+These are the same props as CheckboxGroup's, minus `allValues`: there's no "select all" chip. A parent checkbox drawn as a chip has no clear look, and a page that wants one can add a Button. Like CheckboxGroup's, its `id` lands on the group element, for a link such as an error summary's.
 
-It's CheckboxGroup's component, step for step: build the context, warn if it has no name, keep the value with `useResettableValues`, then render the field, the group, the legend, the description, the error, and the chips. The one difference is the row: `chip-group__options` instead of the shared `choice-group__options`, which stacks options in a column.
+It's exported, so an app can type a component that passes props on to a chip group: `import type { ChipGroupProps } from "design-system"`.
 
-### Each chip
+### `Labelled`
+
+<Code file="components/ChipGroup/ChipGroup.tsx" name="Labelled" />
+
+An **accessible name** is what a screen reader says a control is called. The `|` makes this a union: the props fit one branch or the other. In the first there's a `label`, and `aria-label` may come with it. In the second there's no `label`, and `aria-label` is required. So a group with neither doesn't compile. `Exclude` takes `undefined`, `null`, and booleans, the values that render nothing, out of the label's `ReactNode`, so `label={undefined}` doesn't count as a label. Not exported: it only exists to build `ChipGroupProps`.
+
+### The group's `OwnProps`
+
+<Code file="components/ChipGroup/ChipGroup.tsx" name="OwnProps" />
+
+The props the group documents itself, each with the comment the props table above shows. The `?` after a name makes the prop optional. `value` and `defaultValue` are `string[]`, a list of strings: every chosen chip's value. `onValueChange` is a function type: it's called with that list and Base UI's change details. Not exported.
+
+### `ChipProps`
 
 <Code file="components/ChipGroup/Chip.tsx" name="ChipProps" />
 
-A chip takes its words, a `value`, and `disabled`. Everything the group owns is left out of the type, so passing it doesn't compile: `name`, `required`, `readOnly`, `form`, `checked`, `defaultChecked`, `onCheckedChange`, and `uncheckedValue`. So are `aria-label` and `aria-labelledby`: a chip always has words, and its words are its name.
+Everything `<Chip>` takes: the documented `OwnProps`, and the rest of Base UI's Checkbox props. A chip takes its words, a `value`, and `disabled`. Everything the group owns is left out of the type, so passing it doesn't compile: `name`, `required`, `readOnly`, `form`, `checked`, `defaultChecked`, `onCheckedChange`, and `uncheckedValue`. So are `indeterminate` and `parent`, which belong to a "select all" checkbox, and `id` and `inputRef`. So are `aria-label` and `aria-labelledby`: a chip always has words, and its words are its name.
+
+It's exported, like `ChipGroupProps`.
+
+### A chip's `OwnProps`
+
+<Code file="components/ChipGroup/Chip.tsx" name="OwnProps" />
+
+The props a chip documents itself. `children` and `value` have no `?`, so they're required. `children` is `ReactNode` without `undefined`, `null`, and booleans, so a chip with nothing in it doesn't compile. `ref` is typed for any HTML element, and reaches the chip's `<span>`. Not exported.
+
+### `ChipGroupContextValue`
+
+<Code file="components/ChipGroup/context.ts" name="ChipGroupContextValue" />
+
+What the group tells each chip, through React's context: whether it's read-only. `interface` declares an object type, like `type` with `{ … }`. `ChipGroupContext`, beside it, is the context itself (see [Functions](#functions)). Not exported from the package.
+
+### From React
+
+The code imports two types from React (`import type { ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code>, <code>description</code>, <code>error</code>, and the group's <code>children</code>; a chip's <code>children</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLDivElement&gt;</code> and <code>Ref&lt;HTMLElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td>The group's <code>ref</code>, which reaches the element with the group role, and a chip's, which reaches its <code>&lt;span&gt;</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+Base UI's components carry their own types, reached through the component's name.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseCheckboxGroup.Props</code></td><td>Every prop Base UI's CheckboxGroup takes.</td><td>The rest of <code>ChipGroupProps</code>, which reach Base UI's CheckboxGroup through <code>...rest</code>.</td></tr>
+    <tr><td><code>BaseCheckboxGroup.ChangeEventDetails</code></td><td>What Base UI says about a change: the browser event behind it, <code>cancel()</code> to stop it, and <code>isCanceled</code>.</td><td><code>onValueChange</code>'s second argument.</td></tr>
+    <tr><td><code>BaseCheckbox.Root.Props</code></td><td>Every prop Base UI's Checkbox takes.</td><td>The rest of <code>ChipProps</code>, which reach the chip's <code>Checkbox.Root</code>.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>ChipGroupProps</code> and <code>ChipProps</code>, to take Base UI's versions of props out.</td></tr>
+    <tr><td><code>Exclude&lt;Union, Members&gt;</code></td><td><code>Union</code> with the types in <code>Members</code> taken out. Built into TypeScript.</td><td>The group's <code>label</code> and a chip's <code>children</code>.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>A union of the names of <code>Type</code>'s props.</td><td><code>keyof OwnProps</code>, in both props types.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Labelled</code>, and the context's <code>ChipGroupContextValue | null</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>ChipGroupProps</code> and <code>ChipProps</code>.</td></tr>
+    <tr><td><code>string[]</code></td><td>A list of strings.</td><td>The group's <code>value</code> and <code>defaultValue</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Most props.</td></tr>
+    <tr><td><code>(value: string[], eventDetails) =&gt; void</code></td><td>A function type: what a function prop is called with, and that it returns nothing.</td><td><code>onValueChange</code>.</td></tr>
+    <tr><td><code>as typeof rest &amp; {"{ … }"}</code></td><td>Tells TypeScript to treat a value as a type it can't work out itself. <code>typeof rest</code> is the type of the value named <code>rest</code>.</td><td><code>Chip</code>, to read the <code>aria-label</code> and <code>aria-labelledby</code> its type leaves out, so it can drop them.</td></tr>
+  </tbody>
+</table>
+
+## From props to HTML
+
+### The group
+
+<Code file="components/ChipGroup/ChipGroup.tsx" name="ChipGroup" />
+
+It's CheckboxGroup's component, step for step: build the context, warn if it has no name, keep the value with `useResettableValues`, then render the field, the group, the legend, the description, the error, and the chips. The one difference is the row: `chip-group__options` instead of the shared `choice-group__options`, which stacks options in a column. Its props are in [Types](#types), and the functions it calls in [Functions](#functions).
+
+### Each chip
 
 <Code file="components/ChipGroup/Chip.tsx" name="Chip" />
 
@@ -129,7 +234,79 @@ A `Chip` outside a `ChipGroup` doesn't work: its `Field.Item` needs the group's 
 
 Both icons are always drawn, stacked in one spot. CSS shows one of them, so the chip is exactly as wide chosen as not. They're Lucide's plus and check, drawn with `currentColor`, so they're always the same color as the words.
 
-## 4. How it looks
+## Functions
+
+Every function the two components' code calls: their own, the ones they borrow from `src/internal/`, and React's. Where the page already explains one, its entry links there.
+
+### In `ChipGroup.tsx`
+
+#### `ChipGroup`
+
+The group itself, walked through in [The group](#the-group).
+
+#### `handleValueChange`
+
+<Code file="components/ChipGroup/ChipGroup.tsx" name="ChipGroup > handleValueChange" />
+
+Declared inside `ChipGroup`, so it can read its props and state, and made again on every render. Base UI's CheckboxGroup calls it with the new list of chosen values whenever a chip is chosen or unchosen. An uncontrolled group keeps the list itself, and either way your `onValueChange` hears about it, with Base UI's details. A form reset doesn't call it: `useResettableValues` puts the list back without reporting a change.
+
+### In `Chip.tsx`
+
+#### `Chip`
+
+One chip, walked through in [Each chip](#each-chip).
+
+#### `Icons`
+
+The plus and the check, both always drawn. Its code is in [Each chip](#each-chip).
+
+### In `context.ts`
+
+`context.ts` declares no function, only `ChipGroupContext`, made by React's `createContext`. Its starting value is `null`, which is what a chip reads when it isn't inside a group. The group provides `{ readOnly }` around its chips, and each chip reads it with `useContext`.
+
+<Code file="components/ChipGroup/context.ts" name="ChipGroupContext" />
+
+### From `src/internal`
+
+The function the group imports from `src/internal/`, apart from the ones every component shares (below). It isn't exported from the package.
+
+#### `useResettableValues`
+
+<Code file="internal/useResettableValues.ts" name="useResettableValues" />
+
+The values the chips show, kept in step with a form reset. CheckboxGroup uses it too. The group passes `shown` to Base UI's CheckboxGroup as `value` every time, so Base UI never keeps a value of its own. A form reset puts each hidden checkbox input back as it was when the page loaded, but Base UI's state doesn't follow it: the chips would keep showing the last choice while the form sent something else. So the hook listens for the form's `reset` event and waits for the browser to finish resetting the fields (`setTimeout` of 0). If the page cancelled the reset, it does nothing. Otherwise it puts an uncontrolled group back to `defaultValue` (a controlled one keeps `value`), and sets each hidden input from the chip just before it. It reports no change: nobody chose anything. It finds the form around `groupRef`, the group's outer `<div>`. [How Checkbox group works](?path=/docs/components-checkbox-group--how-it-works) explains it with a demo.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What ChipGroup and Chip use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the classes with yours: <code>choice-group</code> and <code>chip-group</code> on the group, <code>chip</code> on each chip's wrapper.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A group with no label and no <code>aria-label</code>, and a chip whose words are empty.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error between the description and the chips.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the group's label.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What ChipGroup and Chip use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>createContext</code></td><td>Makes a context: a value a component provides to everything inside it, however deep, without passing it as a prop.</td><td><code>ChipGroupContext</code>, in <code>context.ts</code>.</td></tr>
+    <tr><td><code>useContext</code></td><td>Reads the nearest provided value of a context, or its starting value if there's none.</td><td>Each chip, to learn whether its group is read-only.</td></tr>
+    <tr><td><code>useMemo</code></td><td>Keeps a result, and works it out again only when what it's made from changes.</td><td>The context's value, <code>{"{ readOnly }"}</code>, so the chips get the same object until <code>readOnly</code> changes.</td></tr>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td>The group's outer element, which <code>useResettableValues</code> finds the form from.</td></tr>
+  </tbody>
+</table>
+
+## How it looks
 
 Like every component's CSS, it's in `@layer components` and uses only semantic tokens.
 
@@ -187,7 +364,7 @@ In hot dog mode, chips have a hard shadow and press into it, like a checkbox's b
 
 Windows Contrast themes replace every color with a few system colors. Every chip gets a `ButtonText` edge, and a chosen one is filled with `Highlight` with `HighlightText` words. The browser normally draws a `Canvas` backplate behind text, which would hide those words, so a chosen chip turns that off with `forced-color-adjust: none`, and sets its own focus outline. The `--danger` edge would become the page color and hide the chip, so it goes back to `ButtonText`. A disabled chip is `GrayText`.
 
-## 5. Keyboard, screen readers, and forms
+## Keyboard, screen readers, and forms
 
 <table>
   <thead>

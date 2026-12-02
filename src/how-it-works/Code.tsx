@@ -7,7 +7,8 @@ interface CodeProps {
   file: string;
   /**
    * A top-level function, constant, interface, or type in it, or in a CSS file, a rule by how it starts (".switch__thumb",
-   * "@media (forced-colors: active)"). Leave it out to show the whole file.
+   * "@media (forced-colors: active)"). `>` reaches inside a declaration: "DatePicker > tidy" is `tidy`, declared inside
+   * `DatePicker`. Leave it out to show the whole file.
    */
   name?: string;
 }
@@ -17,12 +18,23 @@ interface CodeProps {
  * For "How it works" pages.
  */
 export function Code({ file, name }: CodeProps) {
+  // In a code file, "DatePicker > tidy" is captioned "tidy, inside DatePicker, in …". In CSS, > is part of a selector.
+  const path = name && !file.endsWith(".css") ? name.split(">").map((part) => part.trim()) : name ? [name] : [];
   return (
     <figure className="how-code">
       <figcaption className="how-code__caption">
-        {name && (
+        {path.length > 0 && (
           <>
-            <code>{name}</code> in{" "}
+            <code>{path.at(-1)}</code>
+            {path
+              .slice(0, -1)
+              .reverse()
+              .map((outer) => (
+                <span key={outer}>
+                  , inside <code>{outer}</code>
+                </span>
+              ))}
+            {path.length > 1 ? "," : ""} in{" "}
           </>
         )}
         <code>src/{file}</code>

@@ -1,16 +1,24 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import * as SegmentStories from "./Segment.stories";
 import * as SegmentedControlStories from "./SegmentedControl.stories";
 import { Segment } from "@/components/SegmentedControl/Segment";
 import { SegmentedControl } from "@/components/SegmentedControl/SegmentedControl";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { Layers, SegmentedControlForm, SegmentedControlStates, SegmentHitAreas, SegmentIcons } from "@/how-it-works/components/SegmentedControl";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={SegmentedControlStories} name="How it works" />
 
 # How SegmentedControl and Segment work
 
 A segmented control is a row of connected buttons where one option at a time is chosen, such as "Monthly / Yearly / Lifetime" or "List / Grid". Underneath, it's a radio group: the same Base UI parts, the same keyboard, the same hidden inputs, and the same form behavior as [RadioGroup](?path=/docs/components-radio-group--how-it-works). Read that page first. This one covers what's different: each option is drawn as a button on a gray track, and the chosen one is a white highlight with a black border.
+
+Every code block on this page is read from the files when the page loads, so it's always the code that runs. The demos use the real components.
+
+<Contents />
+
+## What it's made of
 
 It's made of these files:
 
@@ -24,17 +32,18 @@ It's made of these files:
     <tr><td><code>segmented-control.css</code></td><td>The look of both: the track, the lines between options, the highlight, every state, the sizes, hot dog mode, and forced colors.</td></tr>
     <tr><td><code>src/internal/choice-group.css</code> and <code>field.css</code></td><td>The wrapper, the group, the label, and the description, shared with RadioGroup and CheckboxGroup. Part of the published stylesheet.</td></tr>
     <tr><td><code>index.ts</code></td><td>Exports both components and their types from the package.</td></tr>
-    <tr><td><code>src/internal/</code></td><td>The pieces every form control shares: <code>cx()</code>, <code>FieldError</code>, and <code>warnIfUnnamed()</code>. <a href="?path=/docs/components-checkbox--how-it-works">Checkbox's How it works page</a> explains the last two.</td></tr>
+    <tr><td><code>src/internal/useResettableValue.ts</code> and <code>useMergedRef.ts</code></td><td>The chosen value, kept in step with a form reset, shared with RadioGroup and Rating; and one ref for the control's own use and yours. See [Functions](#functions).</td></tr>
+    <tr><td><code>src/internal/</code></td><td>The pieces every form control shares: <code>cx</code>, <code>FieldError</code>, <code>ReadOnlyNote</code>, and <code>warnIfUnnamed</code>. <a href="?path=/docs/components-shared-pieces--how-it-works">The shared pieces page</a> explains them.</td></tr>
   </tbody>
 </table>
 
-The Base UI parts are the same as RadioGroup's: `Field.Root`, `Fieldset.Root` rendered as `RadioGroup`, `Fieldset.Legend`, `Field.Description`, `Field.Error`, `Field.Item`, and `Radio.Root`. A segment leaves out two: it has no `Field.Label`, because its words are inside it, and no `Radio.Indicator`, because there's no dot. Every code block on this page is read from the files when the page loads, so it's always the code that runs. The demos use the real components.
+The Base UI parts are the same as RadioGroup's: `Field.Root`, `Fieldset.Root` rendered as `RadioGroup`, `Fieldset.Legend`, `Field.Description`, `Field.Error`, `Field.Item`, and `Radio.Root`. A segment leaves out two: it has no `Field.Label`, because its words are inside it, and no `Radio.Indicator`, because there's no dot.
 
-## 1. What it renders
+## Using it in React
 
-Each demo is the real component, with the HTML it has rendered underneath. The HTML updates as you use it, and an attribute that just changed is underlined. Inline styles are left out.
+Import both components from the package: `import { SegmentedControl, Segment } from "design-system"`. The control takes a `label` (or an `aria-label`), a `name` for the form, and the chosen value as `defaultValue`, or as `value` with `onValueChange` to control it, plus `description`, `error`, `invalid`, `disabled`, `readOnly`, and `size`. `label`, `description`, and `error` take any React content, not only text. Its children are the options: a `Segment` for each, with a `value`. A segment's children are its words, or, with `iconOnly` and an `aria-label`, an icon component such as one of Lucide's. `iconStart` and `iconEnd` take an icon to show beside the words.
 
-### Nothing chosen, then one chosen
+Here's a real segmented control, the JSX that makes it, and the HTML it has rendered right now. The HTML updates as you use it, and an attribute that just changed is underlined. Inline styles are left out.
 
 <Unstyled>
   <Inspect hint="Choose an option by clicking it. Then Tab away and back, and use the arrow keys.">
@@ -45,7 +54,9 @@ Each demo is the real component, with the HTML it has rendered underneath. The H
   </Inspect>
 </Unstyled>
 
-Most of it is the radio group's HTML, with the same attributes for the same reasons: `role="radiogroup"` named by the legend, `aria-checked` and the roving `tabindex` on each option, and a hidden `<input type="radio">` beside each one. RadioGroup's page explains each of those. What's different:
+## What it renders
+
+The HTML above starts with nothing chosen. Choose an option, and `aria-checked` and the Tab stop move to it. Most of it is the radio group's HTML, with the same attributes for the same reasons: `role="radiogroup"` named by the legend, `aria-checked` and the roving `tabindex` on each option, and a hidden `<input type="radio">` beside each one. RadioGroup's page explains each of those. What's different:
 
 <table>
   <thead>
@@ -54,14 +65,14 @@ Most of it is the radio group's HTML, with the same attributes for the same reas
   <tbody>
     <tr><td><code>data-size="md"</code> on the outer wrapper</td><td><code>SegmentedControl.tsx</code></td><td>The <code>size</code> prop, <code>md</code> unless you pass <code>lg</code>. It's on the wrapper, so one attribute sizes the track and every option.</td></tr>
     <tr><td><code>{"<div class=\"segmented-control__track\">"}</code></td><td><code>SegmentedControl.tsx</code></td><td>The gray track the options sit on. RadioGroup has a plain options wrapper here.</td></tr>
-    <tr><td><code>{"<div class=\"segment\">"}</code></td><td><code>Field.Item</code></td><td>One option, with its own ids (section 2).</td></tr>
-    <tr><td><code>{"<span role=\"radio\" class=\"segment__button\">"}</code></td><td><code>Radio.Root</code></td><td>The option you see, click, and focus. It's a <code>{"<span>"}</code>, as a radio is, not a <code>{"<button>"}</code> (section 2). There's no <code>aria-labelledby</code>: an element with the radio role takes its name from the text inside it, so the first is named "List".</td></tr>
+    <tr><td><code>{"<div class=\"segment\">"}</code></td><td><code>Field.Item</code></td><td>One option, with its own ids (see [From props to HTML](#from-props-to-html)).</td></tr>
+    <tr><td><code>{"<span role=\"radio\" class=\"segment__button\">"}</code></td><td><code>Radio.Root</code></td><td>The option you see, click, and focus. It's a <code>{"<span>"}</code>, as a radio is, not a <code>{"<button>"}</code> (see [From props to HTML](#from-props-to-html)). There's no <code>aria-labelledby</code>: an element with the radio role takes its name from the text inside it, so the first is named "List".</td></tr>
     <tr><td><code>{"<span class=\"segment__label\">"}</code> and <code>segment__text</code></td><td><code>Segment.tsx</code></td><td>The words. The outer span lets a label wrap inside its option. The inner one holds only the text, so a story can measure the words themselves.</td></tr>
     <tr><td><code>{"<input type=\"radio\">"}</code></td><td>Base UI</td><td>The hidden input, beside the span inside the option's <code>{"<div>"}</code>. There's no <code>{"<label>"}</code> pointing at it: the span itself is what you click.</td></tr>
   </tbody>
 </table>
 
-As in a radio group, the `checked` attribute on a hidden input only shows how it started. React updates the input's `checked` property when you choose, and that's what the form reads (section 5).
+As in a radio group, the `checked` attribute on a hidden input only shows how it started. React updates the input's `checked` property when you choose, and that's what the form reads (see [In a form](#in-a-form)).
 
 ### Every state
 
@@ -71,7 +82,7 @@ Pick a state to see what each one changes. Invalid clears the choice and shows t
   <SegmentedControlStates />
 </Unstyled>
 
-The attributes are exactly a radio group's: `aria-invalid` on the group and every option and the error linked by `aria-describedby`; `aria-disabled` and `data-disabled` with `disabled` hidden inputs; and `aria-readonly` on the group with `data-readonly` on each option, plus a "Read only" note in the label, hidden from screen readers (the shared `ReadOnlyNote`, explained on [Checkbox's How it works page](?path=/docs/components-checkbox--how-it-works)). Only the look differs, and section 3 covers it. As in a disabled radio group, Tab still reaches the chosen option of a disabled control (`docs/revisit.md`, "A disabled radio group can still be reached with Tab").
+The attributes are exactly a radio group's: `aria-invalid` on the group and every option and the error linked by `aria-describedby`; `aria-disabled` and `data-disabled` with `disabled` hidden inputs; and `aria-readonly` on the group with `data-readonly` on each option, plus a "Read only" note in the label, hidden from screen readers (the shared [`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)). Only the look differs, and [How it looks: `segmented-control.css`](#how-it-looks-segmented-controlcss) covers it. As in a disabled radio group, Tab still reaches the chosen option of a disabled control (`docs/revisit.md`, "A disabled radio group can still be reached with Tab").
 
 ### Icons
 
@@ -85,19 +96,129 @@ The attributes are exactly a radio group's: `aria-invalid` on the group and ever
   </thead>
   <tbody>
     <tr><td><code>{"<span class=\"segment__icon\" aria-hidden=\"true\">"}</code></td><td><code>Segment.tsx</code></td><td>Wraps each icon, before or after the label, and hides it from screen readers. The words already name the option, so the icon has nothing to add.</td></tr>
-    <tr><td><code>aria-label="List"</code></td><td>You</td><td>An icon-only option has no words, so this is its only name. The props type won't compile one without it (section 2).</td></tr>
+    <tr><td><code>aria-label="List"</code></td><td>You</td><td>An icon-only option has no words, so this is its only name. The props type won't compile one without it (see [A segment's `Labelled`](#a-segments-labelled)).</td></tr>
     <tr><td><code>data-icon-only="true"</code></td><td><code>Segment.tsx</code></td><td>Tells the CSS to use less padding. On an option with words, the attribute isn't there at all.</td></tr>
     <tr><td>No <code>segment__label</code></td><td><code>Segment.tsx</code></td><td>An icon-only option renders the icon alone.</td></tr>
   </tbody>
 </table>
 
-## 2. From props to HTML
+## Types
+
+Every type the two components' code uses: the eight of their own, and the ones they borrow from React, Base UI, and TypeScript itself. First, every prop of each component with its type and default, read from the code and its comments when the page loads. The control:
+
+<ArgTypes of={SegmentedControlStories} />
+
+And one option, a `Segment`:
+
+<ArgTypes of={SegmentStories} />
+
+### `SegmentedControlProps`
+
+<Code file="components/SegmentedControl/SegmentedControl.tsx" name="SegmentedControlProps" />
+
+Everything `<SegmentedControl>` takes, built the same way as RadioGroup's props. The `&` makes it an intersection: a value has to fit every part at once. So it's the name rule in `Labelled`, the documented props in `OwnProps`, and the rest of Base UI's RadioGroup props, minus `className`, `render`, `aria-label`, and `inputRef`. `keyof OwnProps` is the names of every prop in `OwnProps`, so `Omit` takes those out of Base UI's props too, and only the documented versions are left. `id` lands on the radiogroup, so a link such as an error summary's can reach the whole control.
+
+It's exported, so an app can type a component that passes props on to a segmented control: `import type { SegmentedControlProps } from "design-system"`.
+
+### `SegmentedControlSize`
+
+<Code file="components/SegmentedControl/SegmentedControl.tsx" name="SegmentedControlSize" />
+
+The sizes `size` takes: a union of string literals, so it's exactly `"md"` or `"lg"`, and a typo doesn't compile. `md` and `lg` match Input's and Button's sizes, so a segmented control lines up with them in a row. Like Input, it has no `sm`. It's exported, like `SegmentedControlProps`.
+
+### The control's `Labelled`
+
+<Code file="components/SegmentedControl/SegmentedControl.tsx" name="Labelled" />
+
+An **accessible name** is what a screen reader says a control is called. The `|` makes this a union: the props fit one branch or the other. In the first there's a `label`, and `aria-label` may come with it. In the second there's no `label`, and `aria-label` is required. So a control with neither doesn't compile. The label's type is `ReactNode` without `undefined`, `null`, and booleans, the values that render nothing, so `label={undefined}` doesn't count as a label. Not exported: it only exists to build `SegmentedControlProps`.
+
+### The control's `OwnProps`
+
+<Code file="components/SegmentedControl/SegmentedControl.tsx" name="OwnProps" />
+
+The props the control documents itself, each with the comment the props table above shows. The `?` after a name makes the prop optional. `value` is `string | null`, since `null` is how a controlled control says nothing is chosen; `undefined` would make it uncontrolled. `onValueChange` is a function type: it's called with the chosen value, always a string, and Base UI's change details. Not exported.
+
+### `SegmentProps`
+
+<Code file="components/SegmentedControl/Segment.tsx" name="SegmentProps" />
+
+Everything `<Segment>` takes: the name rule in `Labelled`, the documented `OwnProps`, and the rest of Base UI's Radio props. They leave out what the control owns (`required` and `readOnly`, and `name`, `invalid`, and `size`, which Base UI's Radio never had), so passing them to a Segment doesn't compile. A segment also leaves out `id` and `inputRef`, which Radio keeps. On a Radio they reach the hidden input, so a `<label htmlFor>` or a form library can find it. A segment's words are inside it, and nothing needs to point at its input. `render` and `nativeButton` are left out, so it's always the span (see [One option](#one-option)).
+
+It's exported, like `SegmentedControlProps`.
+
+### `Label`
+
+<Code file="components/SegmentedControl/Segment.tsx" name="Label" />
+
+`ReactNode` minus `undefined`, `null`, and booleans, the values that render nothing. `Exclude` takes them out of the union that `ReactNode` is. It has a name because both branches of a segment's `Labelled` use it. Not exported.
+
+### A segment's `Labelled`
+
+<Code file="components/SegmentedControl/Segment.tsx" name="Labelled" />
+
+The union makes sure every option has an accessible name. Without `iconOnly`, `children` is the label and is required. With `iconOnly`, `children` is the icon and `aria-label` is a required string. `iconOnly` picks the branch: `false`, or left out, picks the first, and `true` the second. So `<Segment iconOnly value="grid"><LayoutGrid /></Segment>` doesn't compile. Not exported.
+
+### A segment's `OwnProps`
+
+<Code file="components/SegmentedControl/Segment.tsx" name="OwnProps" />
+
+The props a segment documents itself. `value` has no `?`, so it's required. `iconStart` and `iconEnd` are `ReactNode`, so they take any icon component. `ref` is typed for any HTML element, and reaches the option's `<span>`. Not exported.
+
+### From React
+
+The code imports two types from React (`import type { ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element such as <code>&lt;Sun /&gt;</code>, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code>, <code>description</code>, <code>error</code>, and the control's <code>children</code>; a segment's <code>children</code>, <code>iconStart</code>, and <code>iconEnd</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLDivElement&gt;</code> and <code>Ref&lt;HTMLElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td>The control's <code>ref</code>, which reaches the radiogroup <code>&lt;div&gt;</code>, and a segment's, which reaches its <code>&lt;span&gt;</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+Base UI's components carry their own types, reached through the component's name.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseRadioGroup.Props&lt;string&gt;</code></td><td>Every prop Base UI's RadioGroup takes, with its value typed as a string.</td><td>The rest of <code>SegmentedControlProps</code>, such as <code>required</code>, <code>readOnly</code>, and <code>form</code>, which reach Base UI's RadioGroup through <code>...rest</code>.</td></tr>
+    <tr><td><code>BaseRadioGroup.ChangeEventDetails</code></td><td>What Base UI says about a change: the browser event behind it, <code>cancel()</code> to stop it, and <code>isCanceled</code>.</td><td><code>onValueChange</code>'s second argument.</td></tr>
+    <tr><td><code>BaseRadio.Root.Props</code></td><td>Every prop Base UI's Radio takes.</td><td>The rest of <code>SegmentProps</code>, which reach the option's <code>Radio.Root</code> through <code>...rest</code>.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>SegmentedControlProps</code> and <code>SegmentProps</code>, to take Base UI's versions of props out.</td></tr>
+    <tr><td><code>Exclude&lt;Union, Members&gt;</code></td><td><code>Union</code> with the types in <code>Members</code> taken out. Built into TypeScript.</td><td>The control's <code>label</code>, and a segment's <code>Label</code>.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>A union of the names of <code>Type</code>'s props.</td><td><code>keyof OwnProps</code>, in both props types.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td>Both <code>Labelled</code> types, <code>SegmentedControlSize</code>, and <code>value</code>'s <code>string | null</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>SegmentedControlProps</code> and <code>SegmentProps</code>.</td></tr>
+    <tr><td><code>"md"</code>, <code>true</code></td><td>A literal type: that exact value and no other.</td><td><code>SegmentedControlSize</code>, and <code>iconOnly</code> in a segment's <code>Labelled</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Most props.</td></tr>
+    <tr><td><code>(value: string, eventDetails) =&gt; void</code></td><td>A function type: what a function prop is called with, and that it returns nothing.</td><td><code>onValueChange</code>.</td></tr>
+    <tr><td><code>&lt;BaseRadioGroup&lt;string | null&gt;</code></td><td>A type argument given to a component in JSX: here, the type of the value it holds.</td><td>The control's radio group, so it can be given <code>null</code> for nothing chosen.</td></tr>
+  </tbody>
+</table>
+
+## From props to HTML
 
 ### The control
 
 <Code file="components/SegmentedControl/SegmentedControl.tsx" name="SegmentedControl" />
 
-This is RadioGroup's function with two changes: `size` becomes `data-size` on the outer wrapper, with a default of `md`, and the options sit in a `segmented-control__track` instead of a plain wrapper. Everything else works as [RadioGroup's section 2](?path=/docs/components-radio-group--how-it-works) explains. In short:
+This is RadioGroup's function with two changes: `size` becomes `data-size` on the outer wrapper, with a default of `md`, and the options sit in a `segmented-control__track` instead of a plain wrapper. Everything else works as [From props to HTML](?path=/docs/components-radio-group--how-it-works#from-props-to-html) on RadioGroup's page explains. In short:
 
 - `Field.Root` gets `name`, `disabled`, and `invalid`, and passes them to every part inside.
 - `Fieldset.Root` renders Base UI's `RadioGroup` in place of its own element, so one `<div>` is both the fieldset and the radio group.
@@ -105,13 +226,7 @@ This is RadioGroup's function with two changes: `size` becomes `data-size` on th
 - `{...rest}` passes `required`, `readOnly`, `form`, `aria-label`, and other attributes to Base UI's RadioGroup.
 - `value={null}` means nothing is chosen in a controlled control. `undefined` would make it uncontrolled. Your `onValueChange` only ever gets a string.
 
-<Code file="components/SegmentedControl/SegmentedControl.tsx" name="SegmentedControlSize" />
-
-`size` takes one of a fixed set of strings, so a typo doesn't compile. `md` and `lg` match Input's and Button's sizes, so a segmented control lines up with them in a row. Like Input, it has no `sm`.
-
-<Code file="components/SegmentedControl/SegmentedControl.tsx" name="SegmentedControlProps" />
-
-The props are built the same way as RadioGroup's: a `Labelled` union that requires a `label` or an `aria-label`, the documented `OwnProps`, and the rest of Base UI's RadioGroup props, minus `className`, `render`, `aria-label`, and `inputRef`. `id` lands on the radiogroup, so a link such as an error summary's can reach the whole control.
+Its props are in [Types](#types), and the functions it calls in [Functions](#functions).
 
 ### One option
 
@@ -123,17 +238,66 @@ The props are built the same way as RadioGroup's: a `Labelled` union that requir
 - **A `<span>`, not a `<button>`.** The comment in the code says why: Base UI always makes the chosen option the control's Tab stop, and a native `<button>` can't take focus while it's disabled. So a chosen, disabled button would hide the whole control from Tab, even with other options enabled. A span with the radio role can be focused while it's `aria-disabled`.
 - **Inside**, either the icon alone, or the start icon, the label, and the end icon, in that order. Every icon is wrapped in a span with `aria-hidden="true"`.
 
-<Code file="components/SegmentedControl/Segment.tsx" name="Labelled" />
+## Functions
 
-<Code file="components/SegmentedControl/Segment.tsx" name="Label" />
+Every function the two components' code calls: their own, the ones they borrow from `src/internal/`, and React's. Where the page already explains one, its entry links there.
 
-An **accessible name** is what a screen reader says a control is called. The union makes sure every option has one. Without `iconOnly`, `children` is the label and is required. With `iconOnly`, `children` is the icon and `aria-label` is a required string. So `<Segment iconOnly value="grid"><LayoutGrid /></Segment>` doesn't compile. `Label` is `ReactNode` minus `undefined`, `null`, and booleans, the values that render nothing.
+### In `SegmentedControl.tsx`
 
-<Code file="components/SegmentedControl/Segment.tsx" name="SegmentProps" />
+#### `SegmentedControl`
 
-The props leave out what the control owns (`required` and `readOnly`, and `name`, `invalid`, and `size`, which Base UI's Radio never had), so passing them to a Segment doesn't compile. A segment also leaves out `id` and `inputRef`, which Radio keeps. On a Radio they reach the hidden input, so a `<label htmlFor>` or a form library can find it. A segment's words are inside it, and nothing needs to point at its input. `render` and `nativeButton` are left out, so it's always the span.
+The control itself, walked through in [The control](#the-control). One more function is written straight into its JSX, with no name: the `onValueChange` it gives Base UI's RadioGroup. It skips `null`, which a person's choice never is, calls your `onValueChange`, and, when the control is uncontrolled and the change wasn't cancelled, keeps the new value itself.
 
-## 3. How it looks: `segmented-control.css`
+### In `Segment.tsx`
+
+#### `Segment`
+
+One option, walked through in [One option](#one-option).
+
+### From `src/internal`
+
+The functions the control imports from `src/internal/`, apart from the ones every component shares (below). None is exported from the package.
+
+#### `useResettableValue`
+
+<Code file="internal/useResettableValue.ts" name="useResettableValue" />
+
+The value the options show, kept in step with a form reset. RadioGroup, Rating, and RatingSlider use it too. The control passes `shown` to Base UI's RadioGroup as `value` every time, never a `defaultValue`, so Base UI never keeps a value of its own. A form reset puts each hidden radio back as it was when the page loaded, but Base UI's state doesn't follow it: the options would keep showing the last choice while the form sent the first. So the hook listens for the form's `reset` event, waits for the browser to finish resetting the fields (`setTimeout` of 0), puts an uncontrolled control back to `defaultValue` (a controlled one keeps `value`), and sets the hidden radios to match. It reports no change: nobody chose anything. It finds the form around `groupRef`, or by the `form` prop's id when the control sits outside its form.
+
+#### `useMergedRef`
+
+<Code file="internal/useMergedRef.ts" name="useMergedRef" />
+
+The control needs the radiogroup element itself, for `useResettableValue` to find its form, and the page may pass a `ref` to it too. This gives React one ref that fills both. React calls it with the element, and runs the cleanup it returns when the element goes, which empties both the way React would have.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What SegmentedControl and Segment use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the classes with yours: <code>choice-group</code> and <code>segmented-control</code> on the control, <code>segment</code> on each option.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A control with no label and no <code>aria-label</code>, and an option with no words and no <code>aria-label</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error between the description and the track.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the label.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What SegmentedControl uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td>The radiogroup element, which <code>useResettableValue</code> finds the form from.</td></tr>
+  </tbody>
+</table>
+
+## How it looks: `segmented-control.css`
 
 The wrapper, the group, the label, and the description look the same as in a radio group, so they come from the shared `internal/choice-group.css` and `internal/field.css`: each part carries a shared class next to its own (`class="choice-group__group segmented-control__group"`). [How RadioGroup works](?path=/docs/components-radio-group--how-it-works) shows those rules. Everything else is in `segmented-control.css`, inside `@layer components`, so a Tailwind utility in your markup wins over it. Every value is a **token**, a named design value defined once in `tokens/tokens.json`. The colors are semantic tokens, which say what a value is for, and each theme points them at its own colors. They're all neutral: `--track`, `--track-hover`, `--surface`, and `--ink` point at the gray scale, white, and near-black in every theme, never at a brand color. Brand colors belong to the layout around components, so the same control can serve any brand. `pnpm check` fails if a component uses a brand token.
 
@@ -283,9 +447,9 @@ Windows' Contrast themes replace every color with a few system colors the person
 
 To see it without Windows, open Chrome's DevTools, open the Rendering panel, and set "Emulate CSS media feature forced-colors" to "active".
 
-## 4. Keyboard and screen readers
+## Keyboard and screen readers
 
-The keyboard is a radio group's ([RadioGroup's section 4](?path=/docs/components-radio-group--how-it-works) has the full table):
+The keyboard is a radio group's ([Keyboard and screen readers](?path=/docs/components-radio-group--how-it-works#keyboard-and-screen-readers) on RadioGroup's page has the full table):
 
 - **Tab** reaches the chosen option, or the first one that isn't disabled if nothing is chosen. The next Tab leaves the control.
 - **Right and Down arrows** move to the next option and choose it, and **Left and Up** to the previous one, wrapping at the ends and skipping disabled options. In a read-only control they move focus without choosing.
@@ -293,7 +457,7 @@ The keyboard is a radio group's ([RadioGroup's section 4](?path=/docs/components
 
 A screen reader announces the control as a radio group with its label and description, and each option as a radio button, named by its words or its `aria-label`, and checked or not. Under its look, it's a choice of one from a few, and that's what it's announced as.
 
-## 5. In a form
+## In a form
 
 A form sends the chosen option's `value` under the control's `name`, exactly as a radio group does: one entry when something is chosen, none when nothing is, none when it's disabled, and the value when it's read only. Try each switch:
 

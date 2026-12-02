@@ -2,12 +2,19 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as OrbitsStories from "./Orbits.stories";
 import { Code } from "@/how-it-works/Code";
 import { Launch, Orbit } from "@/experiments/Orbits/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={OrbitsStories} name="How it works" />
 
 # How Orbits works
 
 A Planet is a Bounce with mass, and a Star is a Planet that never moves by itself. Everything about moving (speed, bouncing off the walls, friction, dragging, and throwing) is Bounce's, explained on [Bounce's How it works page](?path=/docs/experiments-bounce--how-it-works). Orbits joins Bounce's loop the same way Magnets does, explained on [Magnets' How it works page](?path=/docs/experiments-magnets--how-it-works). This page covers what Orbits adds: gravity, starting an orbit, bumping, and trails.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demos call the real `orbitVelocity()`, `pulls()`, `collide()`, and Bounce's `step()`.
+
+<Contents />
+
+## What it's made of
 
 <table>
   <thead>
@@ -21,9 +28,7 @@ A Planet is a Bounce with mass, and a Star is a Planet that never moves by itsel
   </tbody>
 </table>
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demos call the real `orbitVelocity()`, `pulls()`, `collide()`, and Bounce's `step()`.
-
-## 1. Planets and stars
+## Planets and stars
 
 `Planet` takes every Bounce prop, plus `mass`, `orbit`, `trail`, and `trailColor`. It keeps each planet's mass and orbit in `planets`, a `WeakMap` from its element (a lookup table whose entries disappear with their element), because the loop only hands interactions elements and numbers.
 
@@ -37,19 +42,19 @@ A Star is a Planet with a mass of 100 that's always `paused`. The loop doesn't m
 
 <Code file="experiments/Orbits/Star.tsx" name="Star" />
 
-## 2. Each frame
+## Each frame
 
-Gravity joins Bounce's loop through `interact()`, while any planet is on the page, exactly as Magnets does (section 2 of [Magnets' page](?path=/docs/experiments-magnets--how-it-works)). Its interaction has both halves:
+Gravity joins Bounce's loop through `interact()`, while any planet is on the page, exactly as Magnets does (see [Joining Bounce's loop](?path=/docs/experiments-magnets--how-it-works#joining-bounces-loop) on Magnets' page). Its interaction has both halves:
 
 <Code file="experiments/Orbits/Planet.tsx" name="gravity" />
 
 In the order a frame runs them:
 
-1. **Push**, before anything moves: `pulls()` gives each planet an acceleration towards everything else (section 3). The loop adds it to the planet's velocity.
+1. **Push**, before anything moves: `pulls()` gives each planet an acceleration towards everything else (see [Gravity: `pulls()`](#gravity-pulls)). The loop adds it to the planet's velocity.
 2. **Move**: Bounce's `step()` applies friction, moves each planet, and bounces it off the walls.
-3. **Settle**, after they've moved: any planet waiting to start its orbit is sent off (section 4), `collide()` bumps apart any that overlap (section 6), and each trail gets the planet's new position (section 7).
+3. **Settle**, after they've moved: any planet waiting to start its orbit is sent off (see [Starting an orbit: `orbitVelocity()`](#starting-an-orbit-orbitvelocity)), `collide()` bumps apart any that overlap (see [Bumping: `collide()`](#bumping-collide)), and each trail gets the planet's new position (see [Trails](#trails)).
 
-## 3. Gravity: `pulls()`
+## Gravity: `pulls()`
 
 <Code file="experiments/Orbits/gravity.ts" name="pulls" />
 
@@ -90,7 +95,7 @@ In the Moons story, each moon starts 3 rem, or 48 px, from its planet. The two o
 - The heavy planet, mass 25, pulls both its moons at 45,000 × 25 / 48² = 488 px/s², several times harder than the star does. So they're sent off round the planet.
 - The light planet, mass 1, pulls its would-be moon at only 45,000 / 48² = 20 px/s², less than the star's 54. The star wins, so the moon goes round the star on its own, and drifts away.
 
-## 4. Starting an orbit: `orbitVelocity()`
+## Starting an orbit: `orbitVelocity()`
 
 Something moving in a circle is always turning towards the middle. To keep turning, something has to keep pulling it inwards, and the faster it goes, or the tighter the circle, the harder that pull must be: `speed² / radius`. A circular orbit is one where gravity gives exactly that pull:
 
@@ -122,9 +127,9 @@ Farther out is slower, and much longer round, because the distance is longer too
 - **Once.** `launched` stops it being sent off again. A planet that's fixed, or that has nothing to orbit yet, waits for a later frame.
 - **Again when placed.** A new `orbit`, `startX`, `startY`, or `bounds` sets `launched` back to false, so it's sent off afresh from its new place.
 
-## 5. Why orbits stay round
+## Why orbits stay round
 
-Each frame, the loop changes a planet's velocity (the pull) before it changes its position (in `step()`). Section 2 of [Bounce's page](?path=/docs/experiments-bounce--how-it-works) explains why that order, called semi-implicit Euler, matters for a bouncing ball. It matters even more here. Done the other way round, an orbit gains a little energy every frame and spirals outwards: in ten seconds at 60 frames a second, a circular orbit 150 px out would drift out to about 200 px. Done this way, a circular orbit stays within about 1% of its radius at 60 frames a second, and within about 3% at 20, however long it runs.
+Each frame, the loop changes a planet's velocity (the pull) before it changes its position (in `step()`). [One frame: `step()`](?path=/docs/experiments-bounce--how-it-works#one-frame-step) on Bounce's page explains why that order, called semi-implicit Euler, matters for a bouncing ball. It matters even more here. Done the other way round, an orbit gains a little energy every frame and spirals outwards: in ten seconds at 60 frames a second, a circular orbit 150 px out would drift out to about 200 px. Done this way, a circular orbit stays within about 1% of its radius at 60 frames a second, and within about 3% at 20, however long it runs.
 
 This demo runs that frame for ten seconds, with the real `pulls()`, `step()`, and `collide()`, for one planet sent off sideways from beside a star of mass 100. It starts at a share of the speed `orbitVelocity()` gives.
 
@@ -141,9 +146,9 @@ Things to try:
 - **Friction**: any at all, and it slowly loses the speed an orbit needs, so it spirals in.
 - **20 frames a second**: the circle wobbles a little more, but it doesn't drift.
 
-## 6. Bumping: `collide()`
+## Bumping: `collide()`
 
-When two things with mass meet, `collide()` moves them apart so they just touch, and bounces them off each other. It's Magnets' `separate()` (section 4 of [Magnets' page](?path=/docs/experiments-magnets--how-it-works)), with two differences: the heavier one moves less, and they bounce a little.
+When two things with mass meet, `collide()` moves them apart so they just touch, and bounces them off each other. It's Magnets' `separate()` (see [Touching: `separate()`](?path=/docs/experiments-magnets--how-it-works#touching-separate) on Magnets' page), with two differences: the heavier one moves less, and they bounce a little.
 
 <Code file="experiments/Orbits/gravity.ts" name="collide" />
 
@@ -161,7 +166,7 @@ A worked example: a mass of 1 moving at 300 px/s hits a mass of 2 standing still
 
 Something falling into a star would otherwise bounce a tiny amount every frame, because gravity pulls it back in at once. Below `REST`, there's no bounce: it just stops moving into the star, and rests on it.
 
-## 7. Trails
+## Trails
 
 A planet with a `trail` draws a line behind it, showing where it's been in the last `trail` seconds, fading out towards the oldest end. `Planet` renders an `svg` with 20 `polyline`s, each a little more opaque than the last. `orbits.css` stretches it over the whole box, behind the planets, and lets clicks through.
 
@@ -182,7 +187,7 @@ Every frame, the `gravity` interaction's `settle` calls `extend()` with the plan
 
 Why 20 lines, and not one with a gradient? An SVG gradient runs in a straight line across the picture, not along a curve, so it can't fade a looping orbit from its tail to its head. Twenty steps are enough to look smooth.
 
-## 8. Paused, held, and dragged
+## Paused, held, and dragged
 
 A paused planet, a held one, any planet under reduced motion, and every Star are `fixed`. The loop doesn't move them, but they're still members, with their mass:
 

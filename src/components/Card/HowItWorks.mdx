@@ -1,7 +1,8 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as CardStories from "./Card.stories";
 import { Code } from "@/how-it-works/Code";
 import { Parts } from "@/how-it-works/components/Card";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={CardStories} name="How it works" />
 
@@ -9,7 +10,9 @@ import { Parts } from "@/how-it-works/components/Card";
 
 A card is a box that groups content about one thing, such as a job: a title, a short description, actions, the content, and a footer. This page walks through the real code underneath it: what it renders, how its props become HTML, and how the CSS draws it, including the hit area of a link in its title. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
 
-## 1. What it's made of
+<Contents />
+
+## What it's made of
 
 [Base UI](https://base-ui.com), the library most components are built on, has no card, and a card has nothing a library would handle: no keyboard pattern, no focus of its own, and no state. shadcn/ui's Card is plain `<div>`s too. So it's plain HTML, with the same parts as shadcn's, taken as props.
 
@@ -26,13 +29,19 @@ A card is a box that groups content about one thing, such as a job: a title, a s
   </tbody>
 </table>
 
-## 2. What it renders
+## Using it in React
 
-Here's a real card, and under it the HTML it has rendered right now. Turn its parts on and off, and change its element and heading level.
+Import `Card` from the package and give it each part as a prop: `title`, `description`, `actions`, and `footer`, with the body as its children. A part you leave out renders nothing. `actions` and `footer` take other components, such as an icon-only Button for "More options" at the end of the title's row, and a Button in the footer.
+
+Here's a real card, the JSX that makes it, and the HTML it has rendered right now. Turn its parts on and off, and change its element and heading level, and watch both change.
 
 <Unstyled>
   <Parts />
 </Unstyled>
+
+## What it renders
+
+Each element in the HTML above, and why it's there:
 
 <table>
   <thead>
@@ -48,17 +57,97 @@ Here's a real card, and under it the HTML it has rendered right now. Turn its pa
   </tbody>
 </table>
 
-## 3. The props
+## Types
+
+Every type Card's code uses: the five of its own, three from React, and one from TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
+
+<ArgTypes of={CardStories} />
+
+### `CardProps`
+
+<Code file="components/Card/Card.tsx" name="CardProps" />
+
+Everything `<Card>` takes. The `&` makes it an intersection: a value has to fit both sides, so it's every prop in `CardBaseProps` together with the title and its level from `CardTitleProps`. It's exported, so an app can type a component that passes props on to a card: `import type { CardProps } from "design-system"`.
+
+### `CardTitleProps`
 
 <Code file="components/Card/Card.tsx" name="CardTitleProps" />
 
-`title` and `headingLevel` come as a pair: a union, so `headingLevel` without a `title` doesn't compile. A title read from data that may be missing (`title={job.title}`) still compiles, with or without `headingLevel`, since the first branch's `title` can be `undefined`.
+`title` and `headingLevel` come as a pair. The `|` makes it a union: the props fit one branch or the other. In the first, there's a `title`, and `headingLevel` may come with it. In the second, there's no `title`, and `headingLevel` is `never`, a type no value has, so it can only be left out. That way `headingLevel` without a `title` doesn't compile. A title read from data that may be missing (`title={job.title}`) still compiles, with or without `headingLevel`, since the first branch's `title` is a `ReactNode`, which can be `undefined`.
+
+The `?` after a prop's name makes it optional. Not exported: it only exists to build `CardProps`.
+
+### `CardBaseProps`
 
 <Code file="components/Card/Card.tsx" name="CardBaseProps" />
 
-The HTML `title` attribute, which shows a tooltip, is left out of the props, since `title` is the heading. `ref` is typed for any HTML element, since the card can be four of them.
+Every other prop. It starts from `HTMLAttributes<HTMLElement>`, every attribute an HTML element takes, so `id`, `aria-label`, `data-*`, and the rest reach the outer element. `Omit` takes three of them out:
 
-## 4. The component
+- **`title`**: the HTML attribute shows a tooltip, but here `title` is the heading, declared in `CardTitleProps`.
+- **`className` and `children`**: declared again below with their own comments, so the props table above lists and describes them. The table leaves out props that come from React's own types.
+
+`ref` is typed for any HTML element, since the card can be four of them. Not exported, like `CardTitleProps`.
+
+### `CardHeadingLevel`
+
+<Code file="components/Card/Card.tsx" name="CardHeadingLevel" />
+
+The levels `headingLevel` takes: a union of number literals, so it's exactly `2`, `3`, `4`, `5`, or `6`, and anything else, `1` or `"3"`, doesn't compile. There's no `1`, since a page has one `<h1>`, its own title. The component turns it into the heading's tag with `` `h${headingLevel ?? 3}` ``, so leaving it out gives an `<h3>`.
+
+It's exported, so an app can type a level it works out or passes along: `import type { CardHeadingLevel } from "design-system"`.
+
+### `CardElement`
+
+<Code file="components/Card/Card.tsx" name="CardElement" />
+
+The elements `as` takes: a union of string literals, so it's exactly one of the four, and `"span"` doesn't compile. Leaving it out gives a `<div>`.
+
+<table>
+  <thead>
+    <tr><th>Value</th><th>When</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>"div"</code></td><td>The default: a box with no meaning of its own.</td></tr>
+    <tr><td><code>"li"</code></td><td>A card in a list, such as a list of jobs, inside a <code>&lt;ul role="list"&gt;</code>. Screen readers say how many items there are.</td></tr>
+    <tr><td><code>"article"</code></td><td>A card that stands on its own, such as a post.</td></tr>
+    <tr><td><code>"section"</code></td><td>A part of the page. It's named by the card's title, so screen readers can jump to it.</td></tr>
+  </tbody>
+</table>
+
+It's exported, like `CardHeadingLevel`.
+
+### From React
+
+Card's code imports three types from React (`import type { HTMLAttributes, ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Card uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element such as <code>&lt;Button&gt;</code>, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>title</code>, <code>description</code>, <code>actions</code>, <code>children</code>, and <code>footer</code>. It's why <code>actions</code> and <code>footer</code> can take a Button, and why a part can be left out.</td></tr>
+    <tr><td><code>Ref&lt;HTMLElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element. <code>HTMLElement</code> is the type every HTML element shares.</td><td><code>ref</code>, which reaches the outer element. That's one of four elements, so it's typed for any of them.</td></tr>
+    <tr><td><code>HTMLAttributes&lt;HTMLElement&gt;</code></td><td>Every attribute an HTML element takes, as React props: <code>id</code>, <code>role</code>, <code>tabIndex</code>, <code>style</code>, <code>{"aria-*"}</code>, <code>{"data-*"}</code>, and event handlers such as <code>onClick</code>.</td><td>The start of <code>CardBaseProps</code>. Whatever Card doesn't use itself goes on to the outer element (<code>...rest</code> in the component).</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where Card uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>CardBaseProps</code>, to take <code>title</code>, <code>className</code>, and <code>children</code> out of the HTML attributes.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>CardTitleProps</code>, <code>CardHeadingLevel</code>, and <code>CardElement</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>CardProps</code> and <code>CardBaseProps</code>.</td></tr>
+    <tr><td><code>3</code>, <code>"div"</code></td><td>A literal type: that exact value and no other.</td><td><code>CardHeadingLevel</code> and <code>CardElement</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop but <code>title</code> in the first branch of <code>CardTitleProps</code>.</td></tr>
+    <tr><td><code>never</code></td><td>A type no value has, so a prop typed <code>never</code> can only be left out.</td><td><code>headingLevel</code> in the second branch of <code>CardTitleProps</code>.</td></tr>
+  </tbody>
+</table>
+
+## The component
 
 <Code file="components/Card/Card.tsx" name="Card" />
 
@@ -66,7 +155,43 @@ The HTML `title` attribute, which shows a tooltip, is left out of the props, sin
 - **The warning.** A blank title renders no heading, so a `headingLevel` beside it does nothing. That can happen with a title from data, which TypeScript can't see, so a development warning says so.
 - **A section's name.** A `<section>` only becomes a region (a landmark screen readers can jump to) when it has a name, so a section card points `aria-labelledby` at its heading, with an id from React's `useId`. If the page names it with its own `aria-label` or `aria-labelledby`, the card leaves it alone, and the heading gets no id. A blank name from the page counts as none. Other elements aren't named: an `<li>`, an `<article>`, or a `<div>` doesn't need one.
 
-## 5. The CSS
+## Functions
+
+Every function Card's code calls: its own, the ones it borrows from `src/internal/`, and React's. Card is small, so there's only one of its own.
+
+### In `Card.tsx`
+
+#### `Card`
+
+The component itself, walked through in [The component](#the-component). It declares no functions inside it: `Heading` and `Element` are tag names, worked out from `headingLevel` and `as`, that the JSX renders as elements.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Card uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the card's class, <code>card</code>, with yours.</td></tr>
+    <tr><td>[`hasContent`](?path=/docs/components-shared-pieces--how-it-works#hascontent)</td><td>Whether each part (the title, description, actions, content, and footer) has something in it, and so renders.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>A <code>headingLevel</code> with no title, which does nothing.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What Card uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useId</code></td><td>An id that's unique on the page, and the same on the server and in the browser.</td><td>The heading's id, which a section card's <code>aria-labelledby</code> points at.</td></tr>
+  </tbody>
+</table>
+
+## The CSS
 
 <Code file="components/Card/card.css" name=".card" />
 

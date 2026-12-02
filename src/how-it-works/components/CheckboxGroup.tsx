@@ -4,6 +4,7 @@ import { Checkbox } from "@/components/Checkbox";
 import { CheckboxGroup } from "@/components/CheckboxGroup";
 import { Entries, useSubmitted } from "@/how-it-works/components/Checkbox";
 import "@/how-it-works/demo.css";
+import { Inspect } from "@/how-it-works/Inspect";
 import "@/how-it-works/components/checkbox.css";
 
 /* Live demos for Checkbox group's "How it works" page. They render the real components, so what they show is what
@@ -11,33 +12,36 @@ import "@/how-it-works/components/checkbox.css";
 
 /**
  * A group that asks for at least one choice, checked when the form is sent: the error appears on the group and every
- * option if nothing is ticked, and goes once something is. For Inspect, to watch the attributes change.
+ * option if nothing is ticked, and goes once something is. Shown in Inspect, to watch the attributes change. The state
+ * is kept here, and Inspect gets the real form, group, and checkboxes, so the JSX it shows is theirs, not this demo's.
  */
 export function RequiredServices() {
   const [value, setValue] = useState<string[]>([]);
   const [sent, setSent] = useState(false);
   const invalid = sent && value.length === 0;
   return (
-    <form
-      className="checkbox-demo__form"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setSent(true);
-      }}
-    >
-      <CheckboxGroup
-        label="Services (required)"
-        name="services"
-        value={value}
-        onValueChange={setValue}
-        invalid={invalid}
-        error="Choose at least one service."
+    <Inspect hint='Press "Request a quote" with nothing ticked. Then tick an option.'>
+      <form
+        className="checkbox-demo__form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSent(true);
+        }}
       >
-        <Checkbox value="design">Design</Checkbox>
-        <Checkbox value="development">Development</Checkbox>
-      </CheckboxGroup>
-      <Button type="submit">Request a quote</Button>
-    </form>
+        <CheckboxGroup
+          label="Services (required)"
+          name="services"
+          value={value}
+          onValueChange={setValue}
+          invalid={invalid}
+          error="Choose at least one service."
+        >
+          <Checkbox value="design">Design</Checkbox>
+          <Checkbox value="development">Development</Checkbox>
+        </CheckboxGroup>
+        <Button type="submit">Request a quote</Button>
+      </form>
+    </Inspect>
   );
 }
 

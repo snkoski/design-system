@@ -4,6 +4,7 @@ import { Button } from "@/components/Button";
 import { Checkbox } from "@/components/Checkbox";
 import { Segment, SegmentedControl } from "@/components/SegmentedControl";
 import "@/how-it-works/demo.css";
+import { Inspect } from "@/how-it-works/Inspect";
 import "@/how-it-works/components/checkbox.css";
 
 /* Live demos for Checkbox's "How it works" page, also used by Checkbox group's. They render the real components, so
@@ -108,33 +109,36 @@ export function SubmitDemo() {
 
 /**
  * A required checkbox in a form that's checked when it's sent: the error appears if the box is unticked, and goes
- * once it's ticked. For Inspect, to watch aria-invalid and aria-describedby change.
+ * once it's ticked. Shown in Inspect, to watch aria-invalid and aria-describedby change. The state is kept here, and
+ * Inspect gets the real form and Checkbox, so the JSX it shows is theirs, not this demo's.
  */
 export function TermsDemo() {
   const [checked, setChecked] = useState(false);
   const [sent, setSent] = useState(false);
   const invalid = sent && !checked;
   return (
-    <form
-      className="checkbox-demo__form"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        setSent(true);
-      }}
-    >
-      <Checkbox
-        name="terms"
-        required
-        checked={checked}
-        onCheckedChange={setChecked}
-        invalid={invalid}
-        error="You need to accept the terms to continue."
+    <Inspect hint='Press "Create account" with the box unticked. Then tick it, and untick it again.'>
+      <form
+        className="checkbox-demo__form"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSent(true);
+        }}
       >
-        I accept the terms
-      </Checkbox>
-      <Button type="submit">Create account</Button>
-    </form>
+        <Checkbox
+          name="terms"
+          required
+          checked={checked}
+          onCheckedChange={setChecked}
+          invalid={invalid}
+          error="You need to accept the terms to continue."
+        >
+          I accept the terms
+        </Checkbox>
+        <Button type="submit">Create account</Button>
+      </form>
+    </Inspect>
   );
 }
 

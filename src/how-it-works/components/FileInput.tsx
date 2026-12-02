@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { FileInput } from "@/components/FileInput";
+import { Inspect } from "@/how-it-works/Inspect";
 
 /* Live demos for FileInput's "How it works" page. They render the real FileInput, so what they show is what ships. */
 
@@ -21,10 +22,10 @@ const size = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round
 
 /**
  * A required résumé field in a real form that checks the file when the form is submitted, then, after a failed submit,
- * each time the choice changes, and shows what the form sent. Put it inside <Inspect>.
+ * each time the choice changes, and shows what the form sent. The state is kept here, and <Inspect> gets the real
+ * form and FileInput, so it can show the JSX that makes them.
  */
 export function ResumeForm() {
-  const field = useRef<HTMLInputElement>(null);
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState<string>();
   const [sent, setSent] = useState<string>();
@@ -38,31 +39,33 @@ export function ResumeForm() {
     setError(problem);
     if (problem) {
       setSent(undefined);
-      field.current?.focus(); // one error: focus goes to its field
+      document.getElementById("resume")?.focus(); // one error: focus goes to its field, found by its id
       return;
     }
     setSent(`The form sent resume=${files[0]!.name} (${size(files[0]!.size)}).`);
   };
 
   return (
-    <form className="grid justify-items-start gap-3" noValidate onSubmit={submit}>
-      <FileInput
-        ref={field}
-        className="w-full"
-        label="Résumé"
-        description="PDF or Word document, up to 5 MB."
-        name="resume"
-        accept={KINDS.join(",")}
-        required
-        invalid={error !== undefined}
-        error={error}
-        onFilesChange={(files) => {
-          if (checked) setError(problemWith(files));
-          setSent(undefined);
-        }}
-      />
-      <Button type="submit" variant="secondary">Send application</Button>
-      <output>{sent}</output>
-    </form>
+    <Inspect hint="Select Send application with no file chosen. Then choose a file, and watch the error go or change. Then remove it with the × button.">
+      <form className="grid justify-items-start gap-3" noValidate onSubmit={submit}>
+        <FileInput
+          id="resume"
+          className="w-full"
+          label="Résumé"
+          description="PDF or Word document, up to 5 MB."
+          name="resume"
+          accept={KINDS.join(",")}
+          required
+          invalid={error !== undefined}
+          error={error}
+          onFilesChange={(files) => {
+            if (checked) setError(problemWith(files));
+            setSent(undefined);
+          }}
+        />
+        <Button type="submit" variant="secondary">Send application</Button>
+        <output>{sent}</output>
+      </form>
+    </Inspect>
   );
 }

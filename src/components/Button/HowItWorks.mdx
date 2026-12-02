@@ -1,17 +1,25 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import { ArrowRight, Heart } from "lucide-react";
 import * as ButtonStories from "./Button.stories";
+import * as ButtonLinkStories from "./ButtonLink.stories";
 import { Button } from "@/components/Button/Button";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { HitArea, LoadingButton, PropsToHtml, Themes } from "@/how-it-works/components/Button";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={ButtonStories} name="How it works" />
 
 # How Button works
 
 There are two components here. `Button` does something: it sends, saves, or opens. `ButtonLink` goes somewhere: it's a link that looks like a button. They look the same because they share their props, their insides, and their CSS. Which variant, size, and shape to pick is on [Choosing a button](?path=/docs/components-button--choosing-a-button). This page is about how they work.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demos use the real components.
+
+<Contents />
+
+## What it's made of
 
 They're made of these files:
 
@@ -33,11 +41,19 @@ They're made of these files:
 
 **Base UI** is an unstyled React library that handles behavior and accessibility, and leaves the look to us. For a button there's little to handle, because the browser's `<button>` already does most of it. Base UI's Button adds three things Button uses: it sets `type="button"`, it can keep a disabled button focusable, and it marks the disabled state with a `data-disabled` attribute for the CSS. ButtonLink doesn't use it: Base UI's own docs say a link should be styled as a link, not passed into its Button.
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demos use the real components.
+## Using it in React
 
-## 1. What it renders
+Import both from the package: `import { Button, ButtonLink } from "design-system"`. A button's children are its label. `variant`, `size`, and `shape` pick its look, and `tone="danger"` marks an action that loses something. `iconStart` and `iconEnd` take other components: any icon, such as one from [Lucide](https://lucide.dev), drawn before or after the label. With `iconOnly`, the children are the icon instead, and an `aria-label` names the button. `loading` shows a spinner and blocks clicks, and every attribute a `<button>` takes, such as `type="submit"` or `onClick`, passes through. `ButtonLink` takes the same look props and an `href`, and every attribute an `<a>` takes.
 
-Each demo below is the real component, with the HTML it has rendered underneath. The HTML updates as you use it, and an attribute that just changed is underlined.
+Here's a real button, the JSX that makes it, and the HTML it has rendered right now. Change any prop and watch both change: each prop becomes one attribute.
+
+<Unstyled>
+  <PropsToHtml />
+</Unstyled>
+
+## What it renders
+
+Each demo below is the real component, with the JSX that makes it and the HTML it has rendered underneath. The HTML updates as you use it, and an attribute that just changed is underlined.
 
 ### A button with a label
 
@@ -79,7 +95,7 @@ Each demo below is the real component, with the HTML it has rendered underneath.
     <tr><th>Part</th><th>Set by</th><th>Why</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>aria-label</code></td><td>You</td><td>The button's only name. A screen reader reads "Add to favorites, button". The props type won't compile an icon-only button without it (section 2).</td></tr>
+    <tr><td><code>aria-label</code></td><td>You</td><td>The button's only name. A screen reader reads "Add to favorites, button". The props type won't compile an icon-only button without it (see [`IconOnly`](#icononly)).</td></tr>
     <tr><td><code>data-icon-only="true"</code></td><td>Button.tsx</td><td>Tells the CSS to make the button square. Without <code>iconOnly</code>, the attribute isn't there at all.</td></tr>
     <tr><td><code>&lt;span class="button__icon" aria-hidden="true"&gt;</code></td><td>shared.tsx</td><td><code>aria-hidden</code> hides the icon from screen readers. The icon is a drawing: it has nothing to say that the label doesn't.</td></tr>
     <tr><td><code>&lt;svg aria-hidden="true"&gt;</code></td><td>The icon library</td><td>Lucide, the icon set in these demos, hides its own icons too. Button doesn't rely on that: the span hides any icon you pass.</td></tr>
@@ -131,78 +147,147 @@ A disabled button that isn't loading gets the real `disabled` attribute from Bas
 
 ButtonLink renders an `<a href>` with the same class, the same `data-*` attributes, and the same insides, so it looks the same. Because it's a real link, it opens in a new tab with a middle click or Cmd-click, its address can be copied, and screen readers announce it as a link. Base UI isn't involved, so there's no `type`, no `tabindex` (a link with an `href` is already in the Tab order), and no `data-disabled`. (This demo's link doesn't go anywhere when you click it, to keep you on this page.)
 
-## 2. From props to HTML
+## Types
 
-Change any prop and watch the HTML. Each prop becomes one attribute.
+Every type the two components' code uses: the nine of their own, one from Base UI, three from React, and a few pieces of TypeScript itself. First, every prop of each, with its type and default, read from the code and its comments when the page loads. The comment above each prop in the code is its documentation: Storybook shows it here, and your editor shows it when you hover the prop. `Button`:
 
-<Unstyled>
-  <PropsToHtml />
-</Unstyled>
+<ArgTypes of={ButtonStories} />
 
-### The props
+`ButtonLink`:
 
-The props both components share are in `shared.tsx`. `variant`, `size`, and `shape` are each a fixed set of strings (the types `ButtonVariant`, `ButtonSize`, and `ButtonShape` at the top of the file), so a typo such as `variant="primay"` doesn't compile:
+<ArgTypes of={ButtonLinkStories} />
+
+### `SharedProps`
+
+The props both components share are in `shared.tsx`:
 
 <Code file="components/Button/shared.tsx" name="SharedProps" />
 
-The comment above each prop is its documentation: Storybook shows it in the props table on the Docs page, and your editor shows it when you hover the prop.
+An `interface` names the shape of an object, its props and their types, much as a `type` does. `iconStart` and `iconEnd` are `ReactNode`, so they take any icon component. `SharedProps` is exported from `shared.tsx`, so `Button.tsx` and `ButtonLink.tsx` can build on it, but not from the package.
 
-Button's own props start from those and add Base UI's:
+### `ButtonVariant`, `ButtonSize`, and `ButtonShape`
 
-<Code file="components/Button/Button.tsx" name="ButtonProps" />
+<Code file="components/Button/shared.tsx" name="ButtonVariant" />
 
-`Omit<…>` takes some of Base UI's props away:
+<Code file="components/Button/shared.tsx" name="ButtonSize" />
 
-- **`className`.** Base UI also accepts a function that returns a class from the button's state. Button only takes a string, and adds its own class to it.
-- **`render`.** Base UI's `render` prop swaps the `<button>` for another element. Without it, Button is always a `<button>`, and nobody can pass in an `<a>`, which Base UI's docs warn against. That's what ButtonLink is for.
-- **`nativeButton`.** It only matters with `render`.
-- **`keyof SharedProps`, `aria-label`, and `tone`.** These are defined by `SharedProps`, `IconOnly`, and `Toned`, so Base UI's versions (where it has one) are taken out to leave one definition of each.
+<Code file="components/Button/shared.tsx" name="ButtonShape" />
 
-Everything else Base UI's Button accepts, which is every attribute a `<button>` can have (`type`, `name`, `onClick`, and so on), passes straight through. `ref` is an ordinary prop in React 19, so there's no `forwardRef`.
+The values `variant`, `size`, and `shape` take. Each is a union of string literals, a fixed set of exact strings, so a typo such as `variant="primay"` doesn't compile. All three are exported from the package, so an app can type a value it works out or passes along: `import type { ButtonVariant } from "design-system"`.
 
-### Danger only where it can work
+### `ButtonTone`
 
-`tone="danger"` marks an action that destroys or loses something. It's only allowed where it can be seen clearly and say what's lost, and the type enforces that:
+<Code file="components/Button/shared.tsx" name="ButtonTone" />
 
-<Code file="components/Button/Button.tsx" name="Toned" />
+The two tones. It's declared and exported in `shared.tsx`, but not exported from the package, and no code uses it: `Toned`, below, spells out `"neutral"` and `"danger"` in its own branches.
 
-Like `IconOnly`, it's a union of two shapes. The first is the ordinary button, with `tone` left out or `"neutral"`. In the second, `tone` is `"danger"`, `variant` must be `"secondary"` or `"ghost"`, and `iconOnly` can't be `true`. So `<Button tone="danger">Delete</Button>` doesn't compile (the default variant is primary), and nor does a danger icon-only button, which would have no words to say what will be lost. Choosing a button explains when to use it.
-
-### An icon-only button must have a name
+### `IconOnly`
 
 An **accessible name** is what a screen reader says a control is called. A button with text is named by its text. An icon-only button has no text, so it needs an `aria-label`. The type makes sure it has one:
 
 <Code file="components/Button/shared.tsx" name="IconOnly" />
 
-This is a union of two shapes, and the props must match one of them. In the first, `iconOnly` is `false` or left out, and `aria-label` is optional. In the second, `iconOnly` is `true` and `aria-label` is a required `string`. So `<Button iconOnly><Heart /></Button>` doesn't compile: TypeScript can't match it to either shape. Each shape has its own comments, so the docs table describes `aria-label` in both cases.
+This is a union of two shapes, and the props must match one of them. In the first, `iconOnly` is `false` or left out, and `aria-label` is optional. In the second, `iconOnly` is `true` and `aria-label` is a required `string`. So `<Button iconOnly><Heart /></Button>` doesn't compile: TypeScript can't match it to either shape. Each shape has its own comments, so the docs table describes `aria-label` in both cases. It's exported from `shared.tsx` for both components, but not from the package.
 
-The type can't catch everything. It doesn't require label text on a button that isn't icon-only, and `aria-label=""` is a string, as is a label that came back empty from a CMS. Each of these leaves a button with no name, so Button checks again while it renders:
+The type can't catch everything. It doesn't require label text on a button that isn't icon-only, and `aria-label=""` is a string, as is a label that came back empty from a CMS. Each of these leaves a button with no name, so both components check again while they render, with the shared [`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed). With no label text and no `aria-label` or `aria-labelledby`, it prints a warning in the browser console that says how to fix it:
 
-<Code file="internal/warn.ts" name="warnIfUnnamed" />
+<table>
+  <thead>
+    <tr><th>When</th><th>The warning ends</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>An icon-only button with no name</td><td>"Give an icon-only button an aria-label that says what it does."</td></tr>
+    <tr><td>Any other button with no name</td><td>"Give it label text (children) or an aria-label."</td></tr>
+  </tbody>
+</table>
 
-<Code file="internal/warn.ts" name="hasContent" />
+Each starts `[design-system] Button: has no accessible name, so screen readers announce it without one.`, or `ButtonLink:` for a link, and is printed once per page load, only in development.
 
-If the label has no content and there's no `aria-label` or `aria-labelledby`, it prints a warning in the browser console that says how to fix it:
+### `Toned`
 
-> [design-system] Button: has no accessible name, so screen readers announce it without one. Give an icon-only button an aria-label that says what it does.
+`tone="danger"` marks an action that destroys or loses something. It's only allowed where it can be seen clearly and say what's lost, and the type enforces that:
 
-<Code file="internal/warn.ts" name="warn" />
+<Code file="components/Button/Button.tsx" name="Toned" />
 
-Each warning is printed once per page load, and only in development: a production build replaces `process.env.NODE_ENV` with `"production"`, and the warning code is dropped.
+Like `IconOnly`, it's a union of two shapes. The first is the ordinary button, with `tone` left out or `"neutral"`. In the second, `tone` is `"danger"`, `variant` must be `"secondary"` or `"ghost"`, and `iconOnly` can't be `true`. `Exclude<ButtonVariant, "primary">` is `ButtonVariant` with `"primary"` taken out. So `<Button tone="danger">Delete</Button>` doesn't compile (the default variant is primary), and nor does a danger icon-only button, which would have no words to say what will be lost. [Choosing a button](?path=/docs/components-button--choosing-a-button) explains when to use it. Not exported: it only exists to build `ButtonProps`, and ButtonLink has no tone.
 
-### The component
+### `ButtonProps`
+
+Button's own props start from the shared ones and add Base UI's:
+
+<Code file="components/Button/Button.tsx" name="ButtonProps" />
+
+The `&` makes it an intersection: a value has to fit every part at once. `Omit<…>` takes some of Base UI's props away:
+
+- **`className`.** Base UI also accepts a function that returns a class from the button's state. Button only takes a string, and adds its own class to it.
+- **`render`.** Base UI's `render` prop swaps the `<button>` for another element. Without it, Button is always a `<button>`, and nobody can pass in an `<a>`, which Base UI's docs warn against. That's what ButtonLink is for.
+- **`nativeButton`.** It only matters with `render`.
+- **`keyof SharedProps`, `aria-label`, and `tone`.** These are defined by `SharedProps`, `IconOnly`, and `Toned`, so Base UI's versions (where it has one) are taken out to leave one definition of each. `keyof SharedProps` is every prop name in `SharedProps`: `"variant" | "size" | …`.
+
+Everything else Base UI's Button accepts, which is every attribute a `<button>` can have (`type`, `name`, `onClick`, and so on), passes straight through. `ref` is an ordinary prop in React 19, so there's no `forwardRef`. It's exported from the package: `import type { ButtonProps } from "design-system"`.
+
+### `ButtonLinkProps`
+
+<Code file="components/Button/ButtonLink.tsx" name="ButtonLinkProps" />
+
+The shared props, the icon-only rule, and every attribute an `<a>` can have, with `href` required. There's no `Toned`, `loading`, or `disabled`, and passing `loading` or `disabled` doesn't compile: HTML has no way to disable a link. If a link shouldn't be followed yet, leave it out until it can be. It's exported from the package.
+
+### From Base UI
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseButton.Props</code></td><td>The props Base UI's Button takes: every attribute a <code>&lt;button&gt;</code> has, plus Base UI's own, such as <code>focusableWhenDisabled</code>, <code>nativeButton</code>, and <code>render</code>, and a <code>className</code> that can be a function. <code>BaseButton</code> is Base UI's <code>Button</code>, imported under another name.</td><td>The base of <code>ButtonProps</code>, with some props taken out.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+The code imports three types from React. They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element such as <code>&lt;Heart /&gt;</code>, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>iconStart</code> and <code>iconEnd</code> in <code>SharedProps</code>, and <code>Content</code>'s props. It's why they can take any icon component.</td></tr>
+    <tr><td><code>Ref&lt;Element&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code> in <code>ButtonProps</code>, for the <code>&lt;button&gt;</code>, and in <code>ButtonLinkProps</code>, for the <code>&lt;a&gt;</code>.</td></tr>
+    <tr><td><code>AnchorHTMLAttributes&lt;HTMLAnchorElement&gt;</code></td><td>Every attribute an <code>&lt;a&gt;</code> takes, as React props: <code>href</code>, <code>target</code>, <code>rel</code>, <code>download</code>, and every attribute any element takes, such as <code>id</code> and <code>onClick</code>.</td><td>The base of <code>ButtonLinkProps</code>. Whatever ButtonLink doesn't use itself goes on to the <code>&lt;a&gt;</code>.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>ButtonProps</code> and <code>ButtonLinkProps</code>.</td></tr>
+    <tr><td><code>Exclude&lt;Union, Members&gt;</code></td><td>A union with some of its members taken out. Built into TypeScript.</td><td><code>Toned</code>, for a variant that isn't <code>"primary"</code>.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of a type's props, as a union of strings.</td><td><code>keyof SharedProps</code> in <code>ButtonProps</code> and <code>ButtonLinkProps</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>IconOnly</code>, <code>Toned</code>, and the four value types.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>ButtonProps</code> and <code>ButtonLinkProps</code>.</td></tr>
+    <tr><td><code>"ghost"</code>, <code>true</code></td><td>A literal type: that exact value and no other.</td><td>The value types, and <code>iconOnly</code> and <code>tone</code> in each branch.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Most props.</td></tr>
+    <tr><td><code>interface</code></td><td>Names the shape of an object, like a <code>type</code>.</td><td><code>SharedProps</code>.</td></tr>
+  </tbody>
+</table>
+
+## The components
+
+### The button
 
 <Code file="components/Button/Button.tsx" name="Button" />
 
 From top to bottom:
 
 - **Defaults.** `variant = "primary"`, `size = "md"`, `shape = "rectangle"`, and `tone = "neutral"` are filled in when the props are left out, so every button renders all four attributes.
-- **The name check.** For an icon-only button, Button passes `undefined` as the label, because its children are the icon, which is hidden. Only an `aria-label` can name it.
+- **The name check.** Button calls the shared [`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed), whose warnings are listed in [`IconOnly`](#icononly). For an icon-only button, it passes `undefined` as the label, because its children are the icon, which is hidden. Only an `aria-label` can name it.
 - **`{...rest}` first.** Everything else you pass goes on the element first, and Button's own attributes come after it. Later attributes win, so you can't override `data-variant` by accident.
-- **`className`.** `cx()` joins Button's class and yours, so `className="mt-4"` renders `class="button mt-4"`:
-
-<Code file="internal/cx.ts" name="cx" />
-
+- **`className`.** [`cx`](?path=/docs/components-shared-pieces--how-it-works#cx) joins Button's class and yours, so `className="mt-4"` renders `class="button mt-4"`.
 - **`|| undefined`.** `data-icon-only={iconOnly || undefined}` is `true` or `undefined`. React writes `true` as `"true"` and leaves `undefined` out. Without `|| undefined`, a normal button would render `data-icon-only="false"`, and the CSS selector `.button[data-icon-only]` would still match it, because it only checks that the attribute is there. `data-loading` and `aria-busy` work the same way.
 - **Loading is a kind of disabled.** `disabled={disabled || loading}` disables a loading button, so it can't be pressed twice. `focusableWhenDisabled={loading}` tells Base UI to keep it focusable. So Base UI uses `aria-disabled` instead of `disabled`, and blocks it itself: it cancels clicks and pointer presses, and every key except Tab. A keyboard user who pressed it stays on it, and can Tab away as normal.
 
@@ -224,15 +309,70 @@ It's a small SVG drawing: a faint full circle (`opacity="0.25"`) as the track, a
 
 <Code file="internal/SpinnerGraphic.tsx" name="SpinnerGraphic" />
 
-### ButtonLink
-
-<Code file="components/Button/ButtonLink.tsx" name="ButtonLinkProps" />
+### The link
 
 <Code file="components/Button/ButtonLink.tsx" name="ButtonLink" />
 
-ButtonLink is Button without Base UI. Its props are the shared ones plus every attribute an `<a>` can have, with `href` required. It has no `loading` or `disabled`, and passing either doesn't compile: HTML has no way to disable a link. If a link shouldn't be followed yet, leave it out until it can be.
+ButtonLink is Button without Base UI: the same defaults, name check, attributes, and `Content`, apart from anything to do with `tone` or loading, on a plain `<a>`. Everything else you pass, `href` included, goes on the `<a>` first, so a router's props and `ref` reach it. It has no `data-tone`, `loading`, or disabled state (see [`ButtonLinkProps`](#buttonlinkprops)).
 
-## 3. How it looks: `button.css`
+## Functions
+
+Every function the two components' code calls: the ones in their three files, the drawing they borrow from `src/internal/`, the helpers every component shares, and Base UI's Button. They call nothing from React. Each is explained elsewhere on this page, so each entry links there.
+
+### In `Button.tsx`
+
+#### `Button`
+
+The action button, walked through top to bottom in [The button](#the-button).
+
+### In `ButtonLink.tsx`
+
+#### `ButtonLink`
+
+The link, in [The link](#the-link).
+
+### In `shared.tsx`
+
+#### `Content`
+
+What goes inside both: the icons, the label, and the spinner. It's in [What goes inside: `Content`](#what-goes-inside-content).
+
+#### `Spinner`
+
+`SpinnerGraphic` with Button's own class, `button__spinner`. A loading button shows it in place of its start icon. It's in [What goes inside: `Content`](#what-goes-inside-content) too.
+
+### From `src/internal`
+
+#### `SpinnerGraphic`
+
+The spinning drawing, shared with the Spinner component, so the two can't drift apart. Its code is in [What goes inside: `Content`](#what-goes-inside-content), and [How Spinner works](?path=/docs/components-spinner--how-it-works#the-drawing-and-its-turn) explains it too. Not exported from the package.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Button and ButtonLink use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the class, <code>button</code>, with yours. <code>shared.tsx</code> passes it on (<code>export {"{ cx }"} from</code>), so both components import it from there.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A button or link with no name, with the advice in [`IconOnly`](#icononly).</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+<table>
+  <thead>
+    <tr><th>Component</th><th>What it does</th><th>What Button uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Button</code>, imported as <code>BaseButton</code></td><td>Renders a <code>&lt;button&gt;</code> with <code>type="button"</code>, and marks a disabled one with <code>data-disabled</code>. With <code>focusableWhenDisabled</code>, it keeps a disabled button focusable and blocks it itself.</td><td>Every Button, but not ButtonLink. It's imported under another name so it doesn't clash with our own <code>Button</code>.</td></tr>
+  </tbody>
+</table>
+
+## How it looks: `button.css`
 
 All of Button's look is in one stylesheet, inside `@layer components`. CSS layers decide which styles win, whatever their specificity: the design system's order is `theme, base, components, utilities`, so a Tailwind utility in your markup, such as `w-full` to stretch a button across a form, beats the component's own CSS.
 
@@ -265,7 +405,7 @@ The [Color](?path=/docs/foundations-color--docs) page shows what each color toke
 <Code file="components/Button/button.css" name=".button" />
 
 - **Layout inside.** `inline-flex` lines up the icons and the label in a row, centered, with a gap between them. Where the button sits on the page (its margin, width, and alignment) isn't set here: that's the layout's job.
-- **Size.** `min-height: var(--control-md)` is 40px with a mouse and 44px on a touch screen (see "The hit area" below). It's a minimum, not a height, so a label that wraps makes the button taller.
+- **Size.** `min-height: var(--control-md)` is 40px with a mouse and 44px on a touch screen (see [The hit area](#the-hit-area)). It's a minimum, not a height, so a label that wraps makes the button taller.
 - **A border you can't see.** The 2px border is `transparent`, so it takes up space but doesn't show. It's there for forced colors (below), where the system draws it.
 - **Links too.** `text-decoration: none` takes the underline off a ButtonLink, and `.button:visited` keeps a visited one the same color as one you haven't visited:
 
@@ -329,7 +469,7 @@ On hover, a button lifts a little and its fill changes. `:active`, while it's pr
 
 <Code file="components/Button/button.css" name='.button[data-variant="ghost"]:hover' />
 
-The lift is an eighth of `--motion-distance`. That's 1px normally, and nothing at all with reduced motion, because the token becomes 0 (see "Motion" below).
+The lift is an eighth of `--motion-distance`. That's 1px normally, and nothing at all with reduced motion, because the token becomes 0 (see [Motion](#motion)).
 
 A disabled button still matches `:hover` in the browser, even though it ignores clicks. Without more rules, it would lift and change color as if you could press it. So the disabled rules put it back:
 
@@ -428,7 +568,7 @@ When someone has asked their system for reduced motion, two tokens change, and B
 
 The hot dog press isn't built from `--motion-distance`, so it still moves under reduced motion. Setting `data-motion="reduced"` or `data-motion="full"` on any element overrides the system setting inside it, as the switch in the demo above does.
 
-## 4. Keyboard and screen readers
+## Keyboard and screen readers
 
 <div className="button-parts">
 <table>
@@ -481,16 +621,4 @@ A screen reader announces:
 
 </details>
 
-<details>
-<summary><code>src/internal/cx.ts</code></summary>
-
-<Code file="internal/cx.ts" />
-
-</details>
-
-<details>
-<summary><code>src/internal/warn.ts</code></summary>
-
-<Code file="internal/warn.ts" />
-
-</details>
+`cx` and `warnIfUnnamed` are on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works#the-whole-files).
