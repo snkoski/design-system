@@ -1,0 +1,133 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import * as CardStories from "./Card.stories";
+import { Code } from "@/how-it-works/Code";
+import { Parts } from "@/how-it-works/components/Card";
+
+<Meta of={CardStories} name="How it works" />
+
+# How Card works
+
+A card is a box that groups content about one thing, such as a job: a title, a short description, actions, the content, and a footer. This page walks through the real code underneath it: what it renders, how its props become HTML, and how the CSS draws it, including the hit area of a link in its title. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+
+## 1. What it's made of
+
+[Base UI](https://base-ui.com), the library most components are built on, has no card, and a card has nothing a library would handle: no keyboard pattern, no focus of its own, and no state. shadcn/ui's Card is plain `<div>`s too. So it's plain HTML, with the same parts as shadcn's, taken as props.
+
+<table>
+  <thead>
+    <tr><th>File</th><th>Its job</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Card.tsx</code></td><td>The component. It renders the parts that have something in them, picks the outer element and the heading's level, and names a section by its title.</td></tr>
+    <tr><td><code>card.css</code></td><td>Its look: the box, the header's row, the title and description, the links in them and the title link's hit area, the footer's row, and hot dog mode. It only uses design tokens.</td></tr>
+    <tr><td><code>src/internal/warn.ts</code> and <code>cx.ts</code></td><td><code>hasContent</code>, which says whether a part has something to show, a development warning, and a helper that joins class names. Not exported.</td></tr>
+    <tr><td><code>index.ts</code></td><td>What the package exports: <code>Card</code> and the <code>CardProps</code>, <code>CardHeadingLevel</code>, and <code>CardElement</code> types.</td></tr>
+    <tr><td><code>Card.test.tsx</code> and <code>Card.stories.tsx</code></td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
+  </tbody>
+</table>
+
+## 2. What it renders
+
+Here's a real card, and under it the HTML it has rendered right now. Turn its parts on and off, and change its element and heading level.
+
+<Unstyled>
+  <Parts />
+</Unstyled>
+
+<table>
+  <thead>
+    <tr><th>Element</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>&lt;div class="card"&gt;</code></td><td>The box. With <code>as</code> it's an <code>&lt;li&gt;</code>, an <code>&lt;article&gt;</code>, or a <code>&lt;section&gt;</code> instead. No role and no Tab stop: it's a container. Any other prop you pass, such as an <code>id</code>, lands here.</td></tr>
+    <tr><td><code>&lt;div class="card__header"&gt;</code></td><td>The title's row: the heading block, and the actions at its end. Only there when the title, description, or actions have something in them.</td></tr>
+    <tr><td><code>&lt;div class="card__heading"&gt;</code></td><td>The title with the description under it, so they stay together beside the actions.</td></tr>
+    <tr><td><code>&lt;h3 class="card__title"&gt;</code></td><td>A real heading, so screen reader users can jump from card to card. Its level comes from <code>headingLevel</code>; its size never changes.</td></tr>
+    <tr><td><code>&lt;div class="card__description"&gt;</code></td><td>One short line. A <code>&lt;div&gt;</code>, not a <code>&lt;p&gt;</code>, so it can hold a Badge.</td></tr>
+    <tr><td><code>&lt;div class="card__actions"&gt;</code>, <code>card__content</code>, and <code>card__footer</code></td><td>The actions, the body (the card's children), and the footer, each only when it has something in it.</td></tr>
+  </tbody>
+</table>
+
+## 3. The props
+
+<Code file="components/Card/Card.tsx" name="CardTitleProps" />
+
+`title` and `headingLevel` come as a pair: a union, so `headingLevel` without a `title` doesn't compile. A title read from data that may be missing (`title={job.title}`) still compiles, with or without `headingLevel`, since the first branch's `title` can be `undefined`.
+
+<Code file="components/Card/Card.tsx" name="CardBaseProps" />
+
+The HTML `title` attribute, which shows a tooltip, is left out of the props, since `title` is the heading. `ref` is typed for any HTML element, since the card can be four of them.
+
+## 4. The component
+
+<Code file="components/Card/Card.tsx" name="Card" />
+
+- **What shows.** A part renders only when it has something in it, by `hasContent`, the same test the system's naming warnings use: not `undefined`, `null`, a boolean, or a string that's empty or only spaces. A number counts, `0` included.
+- **The warning.** A blank title renders no heading, so a `headingLevel` beside it does nothing. That can happen with a title from data, which TypeScript can't see, so a development warning says so.
+- **A section's name.** A `<section>` only becomes a region (a landmark screen readers can jump to) when it has a name, so a section card points `aria-labelledby` at its heading, with an id from React's `useId`. If the page names it with its own `aria-label` or `aria-labelledby`, the card leaves it alone, and the heading gets no id. A blank name from the page counts as none. Other elements aren't named: an `<li>`, an `<article>`, or a `<div>` doesn't need one.
+
+## 5. The CSS
+
+<Code file="components/Card/card.css" name=".card" />
+
+A box in `surface` with a hairline `border` edge and `radius-lg` corners, and `space-6` padding at every screen size, as every component's inner padding is the same everywhere. Its one grid column is `minmax(0, 1fr)`, so it can shrink below its content: a wide table or a long word can't push it wider than the space the page gives it. Its own `display: grid` also drops an `<li>`'s list marker.
+
+<Code file="components/Card/card.css" name=".card__header" />
+
+<Code file="components/Card/card.css" name=".card__heading" />
+
+<Code file="components/Card/card.css" name=".card__title" />
+
+<Code file="components/Card/card.css" name=".card__description" />
+
+The title is `heading-md` (20px on a phone up to 28px on a wide screen), and `text-wrap: balance` evens out its lines. `overflow-wrap: break-word` breaks a word only when it's too long for a line on its own, such as a long company name or a web address.
+
+<Code file="components/Card/card.css" name=".card__actions" />
+
+<Code file="components/Card/card.css" name=".card__footer" />
+
+### Links
+
+<Code file="components/Card/card.css" name=":where(.card__title, .card__description) a" />
+
+A link in the card's own words is `ink` and underlined, never the page's brand link color, as in a form control's label. Links in the content and footer are the page's own content, so the card leaves them alone. `:where()` adds no weight to the selector, so a ButtonLink placed in a title keeps its own look.
+
+<Code file="components/Card/card.css" name=":where(.card__title) a" />
+
+A link in the title isn't inside a sentence, so it needs a hit area of at least `--target-min`: 24px with a mouse, 44px on a touch screen. It can't grow the way a button does, since it's text that wraps over several lines, maybe in the middle of other words ("Product designer at Acme"). So it gets padding:
+
+- **Padding on an inline element doesn't move the lines.** It grows the link's box above and below each line without changing where any line sits, so the title keeps its height.
+- **How much:** an inline element's box is as tall as its font's text, which is at least `1em`, plus its padding. Padding of half of `--target-min` minus `1em` makes every line at least `--target-min`. `max()` keeps it at 0 when the text is already tall enough.
+- **The sides:** the same padding at the sides would push the words apart, so a negative margin of the same size cancels it. `box-decoration-break: clone` gives every line its own padding and margin, so each line keeps its full hit area and no word moves.
+- `position: relative` paints the link above the description under it, which would otherwise cover the bottom of its hit area.
+- On touch the padding also reaches a little over the plain words beside and above the link, as in "Product designer at Acme". A tap there opens the link: harmless, since it's next to the link anyway.
+
+<Code file="components/Card/card.css" name=":where(.card__description) a" />
+
+A link in the description, such as "Posted by Acme", paints above the title link's padding in turn, so a tap on its words always opens it, never the title's link.
+
+<Code file="components/Card/card.css" name=":where(.card__title, .card__description) a:focus-visible" />
+
+<Code file="components/Card/card.css" name=":where(.card__title) a:focus-visible" />
+
+The focus ring is an outline, as everywhere in the system, with small `radius-xs` corners. A title link's ring is pulled back past its padding, so it hugs the words, with a mouse and on touch alike, rather than the taller hit area. Its corners grow by the same amount while it's focused, so the ring keeps `radius-xs` ones.
+
+<Code file="components/Card/card.css" name='[data-theme="hotdog"] .card' />
+
+In hot dog mode a card gets the theme's bold ink edge and hard shadow. It doesn't press: it isn't a control. In Windows Contrast themes the browser draws the edge in the system's text color and the links in its link color, which is all they need.
+
+## The whole files
+
+<details>
+<summary><code>Card.tsx</code></summary>
+
+<Code file="components/Card/Card.tsx" />
+
+</details>
+
+<details>
+<summary><code>card.css</code></summary>
+
+<Code file="components/Card/card.css" />
+
+</details>

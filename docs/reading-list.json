@@ -221,6 +221,11 @@
       "id": "error-summaries",
       "name": "Error summaries",
       "group": "components"
+    },
+    {
+      "id": "cards",
+      "name": "Cards",
+      "group": "components"
     }
   ],
   "systems": [
@@ -1093,7 +1098,8 @@
       "url": "https://atlassian.design/foundations/elevation",
       "system": "atlassian",
       "topics": [
-        "shape-and-elevation"
+        "shape-and-elevation",
+        "cards"
       ]
     },
     {
@@ -3035,6 +3041,70 @@
       "url": "https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA19",
       "topics": [
         "wcag"
+      ]
+    },
+    {
+      "title": "Boxes",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/boxes",
+      "system": "apple",
+      "topics": [
+        "cards"
+      ]
+    },
+    {
+      "title": "Cards",
+      "url": "https://m3.material.io/components/cards/guidelines",
+      "system": "material",
+      "topics": [
+        "cards"
+      ]
+    },
+    {
+      "title": "Card",
+      "url": "https://primer.style/product/components/card/",
+      "system": "primer",
+      "topics": [
+        "cards"
+      ]
+    },
+    {
+      "title": "Tile",
+      "url": "https://carbondesignsystem.com/components/tile/usage/",
+      "system": "carbon",
+      "topics": [
+        "cards"
+      ]
+    },
+    {
+      "title": "Card",
+      "url": "https://fluent2.microsoft.design/components/web/react/core/card/usage",
+      "system": "fluent",
+      "topics": [
+        "cards"
+      ]
+    },
+    {
+      "title": "Card (archived docs source)",
+      "url": "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/layout-and-structure/card.mdx",
+      "system": "polaris",
+      "topics": [
+        "cards"
+      ]
+    },
+    {
+      "title": "Summary list (summary cards)",
+      "url": "https://design-system.service.gov.uk/components/summary-list/",
+      "system": "govuk",
+      "topics": [
+        "cards"
+      ]
+    },
+    {
+      "title": "Card",
+      "url": "https://designsystem.digital.gov/components/card/",
+      "system": "uswds",
+      "topics": [
+        "cards"
       ]
     }
   ]

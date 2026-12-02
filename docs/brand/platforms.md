@@ -35,7 +35,7 @@ The pattern: **touch-first platforms land on 44–48, pointer-first products on 
 ## Designing for touch
 
 - **No hover-only anything.** Touch has no hover. Tooltips also open on focus and long-press, and never hold information someone needs to finish a task (Primer and Atlassian both warn that tooltips are unreliable on mobile).
-- **Make whole rows tappable.** A checkbox's `<label>` is part of its target, so a 20px box in a 44px row is fine. The same goes for list items and cards that link somewhere.
+- **Make whole rows tappable.** A checkbox's `<label>` is part of its target, so a 20px box in a 44px row is fine. The same goes for list items and cards that link somewhere. Card doesn't make the whole card a link yet (see `docs/revisit.md`); its title can hold one.
 - **Keep actions within reach.** On phones, put primary actions for long forms at the bottom of the screen, full width. On wide screens they sit next to the content they act on.
 - **No drag-only interactions.** Anything done by dragging also works with a tap or a button (WCAG 2.5.7).
 - **Leave the zoom alone.** Never set `user-scalable=no` or `maximum-scale` in the viewport meta tag.

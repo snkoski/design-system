@@ -1,0 +1,7 @@
+import { Markdown, Meta } from "@storybook/addon-docs/blocks";
+import * as CardStories from "./Card.stories";
+import text from "@docs/brand/cards.md?raw";
+
+<Meta of={CardStories} name="Choosing a card" />
+
+<Markdown>{text}</Markdown>

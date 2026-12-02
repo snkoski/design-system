@@ -424,3 +424,33 @@ Raised while reviewing ErrorSummary (2026-12-01).
 
 Raised while building ErrorSummary (2026-12-01).
 
+
+## Whole-card links
+
+**Today:** a card is a container. Its title can hold an ordinary link, with a touch-sized hit area and its own focus ring around the title's words, but the card itself isn't a link, and it has no hover look. (`shadow-md`'s token note still says "Cards on hover", as `layout.md` does; Card doesn't use it yet.)
+
+**Why it's in question:** `platforms.md` says cards that link somewhere are tappable as a whole, and most systems offer a clickable card. But we want to see how links are used on real cards first. A design is worked out: the title's link stretched over the whole card with `::after`, as Primer and Inclusive Components do, so a click anywhere follows it and the link's name stays the title. A linked card then holds nothing else to press (every major system says so), its text can't be selected, and it gets `shadow-md` and a `border-strong` edge on hover. Its focus ring goes either around the whole card, which needs an allowlist in `scripts/check-rules.mjs` so the title link's own ring can be removed, or around the title's words, with no rule change.
+
+**To decide:** once real pages use cards, starting with the job tracker: if people expect to tap a whole card, build the stretched link and pick where its ring goes; otherwise keep cards as containers.
+
+Decided for now on 2026-12-01.
+
+## Links in a card's content and footer
+
+**Today:** links in a card's content and footer keep the page's own `link` style (the brand color, underlined), since they're the page's content passed in. Only the card's own words, its title and description, have `ink` links, like a form control's label. `contrast.json` already checks `link` on `surface`.
+
+**Why it's in question:** a brand-colored link may look out of place on an otherwise neutral card, and the rule for links inside components now has an exception.
+
+**To decide:** once real cards hold links in their content (the job tracker first), look at them in all three themes, then keep the page's style or make every link in a card `ink`.
+
+Decided for now on 2026-12-02.
+
+## Heading levels and sizes across components
+
+**Today:** ErrorSummary's heading is an `h2` at `heading-sm`, and Card's title an `h3` at `heading-md`. Each has a `headingLevel` prop that changes the element but never the size.
+
+**Why it's in question:** each default was picked for one component at a time. Side by side on a real page, the levels and sizes may not fit each other or the components they're in.
+
+**To decide:** look at every component's heading together on a real page, and check each default level and size fits the component and the others.
+
+Raised while building Card (2026-12-01).

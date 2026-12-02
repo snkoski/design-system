@@ -1,0 +1,118 @@
+/* Card: what it is (a box on surface with a hairline edge, and its title, description, actions, content, and
+   footer). Where it sits (its margin, width, and a grid of cards) is the layout's job: use Tailwind in the markup. */
+@layer components {
+  /* One column that can shrink below its content, so a wide table or a long unbroken word can't push the card wider
+     than its container. A card stretched taller by its row keeps its parts together at the top. Its own display also
+     drops the list marker when it's an <li>. */
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border: var(--border-thin) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  /* The title and description grow; the actions sit at the end of the row, at its top. */
+  .card__header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  /* Its column shrinks too, so a word too long for the card breaks instead of spilling out */
+  .card__heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1 1 auto;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  /* heading-md's size, and its weight and line height (generated as .text-heading-md from tokens.json) written out,
+     as ErrorSummary writes heading-sm's. Keep them in step if heading-md changes. Not its -0.015em letter spacing:
+     no component sets one, and it's a fraction of a pixel. The same size at every level. */
+  .card__title {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-heading-md);
+    font-weight: 650;
+    line-height: 1.2;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .card__description {
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    line-height: var(--leading-control);
+    overflow-wrap: break-word;
+  }
+
+  /* With only actions in the header, they still sit at the end */
+  .card__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  .card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  /* A link in the card's own words is ink and underlined, as field.css styles one; links in the content and footer
+     are the page's, left alone. :where() keeps this at one element's weight, so a ButtonLink keeps its own look. */
+  :where(.card__title, .card__description) a {
+    border-radius: var(--radius-xs);
+    color: var(--ink);
+    text-decoration-line: underline;
+  }
+
+  /* A title link isn't in a sentence, so it gets a --target-min hit area: padding around each of its lines.
+     Padding on an inline element doesn't move the lines, so the title wraps and keeps its height. An inline box is
+     its font's content area, at least 1em, plus the padding, so every line is at least --target-min. The same
+     negative margin at the sides cancels the padding's width, and cloning puts both on every line, so no word moves.
+     It paints above the description, which would otherwise cover its bottom edge. The padding also reaches a little
+     over the plain words beside and above it on touch: harmless to a tap, which lands on the link either way. */
+  :where(.card__title) a {
+    --card-link-reach: max(0rem, (var(--target-min) - 1em) / 2);
+    position: relative;
+    margin-inline: calc(-1 * var(--card-link-reach));
+    padding: var(--card-link-reach);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* A description link paints above the title link's padding, so a tap on its words always opens it */
+  :where(.card__description) a {
+    position: relative;
+  }
+
+  :where(.card__title, .card__description) a:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* The ring hugs the words on every line, as it does with a mouse, not the taller hit area around them. Its corners
+     grow by the reach, so the ring pulled back keeps radius-xs ones; only while focused, so at rest the hit area's
+     corners aren't rounded away. */
+  :where(.card__title) a:focus-visible {
+    border-radius: calc(var(--radius-xs) + var(--card-link-reach));
+    outline-offset: calc(var(--focus-offset) - var(--card-link-reach));
+  }
+
+  /* Hot dog mode: the bold ink edge, as Badge's, and the hard shadow, as ErrorSummary's. Nothing presses. */
+  [data-theme="hotdog"] .card {
+    border: var(--border-thick) solid var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+}
