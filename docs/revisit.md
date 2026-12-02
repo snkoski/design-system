@@ -274,7 +274,7 @@ Raised while building DatePicker (2026-11-13).
 
 ## Translating the system's own words
 
-**Today:** the words the components supply themselves are English on every page: Base UI's "Increase" and "Decrease", FieldError's "Error:", ReadOnlyNote's "Read only", DatePicker's "Choose date", "Previous month", "Next month", "Today", and "selected", FileInput's "Choose file", "2 files" (for any count), "Remove file", and "Remove files", Rating's star names ("1 star", "3 stars") and "Clear rating", and RatingSlider's "No rating", "3.5 stars", and "3.5 of 5" (its numbers aren't formatted for the locale either: "3.5", not "3,5"). What screen readers hear from FileInput's input ("No file chosen", a count) is the browser's, in the browser's language. DatePicker's month and weekday names, and its dates, follow its `locale`, so a day's name can mix languages ("Today, 12 listopada 2026, selected").
+**Today:** the words the components supply themselves are English on every page: Base UI's "Increase" and "Decrease", FieldError's "Error:", ReadOnlyNote's "Read only", DatePicker's "Choose date", "Previous month", "Next month", "Today", and "selected", FileInput's "Choose file", "2 files" (for any count), "Remove file", and "Remove files", Rating's star names ("1 star", "3 stars") and "Clear rating", a tag's "Remove" (its × is named "Remove TypeScript"), and RatingSlider's "No rating", "3.5 stars", and "3.5 of 5" (its numbers aren't formatted for the locale either: "3.5", not "3,5"). What screen readers hear from FileInput's input ("No file chosen", a count) is the browser's, in the browser's language. DatePicker's month and weekday names, and its dates, follow its `locale`, so a day's name can mix languages ("Today, 12 listopada 2026, selected").
 
 **Why it's in question:** a page in another language would want them all in its language, and a screen reader reads mixed languages with one voice.
 
@@ -477,3 +477,59 @@ Raised while adding Types sections to the How it works pages (2026-12-02).
 **To decide:** read each component's new sections against its code. Fix what's wrong or unclear, and note anything that should become a rule in `CLAUDE.md`. Delete this entry once every page has been read.
 
 Raised while adding Types and Functions sections to the How it works pages (2026-12-02).
+
+## Focus after removing a tag
+
+**Today:** TagList moves focus itself after the page removes a tag: to the next tag's ×, else the previous one's, else `emptyFocusRef` (the page's add field), else the empty list. It does this only when focus was lost with the removed button, on `<body>` or on the list. A page that confirms in a dialog removes the tag after the dialog has closed (`onOpenChangeComplete(false)`), when focus is back on the ×.
+
+**Why it's in question:**
+- Both choices were made for now, to see how they work: the list moving focus, rather than each page doing it as Polaris and Atlassian leave it, and `emptyFocusRef`, rather than always the empty list.
+- Removing a tag while a dialog is still open, or from a TagList inside a popup, isn't checked: Base UI's popups move focus themselves when it falls to `<body>`, which may race the list's own move. Dialog, AlertDialog, and Popover aren't built yet.
+- Inside a shadow root, `document.activeElement` is the shadow host, never `<body>`, so the list never moves focus there.
+
+**To decide:**
+- Use in the job tracker: if a page fights the list's focus move, or never passes `emptyFocusRef`, reconsider.
+- When Dialog, AlertDialog, and Popover are built (the roadmap's Phase 4), their stories remove a tag from inside them and after a confirmation.
+- Only if something renders a TagList in a shadow root: read the focused element through the list's own root (`getRootNode().activeElement`).
+
+Raised while building Tag (2026-12-02).
+
+## Where a tag's ref and props land
+
+**Today:** a `Tag`'s `ref`, `className`, and every other prop go to its `<li>`, as the approved design says. The × button gets only its own name and click handler.
+
+**Why it's in question:** the component review pointed out that other components put `ref` and extra props on the control (Chip puts its `ref` on the checkbox, and its `className` on the wrapper). On the `<li>`, a page can't focus a tag's × itself, for example to bring focus back after its own dialog, and an `aria-describedby` there lands on an item with no role or name, which screen readers mostly ignore. TagList already moves focus after a removal, and Base UI's dialogs return focus to the button that opened them, so neither has come up yet.
+
+**To decide:** when a page needs to focus a tag's × or describe it: move `ref` and the other props to the `<button>`, keep `className` on the `<li>`, and update the JSDoc, the tests, and the How it works page.
+
+Raised by the component review of Tag (2026-12-02).
+
+## A tag list that's always focusable
+
+**Today:** a TagList's `<ul>` always has `tabindex="-1"`, so it can take focus when its last tag goes. A mouse click on a gap between tags, or on a tag's words, focuses the list too, so someone typing in the add field who clicks a tag's words moves focus off the field. `tags.md` says pressing the words does nothing.
+
+**Why it's in question:** the component review suggested adding `tabindex="-1"` only when the list is about to focus itself (when it's empty, with no `emptyFocusRef`), so a click on the words leaves focus where it was. The list's "keep its place" behavior would then need another way to tell a click inside the list from one elsewhere.
+
+**To decide:** watch for it in the job tracker. If a click on a tag's words taking focus from the add field gets in the way, set `tabindex` only when the list needs it.
+
+Raised by the component review of Tag (2026-12-02).
+
+## Announcing a removed tag
+
+**Today:** removing a tag announces nothing of its own. Focus moves to the next tag's ×, so a screen reader says "Remove React, button", but not that "TypeScript" was removed. No live region.
+
+**Why it's in question:** someone using a screen reader learns the tag went only by noticing that focus moved to a different one. Every system compared in `industry.md` does the same, and only React Aria uses a live region, for additions; a second announcement can also talk over the focus move.
+
+**To decide:** with a screen reader in the job tracker: if removals aren't clear, announce "Removed TypeScript" in a polite live region (put on the page empty, as Spinner does), and check it doesn't cut off the focus move.
+
+Raised by the component review of Tag (2026-12-02).
+
+## A tag being removed
+
+**Today:** a Tag has no disabled or pending state. While a removal waits for a save, the tag stays, and pressing its × again calls `onRemove` again; `tags.md` tells pages to ignore a press for a tag that's already being removed.
+
+**Why it's in question:** every page that saves removals has to remember to ignore repeats, and nothing on screen shows the tag is on its way out.
+
+**To decide:** when a page saves removals one by one: a `pending` state that ignores presses and dims the tag (with a way for screen readers to know), or leave it to the page.
+
+Raised by the component review of Tag (2026-12-02).

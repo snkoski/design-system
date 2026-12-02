@@ -15,10 +15,10 @@ These are requirements. A component that breaks one is not done. The baseline is
 - Every interactive element shows a visible focus state on keyboard focus (`:focus-visible`).
 - Focus is an **outline, never only a box-shadow**: `outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset);`. Shadows disappear in forced-colors mode; outlines do not.
 - The 2px outline with a 2px offset also meets WCAG 2.4.13 Focus Appearance (AAA): an outline drawn *outside* the element at 2px covers the required area, where an inset one would need 3px.
-- Never remove an outline without replacing it.
+- Never remove an outline without replacing it. A ring may move to the element around a small control, drawn with the same outline there: a tag's ring goes around its whole pill when its × has focus, and RatingSlider's around its frame. `pnpm check` allows the control's `outline: none` only with a comment on the line before it naming the rule that draws the ring (`/* focus ring moved to: .tag-list__tag:has(.tag-list__remove:focus-visible) */`).
 - **Focus is never hidden behind sticky content** (WCAG 2.4.11). Sticky headers and footers need `scroll-padding-top` and `scroll-padding-bottom` on the page so focused items scroll into view.
 - Focus order follows reading order. Dialogs and menus trap focus while open and return it to the trigger on close (Base UI does this; don't override it).
-- After deleting something, move focus to a sensible neighbor, never to the top of the page.
+- After deleting something, move focus to a sensible neighbor, never to the top of the page. TagList does this for tags.
 
 ## Targets
 
@@ -65,6 +65,7 @@ Under `@media (prefers-contrast: more)`: `ink-muted` becomes `ink`, `border` bec
 | Rating | One Tab stop for the stars, on the chosen star (the first, when none is chosen); the arrows move between stars and choose them, wrapping from the last to the first. While a star is chosen, Clear is the next Tab stop: Enter or Space empties the rating and moves focus back to the stars. Hovering previews the stars a click would fill. |
 | Rating slider | One Tab stop. The arrows move one step (a whole, half, or quarter star), Page Up and Page Down or Shift and an arrow a whole star, Home to no rating, and End to full marks; nothing wraps. A press anywhere on a step's slice of a star fills to the end of that slice, and the strip left of the stars is no rating. With a mouse, hovering previews the fill. Always left to right, even in a right-to-left page. |
 | Error summary | Not a Tab stop. When a submit fails with two or more errors, focus moves to its heading ("There was a problem, heading level 2"); with one error, to that field. Tab then moves through its links. Enter on a link scrolls the field's label and error into view and focuses the field: a text field's input, a checkbox's box, or a group's chosen option (else its first). |
+| Tag list | One Tab stop per tag, its × button. Enter or Space removes the tag, and focus moves to the next tag's ×, else the previous one's, else the page's add field (or the empty list). A tag's words aren't a target. |
 | Date picker | The field, then its calendar button, are two Tab stops. Enter or Space on the button opens the calendar with focus on the chosen day (or today); the arrows move by day and week, Page Up and Page Down by month, Shift with them by year, Home and End to the start and end of the week; Enter or Space picks and closes; Escape closes; focus returns to the button. The calendar is a non-modal dialog, so Tab moves out of it, which closes it. |
 
 - Hover is never the only way to reach anything. Tooltips also open on focus and never hold essential content.

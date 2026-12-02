@@ -59,6 +59,7 @@ Design system links appear twice on purpose: once by system, to see everything o
   - [Date pickers](#date-pickers)
   - [File inputs](#file-inputs)
   - [Chips](#chips)
+  - [Tags](#tags)
   - [Ratings](#ratings)
   - [Error summaries](#error-summaries)
   - [Cards](#cards)
@@ -181,6 +182,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [Text field](https://material-web.dev/components/text-field/) (material Web's text field, which takes type="number")
 - **Date pickers:** [Date pickers guidelines](https://m3.material.io/components/date-pickers/guidelines) and [Date pickers accessibility](https://m3.material.io/components/date-pickers/accessibility)
 - **Chips:** [Chips](https://github.com/material-components/material-web/blob/main/docs/components/chip.md) (filter chips are toggle buttons in a toolbar, with a check when chosen. They don't submit with a form)
+- **Tags:** [Chips](https://github.com/material-components/material-web/blob/main/docs/components/chip.md) (filter chips are toggle buttons in a toolbar, with a check when chosen. They don't submit with a form)
 - **Cards:** [Cards](https://m3.material.io/components/cards/guidelines)
 
 ### GitHub Primer
@@ -210,6 +212,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [TextInput](https://primer.style/product/components/text-input)
 - **Date pickers:** [DatePicker (internal)](https://primer.style/product/internal-components/date-picker/) (gitHub's own; not for use outside GitHub)
 - **Chips:** [Token](https://primer.style/product/components/token/)
+- **Tags:** [Token](https://primer.style/product/components/token/)
 - **Error summaries:** [Forms](https://primer.style/product/ui-patterns/forms/) and [Banner accessibility](https://primer.style/product/components/banner/accessibility/) (moving focus to an error banner after a form is checked)
 - **Cards:** [Card](https://primer.style/product/components/card/)
 
@@ -242,6 +245,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [Text field usage](https://atlassian.design/components/textfield/usage)
 - **Date pickers:** [Date picker usage](https://atlassian.design/components/datetime-picker/date-picker/usage) and [Date picker code](https://atlassian.design/components/datetime-picker/date-picker/code)
 - **Chips:** [Tag usage](https://atlassian.design/components/tag/usage) (tags label and categorize; none can be selected)
+- **Tags:** [Tag usage](https://atlassian.design/components/tag/usage) (tags label and categorize; none can be selected)
 - **Cards:** [Elevation](https://atlassian.design/foundations/elevation)
 
 ### IBM Carbon
@@ -271,6 +275,7 @@ Everything we read from each system, grouped by topic.
 - **Date pickers:** [Date picker usage](https://carbondesignsystem.com/components/date-picker/usage/)
 - **File inputs:** [File uploader usage](https://carbondesignsystem.com/components/file-uploader/usage/) and [File uploader accessibility](https://carbondesignsystem.com/components/file-uploader/accessibility/)
 - **Chips:** [Tag](https://carbondesignsystem.com/components/tag/usage/) (twelve colors, under 20 characters, and long text cut off with a tooltip) and [Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
+- **Tags:** [Tag](https://carbondesignsystem.com/components/tag/usage/) (twelve colors, under 20 characters, and long text cut off with a tooltip) and [Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
 - **Cards:** [Tile](https://carbondesignsystem.com/components/tile/usage/)
 
 ### Microsoft Fluent 2
@@ -301,6 +306,7 @@ Everything we read from each system, grouped by topic.
 - **Number fields:** [Spin button usage](https://fluent2.microsoft.design/components/web/react/core/spin/usage)
 - **Date pickers:** [DatePicker (compat)](https://storybooks.fluentui.dev/react/iframe.html?viewMode=docs&id=compat-components-datepicker--docs)
 - **Chips:** [Tag usage](https://fluent2.microsoft.design/components/web/react/core/tag/usage)
+- **Tags:** [Tag usage](https://fluent2.microsoft.design/components/web/react/core/tag/usage)
 - **Ratings:** [Rating](https://fluent2.microsoft.design/components/web/react/core/rating/usage)
 - **Error summaries:** [MessageBar usage](https://fluent2.microsoft.design/components/web/react/core/messagebar/usage) (focus moves to an error bar at the top of the form; it doesn't list each field)
 - **Cards:** [Card](https://fluent2.microsoft.design/components/web/react/core/card/usage)
@@ -331,6 +337,7 @@ Everything we read from each system, grouped by topic.
 - **Date pickers:** [Date field](https://shopify.dev/docs/api/app-home/latest/web-components/forms/date-field)
 - **File inputs:** [Drop zone](https://shopify.dev/docs/api/app-home/web-components/forms/drop-zone.md)
 - **Chips:** [Choice list](https://polaris-react.shopify.com/components/selection-and-input/choice-list)
+- **Tags:** [Tag (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/selection-and-input/tag.mdx) (A remove button named for its tag; the app moves focus to the next element after a removal)
 - **Error summaries:** [Banner (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/feedback-indicators/banner.mdx) (A critical banner at the top of a long or complex form, focused on submit)
 - **Cards:** [Card (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/layout-and-structure/card.mdx)
 
@@ -355,6 +362,7 @@ Everything we read from each system, grouped by topic.
 - **Date pickers:** [Date input](https://design-system.service.gov.uk/components/date-input/) and [Dates pattern](https://design-system.service.gov.uk/patterns/dates/)
 - **File inputs:** [File upload](https://design-system.service.gov.uk/components/file-upload/)
 - **Chips:** [Checkboxes](https://design-system.service.gov.uk/components/checkboxes/) and [Tag](https://design-system.service.gov.uk/components/tag/) (never a link or button; made lighter because tags were mistaken for buttons)
+- **Tags:** [Tag](https://design-system.service.gov.uk/components/tag/) (never a link or button; made lighter because tags were mistaken for buttons)
 - **Error summaries:** [Error summary](https://design-system.service.gov.uk/components/error-summary/) and [Recover from validation errors](https://design-system.service.gov.uk/patterns/validation/) (show the error summary and move focus to it; add "Error: " to the page title)
 - **Cards:** [Summary list (summary cards)](https://design-system.service.gov.uk/components/summary-list/)
 
@@ -382,6 +390,7 @@ Everything we read from each system, grouped by topic.
 - **Date pickers:** [Date picker](https://designsystem.digital.gov/components/date-picker/) and [Memorable date](https://designsystem.digital.gov/components/memorable-date/)
 - **File inputs:** [File input](https://designsystem.digital.gov/components/file-input/)
 - **Chips:** [Checkbox](https://designsystem.digital.gov/components/checkbox/) and [Tag](https://designsystem.digital.gov/components/tag/) (static, and announced with a live region when loaded after the page)
+- **Tags:** [Tag](https://designsystem.digital.gov/components/tag/) (static, and announced with a live region when loaded after the page)
 - **Cards:** [Card](https://designsystem.digital.gov/components/card/)
 
 ## Design systems, by topic
@@ -704,6 +713,17 @@ Each system's page for the same kind of component. The names differ: Atlassian's
 - **Shopify Polaris:** [Choice list](https://polaris-react.shopify.com/components/selection-and-input/choice-list)
 - **GOV.UK Design System:** [Checkboxes](https://design-system.service.gov.uk/components/checkboxes/) and [Tag](https://design-system.service.gov.uk/components/tag/) (never a link or button; made lighter because tags were mistaken for buttons)
 - **U.S. Web Design System:** [Checkbox](https://designsystem.digital.gov/components/checkbox/) and [Tag](https://designsystem.digital.gov/components/tag/) (static, and announced with a live region when loaded after the page)
+
+### Tags
+
+- **Material Design 3 (Google):** [Chips](https://github.com/material-components/material-web/blob/main/docs/components/chip.md) (filter chips are toggle buttons in a toolbar, with a check when chosen. They don't submit with a form)
+- **GitHub Primer:** [Token](https://primer.style/product/components/token/)
+- **Atlassian Design System:** [Tag usage](https://atlassian.design/components/tag/usage) (tags label and categorize; none can be selected)
+- **IBM Carbon:** [Tag](https://carbondesignsystem.com/components/tag/usage/) (twelve colors, under 20 characters, and long text cut off with a tooltip) and [Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
+- **Microsoft Fluent 2:** [Tag usage](https://fluent2.microsoft.design/components/web/react/core/tag/usage)
+- **Shopify Polaris:** [Tag (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/selection-and-input/tag.mdx) (A remove button named for its tag; the app moves focus to the next element after a removal)
+- **GOV.UK Design System:** [Tag](https://design-system.service.gov.uk/components/tag/) (never a link or button; made lighter because tags were mistaken for buttons)
+- **U.S. Web Design System:** [Tag](https://designsystem.digital.gov/components/tag/) (static, and announced with a live region when loaded after the page)
 
 ### Ratings
 

@@ -213,6 +213,11 @@
       "group": "components"
     },
     {
+      "id": "tags",
+      "name": "Tags",
+      "group": "components"
+    },
+    {
       "id": "ratings",
       "name": "Ratings",
       "group": "components"
@@ -2384,7 +2389,8 @@
       "system": "carbon",
       "topics": [
         "badges",
-        "chips"
+        "chips",
+        "tags"
       ],
       "note": "Twelve colors, under 20 characters, and long text cut off with a tooltip."
     },
@@ -2412,7 +2418,8 @@
       "system": "govuk",
       "topics": [
         "badges",
-        "chips"
+        "chips",
+        "tags"
       ],
       "note": "Never a link or button; made lighter because tags were mistaken for buttons."
     },
@@ -2422,7 +2429,8 @@
       "system": "uswds",
       "topics": [
         "badges",
-        "chips"
+        "chips",
+        "tags"
       ],
       "note": "Static, and announced with a live region when loaded after the page."
     },
@@ -2906,7 +2914,8 @@
       "url": "https://github.com/material-components/material-web/blob/main/docs/components/chip.md",
       "system": "material",
       "topics": [
-        "chips"
+        "chips",
+        "tags"
       ],
       "note": "Filter chips are toggle buttons in a toolbar, with a check when chosen. They don't submit with a form."
     },
@@ -2915,15 +2924,26 @@
       "url": "https://primer.style/product/components/token/",
       "system": "primer",
       "topics": [
-        "chips"
+        "chips",
+        "tags"
       ]
+    },
+    {
+      "title": "Tag (archived docs source)",
+      "url": "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/selection-and-input/tag.mdx",
+      "system": "polaris",
+      "topics": [
+        "tags"
+      ],
+      "note": "A remove button named for its tag; the app moves focus to the next element after a removal."
     },
     {
       "title": "Tag usage",
       "url": "https://atlassian.design/components/tag/usage",
       "system": "atlassian",
       "topics": [
-        "chips"
+        "chips",
+        "tags"
       ],
       "note": "Tags label and categorize; none can be selected."
     },
@@ -2933,7 +2953,8 @@
       "system": "carbon",
       "topics": [
         "chips",
-        "accessibility"
+        "accessibility",
+        "tags"
       ]
     },
     {
@@ -2941,7 +2962,8 @@
       "url": "https://fluent2.microsoft.design/components/web/react/core/tag/usage",
       "system": "fluent",
       "topics": [
-        "chips"
+        "chips",
+        "tags"
       ]
     },
     {

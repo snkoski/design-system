@@ -6,7 +6,7 @@ A badge is a short label that says something about the item next to it: its stat
 
 - **A badge** states a fact about an item: a status, a kind, or a count.
 - **A button** does something. If clicking it should do anything, it's a Button, not a badge. GOV.UK made its tags lighter because people mistook them for buttons; a badge is never a link or a button.
-- **A tag** is something someone added and can take away, such as a skill on a profile. Tag is planned (Phase 3 in the roadmap), built from Badge with a remove button.
+- **A tag** is something someone added and can take away, such as a skill on a profile. See **Choosing a tag**.
 - **A message** explains what happened and what to do next. If it needs a sentence, it's a message, not a badge.
 - **A notification count** pinned to an icon (what Apple and Material call a badge) is a different component, not built yet.
 
