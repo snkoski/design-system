@@ -1,0 +1,147 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import * as ErrorSummaryStories from "./ErrorSummary.stories";
+import { Code } from "@/how-it-works/Code";
+import { Sending } from "@/how-it-works/components/ErrorSummary";
+
+<Meta of={ErrorSummaryStories} name="How it works" />
+
+# How ErrorSummary works
+
+An error summary lists a form's problems at its top after a submit fails with two or more errors, each as a link to its field, and takes focus so keyboard and screen reader users hear what went wrong. This page walks through the real code underneath it: what it renders, how and when it moves focus, what a link does, and how the CSS draws it. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+
+## 1. What it's made of
+
+[Base UI](https://base-ui.com), the library most components are built on, has no error summary, and nothing in it fits: it isn't a control, a popup, or a field. So it's plain HTML (a box, a heading, and a list of links) and a little React. The one thing it does that HTML can't is move focus, which no ARIA pattern covers, so it does that itself. It follows GOV.UK's error summary.
+
+<table>
+  <thead>
+    <tr><th>File</th><th>Its job</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ErrorSummary.tsx</code></td><td>The component. It renders the summary, moves focus when it appears and when the page asks, and handles a click on a link.</td></tr>
+    <tr><td><code>error-summary.css</code></td><td>Its look: the danger edge, the heading and icon, the links and their hit areas. It only uses design tokens.</td></tr>
+    <tr><td><code>src/internal/focusField.ts</code></td><td>Scrolls a field's label into view and focuses its control: what a link does. Not exported.</td></tr>
+    <tr><td><code>src/internal/ErrorIcon.tsx</code></td><td>The warning triangle, shared with every form control's error. Not exported.</td></tr>
+    <tr><td><code>src/internal/warn.ts</code> and <code>cx.ts</code></td><td>Development warnings, and a helper that joins class names. Not exported.</td></tr>
+    <tr><td><code>index.ts</code></td><td>What the package exports: <code>ErrorSummary</code> and the <code>ErrorSummaryProps</code>, <code>ErrorSummaryItem</code>, <code>ErrorSummaryHandle</code>, and <code>ErrorSummaryHeadingLevel</code> types.</td></tr>
+    <tr><td><code>ErrorSummary.test.tsx</code> and <code>ErrorSummary.stories.tsx</code></td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
+  </tbody>
+</table>
+
+## 2. What it renders
+
+Here's a real form. Send it and watch the HTML under it.
+
+<Unstyled>
+  <Sending />
+</Unstyled>
+
+<table>
+  <thead>
+    <tr><th>Element</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>&lt;div class="error-summary"&gt;</code></td><td>The box. No role and no name: several summaries on one page (Storybook's AllThemes has six) would otherwise be regions with the same name, which axe reports. Any other prop you pass, such as an <code>id</code>, lands here.</td></tr>
+    <tr><td><code>&lt;h2 class="error-summary__heading" tabindex="-1"&gt;</code></td><td>What takes focus. A heading has a role and a name, so every screen reader says "There was a problem, heading level 2". <code>tabindex="-1"</code> lets a script focus it without making it a Tab stop. Its level comes from <code>headingLevel</code>.</td></tr>
+    <tr><td><code>&lt;svg class="error-summary__icon" aria-hidden="true"&gt;</code></td><td>The warning triangle. Hidden from screen readers: the heading's words say it.</td></tr>
+    <tr><td><code>&lt;ul class="error-summary__list"&gt;</code></td><td>The errors, as a bulleted list, so each one stands apart when a message wraps onto several lines. Screen readers say "list, 3 items", which tells people how many problems there are.</td></tr>
+    <tr><td><code>&lt;a class="error-summary__link" href="#email"&gt;</code></td><td>One error: the same words as the error next to its field, linking to the field's <code>id</code>. A real link, so it works as a plain jump before JavaScript runs.</td></tr>
+  </tbody>
+</table>
+
+With one item it renders nothing, and that field takes focus instead: a summary of one problem only repeats the error next to the field. With none, nothing.
+
+## 3. The props
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummaryItem" />
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummaryProps" />
+
+`message` is a string, not any React content: it's a link's text, and a link can't hold another link or a button. Props that would break the summary (`role`, `tabIndex`, a name, a live region, `aria-hidden`, and `autoFocus`) are left out of the type, and dropped if passed anyway, since TypeScript doesn't check hyphenated attributes like `aria-label`.
+
+## 4. Moving focus
+
+Focus moves in two cases: when the summary appears, and when the page asks after a later failed submit.
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummaryHandle" />
+
+- **The page asks with `focus()`**, in the same handler that sets the new items. `focus()` doesn't move focus straight away: the new items haven't rendered yet. It adds one to a counter in the summary's own state. React renders state set in the same handler (or the same continuation after an `await`) together, so the page's new items arrive in that same render, and an effect keyed to the counter moves focus with them: to the heading with two or more items, to the field with one, or nowhere with none.
+- **Appearing**, when the items stop being empty, files the same request. It can't move focus at once either: a field rendered together with the summary may not have its `id` yet. Base UI gives a field its `id` one render after its first, and RatingSlider in a layout effect, so the request's render, which comes after theirs, is the first that can find it. Any other change to the items moves nothing by itself, so a page that rebuilds them as someone types can't pull focus away. `focusOnAppear={false}` turns appearing off, for docs and demos like this page's.
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummary" />
+
+One more case: when the summary disappears while focus is inside it (two errors down to one, with no `focus()` call, as when a server re-checks the form), the one field left takes focus, so focus doesn't drop to the page. It works the way Rating hands focus back to its stars when Clear disappears: `onFocus` and `onBlur` on the box keep a flag, and React sends no blur for an element it removes, so the flag still says "had focus" when the layout effect checks it.
+
+## 5. What a link does
+
+A browser's own jump to `#email` puts the field at the very top of the window, which hides its label, its description, and its error, all of which sit above it. So a plain click, or Enter, on a link calls `focusField` instead. A click with Cmd, Ctrl, Shift, or Alt (a new tab, a new window) stays the browser's. If nothing on the page has the item's `id`, a development warning says so and the browser's jump goes ahead.
+
+<Code file="internal/focusField.ts" name="focusField" />
+
+<Code file="internal/focusField.ts" name="scrollThenFocus" />
+
+- **What to scroll** is the field's whole outer element: every form control's carries a shared class (`text-field`, `choice-group`, or `choice`) and holds its label, description, error, and control. It's found from the element with the `id`, so a group's legend is included, not just one option. `scrollIntoView` respects the page's `scroll-padding-top`, so a sticky header doesn't cover the label.
+- **What to focus:**
+
+<Code file="internal/focusField.ts" name="focusTarget" />
+
+A text field's `id` is on its input, which takes focus as it is. A Checkbox's or Switch's `id` is on Base UI's hidden `<input>`, which sits right after the visible box, so the box before it takes focus. A group's `id` is on its group element, so the focus goes to an option: a chosen radio or star, or else the first option. Looking for options by their role skips a link in the group's description, which comes first in the HTML. Focusing a radio doesn't choose it.
+
+<Code file="internal/focusField.ts" name="isTabStop" />
+
+A disabled field is scrolled to but not focused: it can't be fixed, so it shouldn't have an error.
+
+## 6. The CSS
+
+<Code file="components/ErrorSummary/error-summary.css" name=".error-summary" />
+
+A card in `surface`, with a `danger` edge in `border-thick`: the edge, the icon, and the words "There was a problem" together say something's wrong, so the color is never alone. Its own margin and width are the page's.
+
+<Code file="components/ErrorSummary/error-summary.css" name=".error-summary__heading" />
+
+<Code file="components/ErrorSummary/error-summary.css" name=".error-summary__icon" />
+
+The heading's size is the `heading-sm` token, which grows from 18px on a phone to 21px on a wide screen. `1lh` is the height of the heading's line at whatever size it is, so the icon stays centered on the first line as the heading grows or wraps.
+
+<Code file="components/ErrorSummary/error-summary.css" name=".error-summary__list" />
+
+<Code file="components/ErrorSummary/error-summary.css" name=".error-summary__item" />
+
+Each error gets a bullet, so a message that wraps onto two or three lines still reads as one error. The bullet hangs in the list's padding, and the wrapped lines line up under the first. An item has no line height of its own: otherwise the line it sits on would be a little taller than its link, leaving a strip between two links that belongs to neither.
+
+<Code file="components/ErrorSummary/error-summary.css" name=".error-summary__link" />
+
+A link inside a component is `ink` and underlined, never the page's brand color. Each link is at least `--target-min` tall (24px with a mouse, 44px on a touch screen), and a message that wraps grows it. Links that tall can touch each other.
+
+<Code file="components/ErrorSummary/error-summary.css" name=".error-summary__heading, .error-summary__link" />
+
+<Code file="components/ErrorSummary/error-summary.css" name=".error-summary__heading:focus-visible" />
+
+The focus ring is an outline, as everywhere in the system, and browsers draw an outline around an element's rounded corners, so the small `radius-xs` corners on the heading and links round their rings. Nothing else shows those corners, since neither has a fill or an edge.
+
+<Code file="components/ErrorSummary/error-summary.css" name='[data-theme="hotdog"] .error-summary' />
+
+In hot dog mode it gets the theme's hard shadow, like a text field, and keeps its `danger` edge. In Windows Contrast themes the browser draws the edge and the icon in the system's text color and the links in its link color, which is all they need.
+
+## The whole files
+
+<details>
+<summary><code>ErrorSummary.tsx</code></summary>
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" />
+
+</details>
+
+<details>
+<summary><code>error-summary.css</code></summary>
+
+<Code file="components/ErrorSummary/error-summary.css" />
+
+</details>
+
+<details>
+<summary><code>src/internal/focusField.ts</code></summary>
+
+<Code file="internal/focusField.ts" />
+
+</details>

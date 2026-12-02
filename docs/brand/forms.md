@@ -40,8 +40,14 @@ The big systems disagree here: GOV.UK marks optional fields and bans asterisks, 
 ## Errors
 
 - **Inline error:** below the label and hint, directly above the field, in `danger` with a warning triangle and the word "Error:" for screen readers (hidden visually). It's read before the field, and a phone keyboard or autofill menu can't cover it. A single checkbox or switch, whose label sits beside it, shows its error above the whole row. The field gets a `danger` border and `aria-invalid="true"`, and the message is linked with `aria-describedby`. Every form control does this through the shared `FieldError`.
-- **Error summary:** when a submit fails with **two or more errors**, show a summary at the top of the form, before the first heading inside it, titled "There is a problem." Each item links to its field. Move focus to the summary. For a single error, move focus to that field.
-- Add "Error: " to the start of the page `<title>` while errors are showing.
+- **Error summary:** when a submit fails with **two or more errors**, show an **ErrorSummary** at the top of the form, before the first heading inside it, headed "There was a problem". Each item links to its field. Focus moves to the summary's heading. For a single error, focus moves to that field instead, and no summary shows. ErrorSummary does all of this, given the errors:
+  - Keep the errors from the submit in state (`items`, each the field's `id` and its error's words, in the order of the fields), and change them only on the next submit. The errors next to the fields re-check as they change; the summary doesn't, because a list shrinking above the fields would move the one being typed in.
+  - On every failed submit, call the summary's `ref.current.focus()` in the same handler that sets the items (not inside `startTransition`). It waits for the new items, then focuses the heading, or the one field. The first time, it focuses on appearing anyway.
+  - Pick `headingLevel` so no level is skipped: `2` under the page's `<h1>`.
+  - When a submit succeeds, the page moves focus on (to its success message, or the next page). The summary hands focus on only when it goes from two errors or more to one while focus is inside it.
+  - A link scrolls its field's label and error into view and focuses the field, below a sticky header if the page sets `scroll-padding-top`. A group's link focuses its chosen option, or else the first. Every form control takes an `id` for this.
+  - Without JavaScript, the links are plain jumps, which reach text fields and groups but not a Checkbox, a Switch, or a RatingSlider, and focus doesn't move. Make the form part of an island.
+- Add "Error: " to the start of the page `<title>` while errors are showing, one error too. It's the page's job, not ErrorSummary's. On a page that reloads to show the errors, the title is the first thing a screen reader reads.
 - Write messages using the rules in **Voice and copy**: what went wrong and how to fix it, specific, no blame. The inline message and the summary use the same words.
 
 ## Buttons

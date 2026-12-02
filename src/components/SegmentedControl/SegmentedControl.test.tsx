@@ -101,6 +101,20 @@ describe("SegmentedControl", () => {
       expect(container.firstElementChild).toHaveClass("segmented-control", "mt-4");
     });
 
+    it("puts its id on the group element, keeping the group's name, description, and error", () => {
+      render(
+        <SegmentedControl label="Billing" id="field-segmentedcontrol" description="You can change it at any time." invalid error="Choose how often to pay.">
+          {options}
+        </SegmentedControl>,
+      );
+      const group = getGroup();
+      expect(group).toHaveAttribute("id", "field-segmentedcontrol");
+      expect(document.getElementById("field-segmentedcontrol")).toBe(group);
+      expect(group).toHaveAccessibleName("Billing");
+      expect(group).toHaveAccessibleDescription(expect.stringContaining("You can change it at any time."));
+      expect(group).toHaveAccessibleDescription(expect.stringContaining("Choose how often to pay."));
+    });
+
     it("passes other props through to the group element", () => {
       render(
         <SegmentedControl label="Billing" data-testid="billing">
@@ -941,6 +955,10 @@ describe("SegmentedControl", () => {
   });
 
   describe("types", () => {
+    it("takes an id for links to the group", () => {
+      expectTypeOf<SegmentedControlProps["id"]>().toEqualTypeOf<string | undefined>();
+    });
+
     it("requires a visible label or an aria-label", () => {
       expectTypeOf<{ label: string }>().toExtend<SegmentedControlProps>();
       expectTypeOf<{ "aria-label": string }>().toExtend<SegmentedControlProps>();

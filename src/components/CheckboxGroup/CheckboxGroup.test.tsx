@@ -85,6 +85,20 @@ describe("CheckboxGroup", () => {
       expect(container.firstElementChild).toHaveClass("checkbox-group", "mt-4");
     });
 
+    it("puts its id on the group element, keeping the group's name, description, and error", () => {
+      render(
+        <CheckboxGroup label="Services" id="services" description="Pick any that apply." invalid error="Choose a service.">
+          {options}
+        </CheckboxGroup>,
+      );
+      const group = getGroup();
+      expect(group).toHaveAttribute("id", "services");
+      expect(document.getElementById("services")).toBe(group);
+      expect(group).toHaveAccessibleName("Services");
+      expect(group).toHaveAccessibleDescription(expect.stringContaining("Pick any that apply."));
+      expect(group).toHaveAccessibleDescription(expect.stringContaining("Choose a service."));
+    });
+
     it("passes other props through to the group element", () => {
       render(
         <CheckboxGroup label="Services" data-testid="services">
@@ -979,6 +993,10 @@ describe("CheckboxGroup", () => {
   });
 
   describe("types", () => {
+    it("takes an id for links to the group", () => {
+      expectTypeOf<CheckboxGroupProps["id"]>().toEqualTypeOf<string | undefined>();
+    });
+
     it("requires a visible label or an aria-label", () => {
       expectTypeOf<{ label: string }>().toExtend<CheckboxGroupProps>();
       expectTypeOf<{ "aria-label": string }>().toExtend<CheckboxGroupProps>();

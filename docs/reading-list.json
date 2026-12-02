@@ -216,6 +216,11 @@
       "id": "ratings",
       "name": "Ratings",
       "group": "components"
+    },
+    {
+      "id": "error-summaries",
+      "name": "Error summaries",
+      "group": "components"
     }
   ],
   "systems": [
@@ -983,7 +988,8 @@
       "url": "https://primer.style/product/ui-patterns/forms/",
       "system": "primer",
       "topics": [
-        "forms-and-errors"
+        "forms-and-errors",
+        "error-summaries"
       ]
     },
     {
@@ -1999,7 +2005,8 @@
       "url": "https://design-system.service.gov.uk/components/error-summary/",
       "system": "govuk",
       "topics": [
-        "forms-and-errors"
+        "forms-and-errors",
+        "error-summaries"
       ]
     },
     {
@@ -2961,6 +2968,73 @@
       "topics": [
         "ratings",
         "aria-patterns"
+      ]
+    },
+    {
+      "title": "Recover from validation errors",
+      "url": "https://design-system.service.gov.uk/patterns/validation/",
+      "system": "govuk",
+      "topics": [
+        "forms-and-errors",
+        "error-summaries"
+      ],
+      "note": "Show the error summary and move focus to it; add \"Error: \" to the page title."
+    },
+    {
+      "title": "Banner accessibility",
+      "url": "https://primer.style/product/components/banner/accessibility/",
+      "system": "primer",
+      "topics": [
+        "error-summaries"
+      ],
+      "note": "Moving focus to an error banner after a form is checked."
+    },
+    {
+      "title": "MessageBar usage",
+      "url": "https://fluent2.microsoft.design/components/web/react/core/messagebar/usage",
+      "system": "fluent",
+      "topics": [
+        "error-summaries"
+      ],
+      "note": "Focus moves to an error bar at the top of the form; it doesn't list each field."
+    },
+    {
+      "title": "Banner (archived docs source)",
+      "url": "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/feedback-indicators/banner.mdx",
+      "system": "polaris",
+      "topics": [
+        "error-summaries"
+      ],
+      "note": "A critical banner at the top of a long or complex form, focused on submit."
+    },
+    {
+      "title": "User notifications: listing errors",
+      "url": "https://www.w3.org/WAI/tutorials/forms/notifications/",
+      "topics": [
+        "wcag"
+      ],
+      "note": "WAI's forms tutorial: a list of errors at the top of the form, linked to each field."
+    },
+    {
+      "title": "G139: Creating a mechanism that allows users to jump to errors",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/general/G139",
+      "topics": [
+        "wcag"
+      ]
+    },
+    {
+      "title": "SCR32: Providing client-side validation and adding error text via the DOM",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR32",
+      "topics": [
+        "wcag"
+      ],
+      "note": "Focuses the summary's heading, then a script focuses each field from its link."
+    },
+    {
+      "title": "ARIA19: Using ARIA role=alert to identify errors",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA19",
+      "topics": [
+        "wcag"
       ]
     }
   ]

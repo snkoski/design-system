@@ -13,6 +13,7 @@ export * from "@/components/FileInput";
 export * from "@/components/SegmentedControl";
 export * from "@/components/Rating";
 export * from "@/components/RatingSlider";
+export * from "@/components/ErrorSummary";
 export * from "@/components/Spinner";
 export * from "@/components/Separator";
 export * from "@/components/Badge";

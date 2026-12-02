@@ -24,7 +24,7 @@ Switch is a thin layer over [Base UI](https://base-ui.com), an unstyled React li
     <tr><td><code>switch.css</code></td><td>The look that's the switch's own: the track's size and shape, the thumb and its slide, and the description's indent. It only uses design tokens.</td></tr>
     <tr><td><code>src/internal/choice.css</code> and <code>field.css</code></td><td>The look it shares with Checkbox and Radio: the row, the label, the track's edge and fill, the hit area, every state, hot dog mode, and Windows high contrast (<code>choice.css</code>), and the description (<code>field.css</code>). Part of the published stylesheet.</td></tr>
     <tr><td><code>index.ts</code></td><td>What the package exports: <code>Switch</code> and the <code>SwitchProps</code> type.</td></tr>
-    <tr><td><code>src/internal/FieldError.tsx</code> and <code>field-error.css</code></td><td>The error message every form control shares: an icon and words. Not exported.</td></tr>
+    <tr><td><code>src/internal/FieldError.tsx</code>, <code>ErrorIcon.tsx</code>, and <code>field-error.css</code></td><td>The error message every form control shares: an icon and words. Not exported.</td></tr>
     <tr><td><code>src/internal/warn.ts</code> and <code>cx.ts</code></td><td>A development warning for a switch with no name, and a helper that joins class names. Not exported.</td></tr>
     <tr><td><code>Switch.test.tsx</code> and <code>Switch.stories.tsx</code></td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
   </tbody>
@@ -331,5 +331,12 @@ In forced colors mode (Windows Contrast themes), the browser replaces the page's
 <summary><code>src/internal/FieldError.tsx</code></summary>
 
 <Code file="internal/FieldError.tsx" />
+
+</details>
+
+<details>
+<summary><code>src/internal/ErrorIcon.tsx</code></summary>
+
+<Code file="internal/ErrorIcon.tsx" />
 
 </details>

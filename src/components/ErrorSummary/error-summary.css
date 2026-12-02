@@ -1,0 +1,95 @@
+/* ErrorSummary: what it is (a card with a danger edge, a heading with the warning icon, and a list of links). Where
+   it sits (at the top of the form, its margin and width) is the layout's job: use Tailwind in the markup. */
+@layer components {
+  .error-summary {
+    display: grid;
+    align-content: start; /* keeps its rows together when a layout around it stretches it taller */
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--border-thick) solid var(--danger);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  /* The heading takes focus when the summary appears. Its size is the heading-sm token; heading-sm's weight and line
+     height (generated as .text-heading-sm from tokens.json) are written out, as Button writes its own. Keep them in
+     step if heading-sm changes. Not its -0.01em letter spacing: no component sets one, and it's a fraction of a pixel. */
+  .error-summary__heading {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-heading-sm);
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* Centered on the heading's first line: 1lh is that line's height, which changes with the fluid heading size */
+  .error-summary__icon {
+    flex: none;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    margin-block: calc((1lh - var(--icon-md)) / 2);
+    color: var(--danger);
+    stroke-width: var(--icon-stroke);
+  }
+
+  /* Bullets, so each error stands apart, a message that wraps onto several lines too: the bullet hangs in the list's
+     padding, and the wrapped lines line up under the first. The list sets its own margin and padding, since a site's
+     own CSS may not reset them. */
+  .error-summary__list {
+    margin: 0;
+    padding-block: 0;
+    padding-inline-start: var(--space-5);
+    list-style: disc;
+  }
+
+  /* No line height of its own, so the item is exactly its link's height: an ordinary line box would add a strip
+     between links that belongs to neither. The bullet still sits on the link's first line. */
+  .error-summary__item {
+    margin: 0;
+    line-height: 0;
+  }
+
+  /* A link inside a component is ink and underlined, as field.css styles one. Each is at least --target-min tall
+     (24px with a mouse, 44px on touch), and a message that wraps grows it. Links that tall can touch. */
+  .error-summary__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    color: var(--ink);
+    font-size: var(--text-body);
+    line-height: var(--leading-control);
+    text-decoration-line: underline;
+  }
+
+  /* The focus ring follows the corners, so the heading and each link get small rounded ones. Nothing else shows them:
+     neither has a fill or an edge. */
+  .error-summary__heading,
+  .error-summary__link {
+    border-radius: var(--radius-xs);
+  }
+
+  .error-summary__heading:focus-visible,
+  .error-summary__link:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Hot dog mode: the hard shadow, like a text field's, though nothing presses. The edge stays danger. */
+  [data-theme="hotdog"] .error-summary {
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Windows Contrast themes: the icon in the system's text color, as FieldError's is, since its danger color isn't
+     one of the theme's. The browser already draws the edge in the text color and the links in LinkText. */
+  @media (forced-colors: active) {
+    .error-summary__icon {
+      color: CanvasText;
+    }
+  }
+}

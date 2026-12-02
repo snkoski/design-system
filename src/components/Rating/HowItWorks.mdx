@@ -78,7 +78,7 @@ The path is shared with RatingSlider, so the two draw the same star:
 
 <Code file="components/Rating/Rating.tsx" name="OwnProps" />
 
-`onValueChange` gets a number, or `null` from Clear. A star's change passes Base UI's details as a second argument; a clear has none. There's no `size`: a star is a choice control's size (`--choice`, 24px), like a checkbox's box.
+`onValueChange` gets a number, or `null` from Clear. A star's change passes Base UI's details as a second argument; a clear has none. There's no `size`: a star is a choice control's size (`--choice`, 24px), like a checkbox's box. `id` lands on the stars' radio group, not the fieldset around it, so a link such as an error summary's reaches the stars.
 
 ## 4. Following a form reset
 

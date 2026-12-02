@@ -89,6 +89,20 @@ describe("ChipGroup", () => {
       expect(getGroup()).not.toHaveClass("mt-4");
     });
 
+    it("puts its id on the group element, keeping the group's name, description, and error", () => {
+      render(
+        <ChipGroup label="Skills" id="field-chipgroup" description="Pick any you use at work." invalid error="Choose a skill.">
+          {options}
+        </ChipGroup>,
+      );
+      const group = getGroup();
+      expect(group).toHaveAttribute("id", "field-chipgroup");
+      expect(document.getElementById("field-chipgroup")).toBe(group);
+      expect(group).toHaveAccessibleName("Skills");
+      expect(group).toHaveAccessibleDescription(expect.stringContaining("Pick any you use at work."));
+      expect(group).toHaveAccessibleDescription(expect.stringContaining("Choose a skill."));
+    });
+
     it("passes other props through to the group element", () => {
       render(
         <ChipGroup label="Skills" data-testid="skills" title="Pick any">
@@ -675,6 +689,10 @@ describe("ChipGroup", () => {
   });
 
   describe("types", () => {
+    it("takes an id for links to the group", () => {
+      expectTypeOf<ChipGroupProps["id"]>().toEqualTypeOf<string | undefined>();
+    });
+
     it("requires a visible label or an aria-label", () => {
       expectTypeOf<{ label: string }>().toExtend<ChipGroupProps>();
       expectTypeOf<{ "aria-label": string }>().toExtend<ChipGroupProps>();

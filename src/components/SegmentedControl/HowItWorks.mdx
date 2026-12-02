@@ -111,7 +111,7 @@ This is RadioGroup's function with two changes: `size` becomes `data-size` on th
 
 <Code file="components/SegmentedControl/SegmentedControl.tsx" name="SegmentedControlProps" />
 
-The props are built the same way as RadioGroup's: a `Labelled` union that requires a `label` or an `aria-label`, the documented `OwnProps`, and the rest of Base UI's RadioGroup props, minus `className`, `render`, `aria-label`, and `inputRef`.
+The props are built the same way as RadioGroup's: a `Labelled` union that requires a `label` or an `aria-label`, the documented `OwnProps`, and the rest of Base UI's RadioGroup props, minus `className`, `render`, `aria-label`, and `inputRef`. `id` lands on the radiogroup, so a link such as an error summary's can reach the whole control.
 
 ### One option
 

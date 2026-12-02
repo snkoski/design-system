@@ -30,7 +30,7 @@ Every code block on this page is read from the real files when the page loads, s
     <tr><td><code>CheckboxGroup/index.ts</code></td><td>What the package exports: <code>CheckboxGroup</code> and its props type, <code>CheckboxGroupProps</code>.</td></tr>
     <tr><td><code>Checkbox/Checkbox.tsx</code></td><td>Each option. In a group, it reads the context and renders <code>Field.Item</code> instead of a field of its own (section 3).</td></tr>
     <tr><td><code>internal/useResettableValues.ts</code></td><td>Keeps the ticked values, and puts them back when the form is reset (section 5).</td></tr>
-    <tr><td><code>internal/FieldError.tsx</code>, <code>internal/warn.ts</code>, and <code>internal/cx.ts</code></td><td>The shared error message, dev warnings, and class joining, explained on <a href="?path=/docs/components-checkbox--how-it-works">How Checkbox works</a>.</td></tr>
+    <tr><td><code>internal/FieldError.tsx</code> (with <code>internal/ErrorIcon.tsx</code>), <code>internal/warn.ts</code>, and <code>internal/cx.ts</code></td><td>The shared error message, dev warnings, and class joining, explained on <a href="?path=/docs/components-checkbox--how-it-works">How Checkbox works</a>.</td></tr>
   </tbody>
 </table>
 
@@ -172,7 +172,7 @@ A group needs a name a screen reader can announce, so the type requires a visibl
 
 <Code file="components/CheckboxGroup/CheckboxGroup.tsx" name="CheckboxGroupProps" />
 
-The rest of the props come from Base UI's `CheckboxGroup`, minus `className` (here it goes on the outer wrapper), `render` (which would swap the group element for another), and `aria-label` (which `Labelled` types).
+The rest of the props come from Base UI's `CheckboxGroup`, minus `className` (here it goes on the outer wrapper), `render` (which would swap the group element for another), and `aria-label` (which `Labelled` types). `id` is declared too, though Base UI's props already carry it, so Storybook shows it: it lands on the group element, where a link such as an error summary's can reach the whole group.
 
 <details>
 <summary><code>OwnProps</code>, every prop this component documents</summary>
