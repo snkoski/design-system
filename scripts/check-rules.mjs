@@ -101,6 +101,15 @@ function ringMovedTo(raw, css, line, index) {
   );
 }
 
+// The classes Prism (Storybook's code highlighter, and many docs sites') puts on the words of code, besides `token`.
+// A component class with one of these names styles every code block too: Tag's first `.tag` drew JSX tags as pills.
+const HIGHLIGHTER_CLASSES = new Set(
+  `token comment prolog doctype cdata punctuation namespace property tag boolean number constant symbol deleted
+  selector attr-name string char builtin inserted operator entity url atrule attr-value keyword function class-name
+  regex important variable bold italic parameter interpolation template-string spread script plain-text
+  maybe-class-name imports exports module arrow method known-class-name console dom script-punctuation`.split(/\s+/),
+);
+
 // CSS named colors. System colors (Canvas, ButtonText, Highlight, and so on) are not listed, so they're allowed.
 const NAMED_COLORS = new Set(
   `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood
@@ -157,6 +166,19 @@ for (const file of cssFiles) {
   }
   for (const match of css.matchAll(/sherbet/gi)) {
     report(file, lineOf(css, match.index), "palette-name", "never put the palette name in class names or CSS variables");
+  }
+  // A class a code highlighter puts on code would style every code block on a page that loads this CSS
+  for (const block of cssBlocks(css)) {
+    if (block.prelude.startsWith("@")) continue;
+    for (const match of block.prelude.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)) {
+      if (!HIGHLIGHTER_CLASSES.has(match[1])) continue;
+      report(
+        file,
+        lineOf(css, block.open),
+        "highlighter-class",
+        `.${match[1]}: Prism, the code highlighter in Storybook and many docs sites, puts class="token ${match[1]}" on code, so this rule would style every code block. Name it inside the component's block, such as .tag-list__tag`,
+      );
+    }
   }
   for (const match of css.matchAll(/!important/g)) {
     report(file, lineOf(css, match.index), "important", "avoid !important; attribute selectors already override cleanly");

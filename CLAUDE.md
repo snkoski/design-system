@@ -159,6 +159,7 @@ One convention per job. Never mix them.
 | State without an ARIA meaning | Base UI's `data-*` state attribute | `data-open`, `data-disabled`, `data-highlighted` |
 
 - No modifier classes (`.button--secondary`). No `cva` or class-string variant builders.
+- No class named like one of the words a code highlighter marks (`.tag`, `.keyword`, `.string`, `.property`, `.selector`, and the rest of Prism's token names): Prism, in Storybook and many docs sites, puts `class="token tag"` on code, so such a rule styles every code block on the page. Name it inside the component's block, as Tag's pill is `.tag-list__tag`. `pnpm check` fails on one (rule `highlighter-class`).
 - React props map straight to attributes: `variant="secondary"` renders `data-variant="secondary"`.
 - Every variant has a default, so a component renders correctly with no `data-variant`.
 - Style state from the ARIA attribute whenever one exists, so the visuals and what a screen reader announces can't disagree.
