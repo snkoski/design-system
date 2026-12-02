@@ -493,3 +493,43 @@ Raised while adding Types and Functions sections to the How it works pages (2026
 - Only if something renders a TagList in a shadow root: read the focused element through the list's own root (`getRootNode().activeElement`).
 
 Raised while building Tag (2026-12-02).
+
+## Where a tag's ref and props land
+
+**Today:** a `Tag`'s `ref`, `className`, and every other prop go to its `<li>`, as the approved design says. The × button gets only its own name and click handler.
+
+**Why it's in question:** the component review pointed out that other components put `ref` and extra props on the control (Chip puts its `ref` on the checkbox, and its `className` on the wrapper). On the `<li>`, a page can't focus a tag's × itself, for example to bring focus back after its own dialog, and an `aria-describedby` there lands on an item with no role or name, which screen readers mostly ignore. TagList already moves focus after a removal, and Base UI's dialogs return focus to the button that opened them, so neither has come up yet.
+
+**To decide:** when a page needs to focus a tag's × or describe it: move `ref` and the other props to the `<button>`, keep `className` on the `<li>`, and update the JSDoc, the tests, and the How it works page.
+
+Raised by the component review of Tag (2026-12-02).
+
+## A tag list that's always focusable
+
+**Today:** a TagList's `<ul>` always has `tabindex="-1"`, so it can take focus when its last tag goes. A mouse click on a gap between tags, or on a tag's words, focuses the list too, so someone typing in the add field who clicks a tag's words moves focus off the field. `tags.md` says pressing the words does nothing.
+
+**Why it's in question:** the component review suggested adding `tabindex="-1"` only when the list is about to focus itself (when it's empty, with no `emptyFocusRef`), so a click on the words leaves focus where it was. The list's "keep its place" behavior would then need another way to tell a click inside the list from one elsewhere.
+
+**To decide:** watch for it in the job tracker. If a click on a tag's words taking focus from the add field gets in the way, set `tabindex` only when the list needs it.
+
+Raised by the component review of Tag (2026-12-02).
+
+## Announcing a removed tag
+
+**Today:** removing a tag announces nothing of its own. Focus moves to the next tag's ×, so a screen reader says "Remove React, button", but not that "TypeScript" was removed. No live region.
+
+**Why it's in question:** someone using a screen reader learns the tag went only by noticing that focus moved to a different one. Every system compared in `industry.md` does the same, and only React Aria uses a live region, for additions; a second announcement can also talk over the focus move.
+
+**To decide:** with a screen reader in the job tracker: if removals aren't clear, announce "Removed TypeScript" in a polite live region (put on the page empty, as Spinner does), and check it doesn't cut off the focus move.
+
+Raised by the component review of Tag (2026-12-02).
+
+## A tag being removed
+
+**Today:** a Tag has no disabled or pending state. While a removal waits for a save, the tag stays, and pressing its × again calls `onRemove` again; `tags.md` tells pages to ignore a press for a tag that's already being removed.
+
+**Why it's in question:** every page that saves removals has to remember to ignore repeats, and nothing on screen shows the tag is on its way out.
+
+**To decide:** when a page saves removals one by one: a `pending` state that ignores presses and dims the tag (with a way for screen readers to know), or leave it to the page.
+
+Raised by the component review of Tag (2026-12-02).
