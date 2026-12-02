@@ -2,12 +2,21 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as SpinStories from "./Spin.stories";
 import { Code } from "@/how-it-works/Code";
 import { Clicks } from "@/experiments/Spin/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={SpinStories} name="How it works" />
 
 # How Spin works
 
-Spin is a button that turns its content when you click it. It splits the work in two: React decides where the spin should end, and CSS does all the turning. Two files, plus one shared with other experiments:
+Spin is a button that turns its content when you click it. It splits the work in two: React decides where the spin should end, and CSS does all the turning.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demo is the real Spin.
+
+<Contents />
+
+## What it's made of
+
+It's two files, plus one shared with other experiments:
 
 <table>
   <thead>
@@ -20,9 +29,7 @@ Spin is a button that turns its content when you click it. It splits the work in
   </tbody>
 </table>
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demo is the real Spin.
-
-## 1. A click works out an angle
+## A click works out an angle
 
 A CSS custom property is a variable you set in CSS or in an element's `style`, written with two dashes (`--spin-angle`), and read anywhere below it with `var()`. Spin keeps one number in React state, `angle`: the angle it's spinning to, in degrees. It starts at 0. Each click adds to it, and React writes it to the button as `--spin-angle`. The whole component is one function:
 
@@ -54,13 +61,13 @@ Rounding up makes the spin a little longer than `speed × duration`, but it stil
 
 The button also gets `--spin-duration`, and `--spin-ease` when you pass an `easing`. Its content is `aria-hidden`, so a screen reader announces only the button's `label`, "Spin" by default, not an emoji's name.
 
-## 2. CSS does the turning
+## CSS does the turning
 
 <Code file="experiments/Spin/spin.css" />
 
 The rule that matters is `.spin__content`:
 
-- **`transform: rotate(…)`** turns the content to the angle in `--spin-angle`. It's multiplied by `--experiment-decoration` (section 3), which is 1 normally, so `rotate(720deg)`.
+- **`transform: rotate(…)`** turns the content to the angle in `--spin-angle`. It's multiplied by `--experiment-decoration` (see [Reduced motion](#reduced-motion)), which is 1 normally, so `rotate(720deg)`.
 - **`transition: transform …`** means that when the transform changes, the browser doesn't jump to the new angle. It moves there over `--spin-duration`, following the easing.
 
 React changes a custom property once per click, and the browser animates the rest on its own, without React rendering again. A transform doesn't change the page's layout, so the browser can turn it without recalculating anything else.
@@ -85,7 +92,7 @@ The real Spin, with the working for each click. "Heading for" is `--spin-angle`,
   <Clicks />
 </Unstyled>
 
-## 3. Reduced motion
+## Reduced motion
 
 Spinning is decoration, so it switches off for people who've asked their system for reduced motion. `decoration.css` sets `--experiment-decoration` to 0 for them, or under any element with `data-motion="reduced"`:
 
@@ -93,7 +100,7 @@ Spinning is decoration, so it switches off for people who've asked their system 
 
 `spin.css` multiplies the angle by it. With 0, the transform is `rotate(0deg)` however far the angle has grown. Its value never changes, so there's nothing for the transition to animate. A click still updates `--spin-angle` (the ReducedMotion story checks this), but nothing moves. The button keeps working as a button: its `onClick` still runs.
 
-## 4. The button itself
+## The button itself
 
 The rest of `spin.css` makes the button invisible around its content while staying a good button:
 

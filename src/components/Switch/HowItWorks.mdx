@@ -1,15 +1,18 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as SwitchStories from "./Switch.stories";
 import { Switch } from "@/components/Switch/Switch";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { SettingsForm, ThumbTravel } from "@/how-it-works/components/Switch";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={SwitchStories} name="How it works" />
 
 # How Switch works
 
 A switch turns one setting on or off, such as "Email me about new projects". This page walks through the real code underneath it: what HTML it renders, how each prop gets there, and how the CSS draws it. Every code block is read from the source files when the page loads, so it's always the code that ships, and every demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -24,8 +27,7 @@ Switch is a thin layer over [Base UI](https://base-ui.com), an unstyled React li
     <tr><td><code>switch.css</code></td><td>The look that's the switch's own: the track's size and shape, the thumb and its slide, and the description's indent. It only uses design tokens.</td></tr>
     <tr><td><code>src/internal/choice.css</code> and <code>field.css</code></td><td>The look it shares with Checkbox and Radio: the row, the label, the track's edge and fill, the hit area, every state, hot dog mode, and Windows high contrast (<code>choice.css</code>), and the description (<code>field.css</code>). Part of the published stylesheet.</td></tr>
     <tr><td><code>index.ts</code></td><td>What the package exports: <code>Switch</code> and the <code>SwitchProps</code> type.</td></tr>
-    <tr><td><code>src/internal/FieldError.tsx</code>, <code>ErrorIcon.tsx</code>, and <code>field-error.css</code></td><td>The error message every form control shares: an icon and words. Not exported.</td></tr>
-    <tr><td><code>src/internal/warn.ts</code> and <code>cx.ts</code></td><td>A development warning for a switch with no name, and a helper that joins class names. Not exported.</td></tr>
+    <tr><td><code>src/internal/FieldError.tsx</code>, <code>ReadOnlyNote.tsx</code>, <code>warn.ts</code>, and <code>cx.ts</code></td><td>The error message, the "Read only" note, a development warning for a switch with no name, and a helper that joins class names, which every form control shares. Explained on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works), and not exported.</td></tr>
     <tr><td><code>Switch.test.tsx</code> and <code>Switch.stories.tsx</code></td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
   </tbody>
 </table>
@@ -46,9 +48,13 @@ The Base UI parts, and what each one brings:
   </tbody>
 </table>
 
-## What it renders
+## Using it in React
 
-Here's a real switch with a description, and under it the HTML it has rendered right now. Use it, and watch the attributes change. The list leaves out inline `style` attributes.
+Import it from the package with `import { Switch } from "design-system"`. Its label is its `children`, so the label can be any content, such as words with a link in them. A switch with no visible label, such as one in a table row, takes an `aria-label` instead. `description` and `error` take content too: the description shows under the label, and the error above the row.
+
+`checked` and `onCheckedChange` control it from your own state, or `defaultChecked` starts it on and lets it keep its own state. `name`, `value`, and `uncheckedValue` say what a form sends, and `invalid`, `disabled`, `readOnly`, and `required` set its state. [Types](#types) lists every prop.
+
+Here's a real switch with a description, the JSX that makes it, and the HTML it has rendered right now. Use it, and watch the attributes change. The HTML leaves out inline `style` attributes.
 
 <Unstyled>
   <Inspect hint="Click the switch or its label. Or press Tab to reach it, then Space or Enter.">
@@ -56,7 +62,9 @@ Here's a real switch with a description, and under it the HTML it has rendered r
   </Inspect>
 </Unstyled>
 
-Each element, who puts it there, and why:
+## What it renders
+
+Each element in the HTML above, who puts it there, and why:
 
 <table>
   <thead>
@@ -81,16 +89,14 @@ This switch is `required`, `invalid`, and has a description and an `error`.
 
 <Unstyled>
   <Inspect hint="Turn it on: the error stays, because invalid is a prop. Only the page using the switch decides when it's valid.">
-    <Switch required invalid description="Anyone with the link can see it." error="Turn this on to publish your portfolio.">
-      Share my portfolio publicly
-    </Switch>
+    <Switch required invalid description="Anyone with the link can see it." error="Turn this on to publish your portfolio.">Share my portfolio publicly</Switch>
   </Inspect>
 </Unstyled>
 
 - `aria-invalid="true"` is on the switch and on the hidden input. Our code never writes it: we pass `invalid` to `Field.Root`, and Base UI passes it on.
 - `aria-describedby` now holds two ids, the description's and the error's, so both are read.
 - `required` sets `aria-required="true"` on the switch, for screen readers, and the native `required` on the hidden checkbox, for the form's validation.
-- The error is a `<div class="field-error switch__error">` with an icon and words, so the problem is never only a red edge. It's drawn by the shared `FieldError`, which [How Checkbox works](?path=/docs/components-checkbox--how-it-works) explains in full, along with the development warnings.
+- The error is a `<div class="field-error switch__error">` with an icon and words, so the problem is never only a red edge. It's drawn by the shared [`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror).
 
 ### Disabled and read-only
 
@@ -105,45 +111,100 @@ This switch is `required`, `invalid`, and has a description and an `error`.
 </Unstyled>
 
 - **Disabled.** A `<span>` has no `disabled` attribute, so Base UI uses `aria-disabled="true"` to tell screen readers, and `tabindex="-1"` to take it out of the Tab order. The hidden checkbox gets a real `disabled`, so the form leaves it out. Every part, from the wrapper to the thumb, gets `data-disabled`.
-- **Read-only.** Base UI sets `aria-readonly="true"` and `data-readonly`, keeps `tabindex="0"`, and ignores clicks and keys itself. The switch stays in the Tab order, so someone using a screen reader can still find it and hear whether it's on. The label gets a "Read only" note with a lock, hidden from screen readers, which already announce it. The shared `ReadOnlyNote` draws it, and [How Checkbox works](?path=/docs/components-checkbox--how-it-works) explains it.
+- **Read-only.** Base UI sets `aria-readonly="true"` and `data-readonly`, keeps `tabindex="0"`, and ignores clicks and keys itself. The switch stays in the Tab order, so someone using a screen reader can still find it and hear whether it's on. The label gets a "Read only" note with a lock, hidden from screen readers, which already announce it. The shared [`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote) draws it.
 
 ### In a form
 
 The first switch here has `uncheckedValue="no"`, and the second doesn't.
 
 <Unstyled>
-  <Inspect hint="Turn Newsletter on and off, and watch a second hidden input come and go. Then select Save settings.">
-    <SettingsForm />
-  </Inspect>
+  <SettingsForm />
 </Unstyled>
 
 While Newsletter is off, Base UI adds `<input type="hidden" value="no">` with the same `name`. A checkbox that's off submits nothing, so this extra input is how an off switch can still send a value. When it's on, the extra input goes, and the checkbox sends `value`. Project alerts has no `uncheckedValue`, so turning it off makes it disappear from what the form sends, as a native checkbox would.
 
 The checkbox's `checked` attribute only shows how it started. Turn Newsletter on and the attribute doesn't appear: React sets the live state as the input's `checked` property, which isn't part of the HTML, and the property is what the form reads.
 
-## From props to HTML
+## Types
 
-### The props
+Every type Switch's code uses: the three of its own, two from React, two from Base UI, and a few from TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
 
-A switch must have a name a screen reader can announce. The props type makes that a compile error rather than something to remember:
+<ArgTypes of={SwitchStories} />
 
-<Code file="components/Switch/Switch.tsx" name="Labelled" />
-
-It's a union, which TypeScript reads as "one of these": either `children` (the visible label), or an `aria-label`. Leave out both and the code doesn't compile. The label's type is `Exclude<ReactNode, undefined | null | boolean>`, all of React's renderable content except the values that render nothing. Plain `ReactNode` would accept `undefined`, and a nameless switch would compile.
-
-An empty string still gets through, such as a label from a content system that came back blank. That's what `warnIfUnnamed()` is for. It prints a warning in development when the label renders nothing and there's no `aria-label`. [How Checkbox works](?path=/docs/components-checkbox--how-it-works) explains when the system warns and when it doesn't.
-
-<Code file="components/Switch/Switch.tsx" name="OwnProps" />
-
-Most of these are Base UI's own props, declared again here with our JSDoc. Storybook builds the docs table from the component's own types and doesn't read types inherited from `node_modules`, so a prop that isn't declared here wouldn't appear in it.
+### `SwitchProps`
 
 <Code file="components/Switch/Switch.tsx" name="SwitchProps" />
 
-The full props type is the label union, our props, and whatever else Base UI's `Switch.Root` takes, less a few things we want to control ourselves:
+Everything `<Switch>` takes. The `&` makes it an intersection: the props have to fit all three parts at once. They are `Labelled`, which makes sure the switch has a name, `OwnProps`, the props this component documents, and whatever else Base UI's `Switch.Root` takes (`BaseSwitch.Root.Props`), less a few things this component controls itself:
 
 - `className` goes on the outer wrapper, not the track, so a layout class such as a margin lands on the whole field.
 - `render` and `nativeButton` would let someone swap the `<span>` for another element. Base UI renders a `<span>` by default so the switch can sit inside its `<label>`, so they're kept out.
 - `children` and `aria-label` are left out because `Labelled` declares them.
+- `keyof OwnProps`, every prop name in `OwnProps`, is left out so each of those is typed once, by `OwnProps`.
+
+It's exported, so an app can type a component that passes props on to a switch: `import type { SwitchProps } from "design-system"`.
+
+### `Labelled`
+
+<Code file="components/Switch/Switch.tsx" name="Labelled" />
+
+A switch must have a name a screen reader can announce. This type makes that a compile error rather than something to remember. The `|` makes it a union, which TypeScript reads as "one of these": either `children` (the visible label), or an `aria-label`. Leave out both and the code doesn't compile. The label's type is `Exclude<ReactNode, undefined | null | boolean>`, all of React's renderable content except the values that render nothing. Plain `ReactNode` would accept `undefined`, and a nameless switch would compile.
+
+An empty string still gets through, such as a label from a content system that came back blank. That's what the shared [`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed) is for: it prints a warning in development when the label renders nothing and there's no `aria-label`. Not exported: it only exists to build `SwitchProps`.
+
+### `OwnProps`
+
+<Code file="components/Switch/Switch.tsx" name="OwnProps" />
+
+Most of these are Base UI's own props, declared again here with this system's comments. Storybook builds the docs table from the component's own types and doesn't read types inherited from `node_modules`, so a prop that isn't declared here wouldn't appear in it. `description`, `error`, and `invalid` are the switch's own: Base UI's switch has no words of its own, and gets its invalid state from the field around it. Not exported.
+
+### From React
+
+Switch's code imports two types from React (`import type { ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Switch uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element such as <code>&lt;a&gt;</code>, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>description</code> and <code>error</code>, and, with <code>Exclude</code>, the label in <code>children</code>.</td></tr>
+    <tr><td><code>Ref&lt;T&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element. <code>T</code> is the element's type.</td><td><code>ref</code>, which reaches the switch's <code>&lt;span&gt;</code>, and <code>inputRef</code>, which reaches the hidden <code>HTMLInputElement</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+`Switch.tsx` imports Base UI's switch as `BaseSwitch`, since this component is called `Switch` too. Base UI hangs each part's types off the part itself, so `BaseSwitch.Root.Props` is the props type of its `Switch.Root`.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Switch uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseSwitch.Root.Props</code></td><td>Every prop Base UI's switch takes, including the attributes of the <code>&lt;span&gt;</code> it renders.</td><td>The last part of <code>SwitchProps</code>, with <code>Omit</code>.</td></tr>
+    <tr><td><code>BaseSwitch.Root.ChangeEventDetails</code></td><td>What Base UI tells a change handler besides the new value: the browser's <code>event</code>, and <code>cancel()</code>, which stops Base UI from making the change.</td><td>The second argument of <code>onCheckedChange</code>.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where Switch uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>SwitchProps</code>, to take some of Base UI's props out.</td></tr>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out. Built into TypeScript.</td><td>The label's type in <code>Labelled</code>.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The union of a type's prop names.</td><td><code>keyof OwnProps</code> in <code>SwitchProps</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Labelled</code>, and the keys <code>SwitchProps</code> leaves out.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>SwitchProps</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop in <code>OwnProps</code>, and one prop in each branch of <code>Labelled</code>.</td></tr>
+    <tr><td><code>"aria-label":</code></td><td>A prop whose name is in quotes, because a name with a hyphen in it has to be.</td><td><code>Labelled</code>.</td></tr>
+    <tr><td><code>(checked: boolean, …) =&gt; void</code></td><td>A function type: what the function is called with, and that it returns nothing useful.</td><td><code>onCheckedChange</code> in <code>OwnProps</code>.</td></tr>
+  </tbody>
+</table>
+
+## From props to HTML
 
 ### The component
 
@@ -152,14 +213,38 @@ The full props type is the label union, our props, and whatever else Base UI's `
 Reading it top to bottom:
 
 1. **Pulling props apart.** `children`, `description`, `error`, `invalid`, `className`, `disabled`, and `name` are taken out, because they go somewhere specific. Everything else (`checked`, `defaultChecked`, `onCheckedChange`, `readOnly`, `required`, `value`, `uncheckedValue`, `id`, `form`, `ref`, `inputRef`, and `aria-label`) stays in `rest` and goes straight to `Switch.Root`, which turns them into the attributes you saw above.
-2. **The warning.** `warnIfUnnamed()` runs during render, so it also works when a page is rendered on a server.
+2. **The warning.** The shared [`warnIfUnnamed()`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed) runs during render, so it also works when a page is rendered on a server.
 3. **The control.** `Switch.Root` gets the class `switch__track`, and `Switch.Thumb` sits inside it. `disabled` and `name` go to both `Field.Root` and `Switch.Root`, so the field and the control always agree.
-4. **The label.** With `children`, the control and the label text go inside `Field.Label`, which makes the whole row clickable. With only an `aria-label`, the control is rendered on its own, with no `<label>` element at all.
+4. **The label.** With `children`, the control and the label text go inside `Field.Label`, which makes the whole row clickable. With only an `aria-label`, the control is rendered on its own, with no `<label>` element at all. A read-only switch that isn't disabled gets the shared [`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote) after its label text.
 5. **The description and error** render only when they're given. `invalid` goes to `Field.Root`, which sets `aria-invalid` and links the error. `FieldError` gets `match={invalid}`, so the message only shows while the switch is invalid.
 
-`cx()` joins our class with the consumer's, skipping any that are empty:
+The shared [`cx()`](?path=/docs/components-shared-pieces--how-it-works#cx) joins the wrapper's classes, `choice` and `switch`, with the consumer's, skipping any that are empty.
 
-<Code file="internal/cx.ts" name="cx" />
+## Functions
+
+Every function Switch's code calls: its own, and the ones it borrows from `src/internal/`. It calls none of React's.
+
+### In `Switch.tsx`
+
+#### `Switch`
+
+The component itself, walked through top to bottom in [The component](#the-component). It declares no functions inside it: `control` is an element, the track with its thumb, built once and placed in one of two spots.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Switch uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the wrapper's classes, <code>choice</code> and <code>switch</code>, with yours.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A switch with no label and no <code>aria-label</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error above the row.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the label.</td></tr>
+  </tbody>
+</table>
 
 ## How it looks
 
@@ -327,16 +412,4 @@ In forced colors mode (Windows Contrast themes), the browser replaces the page's
 
 </details>
 
-<details>
-<summary><code>src/internal/FieldError.tsx</code></summary>
-
-<Code file="internal/FieldError.tsx" />
-
-</details>
-
-<details>
-<summary><code>src/internal/ErrorIcon.tsx</code></summary>
-
-<Code file="internal/ErrorIcon.tsx" />
-
-</details>
+The pieces it shares with every form control are on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works), with their whole files.

@@ -1,7 +1,8 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as ProgressStories from "./Progress.stories";
 import { Code } from "@/how-it-works/Code";
 import { Props } from "@/how-it-works/components/Progress";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={ProgressStories} name="How it works" />
 
@@ -10,6 +11,8 @@ import { Props } from "@/how-it-works/components/Progress";
 A progress bar shows a task that's under way and will finish, such as an upload: it fills as the task goes, or slides while it doesn't know how long. This page walks through the real code underneath it. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
 
 Progress shares its look and most of its code with Meter, whose "How it works" page explains the shared parts in full: the label row, the track, the fill and how it slides into place, the sizes, hot dog mode, and forced colors. This page covers what's different.
+
+<Contents />
 
 ## What it's made of
 
@@ -29,13 +32,19 @@ Progress is built on [Base UI](https://base-ui.com)'s Progress, which gives it t
   </tbody>
 </table>
 
-## What it renders
+## Using it in React
 
-Here's a real progress bar, and under it the HTML it has rendered right now.
+Import `Progress` from the package and give it a `label`, saying what's under way, and a `value`: `import { Progress } from "design-system"`. The value runs from `min` to `max`, 0 to 100 unless you say otherwise, and `null` means it doesn't know how long yet. `valueText` puts how far along it is in words, such as "3 of 10 files", and `description` adds a sentence under the bar. `size` sets the bar's thickness, `hideLabel` hides the words from view where there's no room, and `delay` holds the bar back so a quick task never flashes it. Every prop takes plain text, a number, or a yes or no: none takes another component, and a progress bar has no children.
+
+Here's a real progress bar, the JSX that makes it, and the HTML it has rendered right now. Move the value, turn off the known length, and watch both change.
 
 <Unstyled>
   <Props />
 </Unstyled>
+
+## What it renders
+
+The main elements and attributes in the HTML above, and why they're there. The rest, such as the value attributes, the value's words, and the description, work as they do on [Meter](?path=/docs/components-meter--how-it-works#what-it-renders).
 
 <table>
   <thead>
@@ -50,17 +59,120 @@ Here's a real progress bar, and under it the HTML it has rendered right now.
   </tbody>
 </table>
 
-## How props become attributes
+## Types
+
+Every type Progress's code uses: the two of its own, three from React, and one from TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
+
+<ArgTypes of={ProgressStories} />
+
+### `ProgressProps`
 
 <Code file="components/Progress/Progress.tsx" name="ProgressProps" />
 
-`value` can be `null`, which is how Base UI says "doesn't know how long". Anything else that isn't a finite number counts the same, as it does in Base UI, so the fill and the attributes always agree. Then there's no value to show and no position for the fill, and progress.css slides it instead.
+Everything `<Progress>` takes. Like [Meter's](?path=/docs/components-meter--how-it-works#meterprops), it starts from `HTMLAttributes<HTMLDivElement>`, every attribute a `<div>` takes, and `Omit` takes out `role`, `children`, `className`, and the ARIA attributes the bar sets itself. The `&` adds Progress's own props; `label` and `value` have no `?`, so they're required. It's exported: `import type { ProgressProps } from "design-system"`.
+
+`value` is `number | null`, a union: a number, or `null`, which is how Base UI says "doesn't know how long". It has no `?`, so a bar that doesn't know yet says so with `null` rather than leaving `value` out. Anything else that isn't a finite number counts the same, as it does in Base UI, so the fill and the attributes always agree. Then there's no value to show and no position for the fill, and progress.css slides it instead.
+
+### `ProgressSize`
+
+<Code file="components/Progress/Progress.tsx" name="ProgressSize" />
+
+The sizes `size` takes: a union of string literals, `sm`, a 4px bar, or `md`, 8px, the default. Anything else doesn't compile. It becomes `data-size` on the outer element. Exported, like `ProgressProps`.
+
+### From React
+
+Progress's code imports three types from React (`import type { CSSProperties, HTMLAttributes, Ref } from "react"`), the same three as Meter's.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Progress uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HTMLAttributes&lt;HTMLDivElement&gt;</code></td><td>Every attribute a <code>&lt;div&gt;</code> takes, as React props: <code>id</code>, <code>style</code>, <code>{"aria-*"}</code>, <code>{"data-*"}</code>, and event handlers such as <code>onClick</code>.</td><td>The start of <code>ProgressProps</code>. Whatever Progress doesn't use itself goes on to the outer element (<code>...rest</code> in the component).</td></tr>
+    <tr><td><code>Ref&lt;HTMLDivElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the outer <code>&lt;div&gt;</code>.</td></tr>
+    <tr><td><code>CSSProperties</code></td><td>The type of a <code>style</code> prop: CSS properties as an object.</td><td>The fill's <code>style</code>, and the outer element's while there's a delay. It doesn't list custom properties such as <code>--bar-value</code> and <code>--progress-delay</code>, so those objects are marked <code>as CSSProperties</code> to tell TypeScript they're styles all the same.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where Progress uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>ProgressProps</code>, to take <code>role</code>, the ARIA attributes Progress sets, <code>children</code>, and <code>className</code> out of the HTML attributes.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>ProgressSize</code>, <code>value</code>'s <code>number | null</code>, and the list of keys <code>Omit</code> takes out.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>ProgressProps</code>: the HTML attributes and Progress's own props together.</td></tr>
+    <tr><td><code>"sm"</code></td><td>A literal type: that exact value and no other.</td><td><code>ProgressSize</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every one of Progress's own props but <code>label</code> and <code>value</code>.</td></tr>
+    <tr><td><code>value as Type</code></td><td>A type assertion: tells TypeScript to treat a value as that type. It changes nothing when the code runs.</td><td>The two <code>style</code> objects, as <code>CSSProperties</code>.</td></tr>
+  </tbody>
+</table>
+
+## How props become attributes
 
 The label is announced through the same hook as Spinner's: it reads `delay` once, so the CSS fade and the announcement agree, and fills the status region after the delay or 100ms, whichever is longer. The region holds the label from then on, so a new label (such as "Uploaded resume.pdf" when the task is done) is announced as well. The value isn't in the region, so its changes aren't announced: a screen reader would otherwise be interrupted at every step.
 
 <Code file="components/Progress/Progress.tsx" name="Progress" />
 
 <Code file="internal/useLoadingAnnouncement.ts" name="useLoadingAnnouncement" />
+
+## Functions
+
+Every function Progress's code calls: its own, the ones it borrows from `src/internal/`, and React's. Where the page already explains one, its entry links there.
+
+### In `Progress.tsx`
+
+#### `Progress`
+
+The component itself, in [How props become attributes](#how-props-become-attributes). It declares no functions inside it, apart from one written straight into the JSX: `{() => text}`, the child of Base UI's `Progress.Value`. Base UI calls a function child with its own formatted value and shows what the function returns; this one ignores Base UI's value and returns the bar's words, so what's shown is what screen readers hear.
+
+### From `src/internal`
+
+None is exported from the package.
+
+#### `barPercent`
+
+<Code file="internal/bar.ts" name="barPercent" />
+
+Shared with Meter, in `bar.ts`: how far the value is along the range, from 0 to 100, which places the fill. Progress only calls it with a value it knows, a finite number; while it doesn't know, the fill slides instead. [Meter's page](?path=/docs/components-meter--how-it-works#how-props-become-attributes) says why it's clamped the way Base UI does it.
+
+#### `percentText`
+
+<Code file="internal/bar.ts" name="percentText" />
+
+Shared with Meter: the default words for the value, such as "40%", when there's no `valueText`. Only a full bar says "100%". It writes in English whatever the language of the server or the reader, so the server's HTML and the browser's first render agree; [Meter's page](?path=/docs/components-meter--how-it-works#how-props-become-attributes) says more. While Progress doesn't know how long, it isn't called: without `valueText`, there are no words.
+
+#### `useLoadingAnnouncement`
+
+Shared with Spinner and Skeleton: reads `delay` once and says when the status region gets the label. Its code is in [How props become attributes](#how-props-become-attributes).
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Progress uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the bar's classes, <code>bar</code> and <code>progress</code>, with yours, and adds <code>visually-hidden</code> to the label and value with <code>hideLabel</code>.</td></tr>
+    <tr><td>[`hasContent`](?path=/docs/components-shared-pieces--how-it-works#hascontent)</td><td>Whether the label has any words in it.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>An empty label, which says nothing about what's under way, and leaves screen readers nothing to announce.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What Progress uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useId</code></td><td>An id that's unique on the page, and the same on the server and in the browser.</td><td>The label's and description's ids, which <code>aria-labelledby</code> and <code>aria-describedby</code> point at.</td></tr>
+  </tbody>
+</table>
 
 ## The CSS, rule by rule
 
@@ -95,3 +207,40 @@ Nothing about a progress bar can be pressed or focused, so it has no hit area, n
 ## How it's tested
 
 The unit tests check the role, name, and description, the value attributes and words, the default percent, clamping, the three states, not knowing how long (no value, no English words, and a value that isn't a finite number), `hideLabel`, the announcement (empty first, then the label, a changed label, never a changed value), the delay, that the server's HTML has the name and value with the status region empty, that it hydrates without a mismatch, refs, the empty-label warning, and the props type. The stories check what needs real CSS: that each fill covers its value's share of the track, each size's height with a mouse and on touch, that a sliding fill starts off the start edge and moves toward the end (and the other way on a right-to-left page), that a hidden label takes no room, the colors in all three themes, and hot dog's edge.
+
+## The whole files
+
+<details>
+<summary><code>Progress.tsx</code></summary>
+
+<Code file="components/Progress/Progress.tsx" />
+
+</details>
+
+<details>
+<summary><code>progress.css</code></summary>
+
+<Code file="components/Progress/progress.css" />
+
+</details>
+
+<details>
+<summary><code>internal/bar.ts</code></summary>
+
+<Code file="internal/bar.ts" />
+
+</details>
+
+<details>
+<summary><code>internal/useLoadingAnnouncement.ts</code></summary>
+
+<Code file="internal/useLoadingAnnouncement.ts" />
+
+</details>
+
+<details>
+<summary><code>index.ts</code></summary>
+
+<Code file="components/Progress/index.ts" />
+
+</details>

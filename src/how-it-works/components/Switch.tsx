@@ -3,13 +3,15 @@ import type { CSSProperties, FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { Switch } from "@/components/Switch";
 import { fixed, Slider } from "@/how-it-works/demo";
+import { Inspect } from "@/how-it-works/Inspect";
 import "@/how-it-works/components/switch.css";
 
 /* Live demos for Switch's "How it works" page. They render the real Switch, so what they show is what ships. */
 
 /**
- * Two switches in a real form, one with `uncheckedValue` and one without, and what the form sends. Put it inside
- * <Inspect> to watch Base UI's hidden inputs change as the switches turn on and off.
+ * Two switches in a real form, one with `uncheckedValue` and one without, and what the form sends, shown in Inspect to
+ * watch Base UI's hidden inputs change as the switches turn on and off. The state is kept here, and Inspect gets the
+ * real form and switches, so the JSX it shows is theirs, not this demo's.
  */
 export function SettingsForm() {
   const [sent, setSent] = useState<string>();
@@ -21,18 +23,20 @@ export function SettingsForm() {
   };
 
   return (
-    <form className="grid justify-items-start gap-3" onSubmit={submit}>
-      <Switch name="newsletter" value="yes" uncheckedValue="no">
-        Newsletter
-      </Switch>
-      <Switch name="alerts" value="yes" defaultChecked>
-        Project alerts
-      </Switch>
-      <Button type="submit" variant="secondary">
-        Save settings
-      </Button>
-      <output>{sent}</output>
-    </form>
+    <Inspect hint="Turn Newsletter on and off, and watch a second hidden input come and go. Then select Save settings.">
+      <form className="grid justify-items-start gap-3" onSubmit={submit}>
+        <Switch name="newsletter" value="yes" uncheckedValue="no">
+          Newsletter
+        </Switch>
+        <Switch name="alerts" value="yes" defaultChecked>
+          Project alerts
+        </Switch>
+        <Button type="submit" variant="secondary">
+          Save settings
+        </Button>
+        <output>{sent}</output>
+      </form>
+    </Inspect>
   );
 }
 

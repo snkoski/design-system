@@ -1,13 +1,16 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as MeterStories from "./Meter.stories";
 import { Code } from "@/how-it-works/Code";
 import { Props } from "@/how-it-works/components/Meter";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={MeterStories} name="How it works" />
 
 # How Meter works
 
 A meter shows how much of something there is, out of a known amount: "Topics done, 12 of 20". This page walks through the real code underneath it: the HTML it renders, how its props become attributes, and how the CSS draws the bar. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -27,13 +30,19 @@ Meter is built on [Base UI](https://base-ui.com)'s Meter, which gives it the `me
   </tbody>
 </table>
 
-## What it renders
+## Using it in React
 
-Here's a real meter, and under it the HTML it has rendered right now. Move the value, change the tone and size, and watch the attributes change.
+Import `Meter` from the package and give it a `label`, saying what it measures, and a `value`: `import { Meter } from "design-system"`. The range is `min` to `max`, 0 to 100 unless you say otherwise. `valueText` puts the amount in words, such as "12 of 20", and `description` adds a sentence under the bar. `tone` colors the fill for a status, and `size` sets the bar's thickness. Every prop takes plain text or a number: none takes another component, and a meter has no children.
+
+Here's a real meter, the JSX that makes it, and the HTML it has rendered right now. Move the value, change the tone and size, and watch both change.
 
 <Unstyled>
   <Props />
 </Unstyled>
+
+## What it renders
+
+Each element and attribute in the HTML above, and why it's there:
 
 <table>
   <thead>
@@ -53,11 +62,64 @@ Here's a real meter, and under it the HTML it has rendered right now. Move the v
   </tbody>
 </table>
 
-## How props become attributes
+## Types
 
-The props leave out everything the meter sets itself: `role`, the `aria-value*` attributes, and the naming and describing attributes. The words go in `valueText` and `description` instead, so they're always shown as well as read.
+Every type Meter's code uses: the three of its own, three from React, and one from TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
+
+<ArgTypes of={MeterStories} />
+
+### `MeterProps`
 
 <Code file="components/Meter/Meter.tsx" name="MeterProps" />
+
+Everything `<Meter>` takes. It starts from `HTMLAttributes<HTMLDivElement>`, every attribute a `<div>` takes, so `id`, `data-*`, and the rest reach the outer element. `Omit` takes out everything the meter sets itself: `role`, the `aria-value*` attributes, and the naming and describing attributes. The words go in `valueText` and `description` instead, so they're always shown as well as read. `children` goes too, since a meter has nothing inside it to pass, and `className` is declared again below with its own comment, so the props table above lists and describes it.
+
+The `&` adds Meter's own props. `label` and `value` have no `?`, so they're required; every other prop can be left out. It's exported, so an app can type a component that passes props on to a meter: `import type { MeterProps } from "design-system"`.
+
+### `MeterTone`
+
+<Code file="components/Meter/Meter.tsx" name="MeterTone" />
+
+The tones `tone` takes: a union of string literals, so it's exactly one of the four, and `"info"` doesn't compile. Leaving it out gives `neutral`. It becomes `data-tone` on the outer element, which meter.css colors the fill from (see [Tones](#tones)). Exported, like `MeterProps`.
+
+### `MeterSize`
+
+<Code file="components/Meter/Meter.tsx" name="MeterSize" />
+
+The sizes `size` takes: `sm`, a 4px bar, or `md`, 8px, the default. It becomes `data-size` on the outer element. Exported.
+
+### From React
+
+Meter's code imports three types from React (`import type { CSSProperties, HTMLAttributes, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Meter uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HTMLAttributes&lt;HTMLDivElement&gt;</code></td><td>Every attribute a <code>&lt;div&gt;</code> takes, as React props: <code>id</code>, <code>style</code>, <code>{"aria-*"}</code>, <code>{"data-*"}</code>, and event handlers such as <code>onClick</code>.</td><td>The start of <code>MeterProps</code>. Whatever Meter doesn't use itself goes on to the outer element (<code>...rest</code> in the component).</td></tr>
+    <tr><td><code>Ref&lt;HTMLDivElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the outer <code>&lt;div&gt;</code>.</td></tr>
+    <tr><td><code>CSSProperties</code></td><td>The type of a <code>style</code> prop: CSS properties as an object.</td><td>The fill's <code>style</code>. It doesn't list custom properties such as <code>--bar-value</code>, so the object is marked <code>as CSSProperties</code> to tell TypeScript it's a style all the same.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where Meter uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>MeterProps</code>, to take <code>role</code>, the ARIA attributes Meter sets, <code>children</code>, and <code>className</code> out of the HTML attributes.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>MeterTone</code> and <code>MeterSize</code>, and the list of keys <code>Omit</code> takes out.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>MeterProps</code>: the HTML attributes and Meter's own props together.</td></tr>
+    <tr><td><code>"success"</code></td><td>A literal type: that exact value and no other.</td><td><code>MeterTone</code> and <code>MeterSize</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every one of Meter's own props but <code>label</code> and <code>value</code>.</td></tr>
+    <tr><td><code>value as Type</code></td><td>A type assertion: tells TypeScript to treat a value as that type. It changes nothing when the code runs.</td><td>The fill's <code>style</code>, as <code>CSSProperties</code>.</td></tr>
+  </tbody>
+</table>
+
+## How props become attributes
 
 <Code file="components/Meter/Meter.tsx" name="Meter" />
 
@@ -66,6 +128,54 @@ The fill's place and the default words come from two small functions Progress us
 <Code file="internal/bar.ts" name="barPercent" />
 
 <Code file="internal/bar.ts" name="percentText" />
+
+## Functions
+
+Every function Meter's code calls: its own, the ones it borrows from `src/internal/`, and React's. Where the page already explains one, its entry links there.
+
+### In `Meter.tsx`
+
+#### `Meter`
+
+The component itself, in [How props become attributes](#how-props-become-attributes). It declares no functions inside it, apart from one written straight into the JSX: `{() => text}`, the child of Base UI's `Meter.Value`. Base UI calls a function child with its own formatted value and shows what the function returns; this one ignores Base UI's value and returns the meter's words, so what's shown is what screen readers hear.
+
+### From `src/internal`
+
+Meter shares these two with Progress, in `bar.ts`. Neither is exported from the package.
+
+#### `barPercent`
+
+How far the value is along the range, from 0 to 100, which places the fill. Its code is in [How props become attributes](#how-props-become-attributes).
+
+#### `percentText`
+
+The default words for the value, such as "60%", when there's no `valueText`. Its code is in [How props become attributes](#how-props-become-attributes).
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Meter uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the meter's classes, <code>bar</code> and <code>meter</code>, with yours.</td></tr>
+    <tr><td>[`hasContent`](?path=/docs/components-shared-pieces--how-it-works#hascontent)</td><td>Whether the label has any words in it.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>An empty label, which leaves screen readers with no name for the meter.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What Meter uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useId</code></td><td>An id that's unique on the page, and the same on the server and in the browser.</td><td>The label's and description's ids, which <code>aria-labelledby</code> and <code>aria-describedby</code> point at.</td></tr>
+  </tbody>
+</table>
 
 ## The CSS, rule by rule
 
@@ -122,3 +232,40 @@ Nothing about a meter can be pressed or focused, so it has no hit area, no focus
 ## How it's tested
 
 The unit tests check the role, name, and description, the value attributes and words, the default percent, clamping, where the fill sits, the tones and sizes, that the server's HTML already has the name and value, that it hydrates without a mismatch, refs, the empty-label warning, and the props type. The stories check what needs real CSS: that each fill covers its value's share of the track (also from the right, in a right-to-left page), each size's height with a mouse and on touch, each tone's color in all three themes, hot dog's edge, and that a long label wraps while the value stays on one line.
+
+## The whole files
+
+<details>
+<summary><code>Meter.tsx</code></summary>
+
+<Code file="components/Meter/Meter.tsx" />
+
+</details>
+
+<details>
+<summary><code>meter.css</code></summary>
+
+<Code file="components/Meter/meter.css" />
+
+</details>
+
+<details>
+<summary><code>internal/bar.ts</code></summary>
+
+<Code file="internal/bar.ts" />
+
+</details>
+
+<details>
+<summary><code>internal/bar.css</code></summary>
+
+<Code file="internal/bar.css" />
+
+</details>
+
+<details>
+<summary><code>index.ts</code></summary>
+
+<Code file="components/Meter/index.ts" />
+
+</details>

@@ -5,16 +5,17 @@ import { Segment, SegmentedControl } from "@/components/SegmentedControl";
 import { TextArea } from "@/components/TextArea";
 import type { TextAreaResize } from "@/components/TextArea";
 import { fixed, Slider } from "@/how-it-works/demo";
+import { Inspect } from "@/how-it-works/Inspect";
 import "@/how-it-works/components/text-area.css";
 
 /* Live demos for TextArea's "How it works" page. They render the real TextArea, so what they show is what ships. */
 
 /**
  * A message field in a real form that checks itself when the form is submitted, then, after a failed submit, each
- * time it changes, and shows what the form sent, line breaks included. Put it inside <Inspect>.
+ * time it changes, and shows what the form sent, line breaks included. It keeps the form's state here and gives
+ * <Inspect> the form itself, so the JSX it shows is the real TextArea and Button.
  */
 export function MessageForm() {
-  const field = useRef<HTMLTextAreaElement>(null);
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState<string>();
   const [sent, setSent] = useState<string>();
@@ -22,13 +23,15 @@ export function MessageForm() {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const problem = problemWith(String(data.get("message") ?? ""));
     setChecked(true);
     setError(problem);
     if (problem) {
       setSent(undefined);
-      field.current?.focus(); // one error: focus goes to its field
+      // One error: focus goes to its field. It's found by its name rather than a ref, which the JSX would show as an object.
+      (form.elements.namedItem("message") as HTMLTextAreaElement | null)?.focus();
       return;
     }
     // JSON.stringify shows each line break as \n
@@ -36,26 +39,27 @@ export function MessageForm() {
   };
 
   return (
-    <form className="grid justify-items-start gap-3" noValidate onSubmit={submit}>
-      <TextArea
-        ref={field}
-        className="w-full"
-        label="Message"
-        name="message"
-        rows={3}
-        required
-        description="Tell us about your project. We reply within two days."
-        invalid={error !== undefined}
-        error={error}
-        onChange={(event) => {
-          if (checked) setError(problemWith(event.currentTarget.value));
-        }}
-      />
-      <Button type="submit" variant="secondary">
-        Send message
-      </Button>
-      <output className="how-text-area__sent">{sent}</output>
-    </form>
+    <Inspect hint="Select Send message while it's empty. Then type a message over two lines (Enter adds a line), and watch the error go as you type. Then send it.">
+      <form className="grid justify-items-start gap-3" noValidate onSubmit={submit}>
+        <TextArea
+          className="w-full"
+          label="Message"
+          name="message"
+          rows={3}
+          required
+          description="Tell us about your project. We reply within two days."
+          invalid={error !== undefined}
+          error={error}
+          onChange={(event) => {
+            if (checked) setError(problemWith(event.currentTarget.value));
+          }}
+        />
+        <Button type="submit" variant="secondary">
+          Send message
+        </Button>
+        <output className="how-text-area__sent">{sent}</output>
+      </form>
+    </Inspect>
   );
 }
 

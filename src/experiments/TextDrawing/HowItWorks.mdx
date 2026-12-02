@@ -2,12 +2,21 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as TextDrawingStories from "./TextDrawing.stories";
 import { Code } from "@/how-it-works/Code";
 import { Cells, Nearness } from "@/experiments/TextDrawing/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={TextDrawingStories} name="How it works" />
 
 # How Text drawing works
 
-Text drawing turns typed characters into a picture. Each character becomes one square cell, in the same row and column it was typed in: `=` changes color as the mouse comes near, `-` stays still, and `.` leaves a gap. Three files, plus one it borrows from another experiment:
+Text drawing turns typed characters into a picture. Each character becomes one square cell, in the same row and column it was typed in: `=` changes color as the mouse comes near, `-` stays still, and `.` leaves a gap.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demos call the real functions too.
+
+<Contents />
+
+## What it's made of
+
+It's three files, plus one it borrows from another experiment:
 
 <table>
   <thead>
@@ -21,9 +30,7 @@ Text drawing turns typed characters into a picture. Each character becomes one s
   </tbody>
 </table>
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demos call the real functions too.
-
-## 1. Which character draws what
+## Which character draws what
 
 The kinds of cell are one small table:
 
@@ -37,7 +44,7 @@ Each character becomes a `Cell`, and the whole text becomes a `Drawing`:
 
 <Code file="experiments/TextDrawing/drawing.ts" name="Drawing" />
 
-## 2. Reading the text: `parseDrawing()`
+## Reading the text: `parseDrawing()`
 
 <Code file="experiments/TextDrawing/drawing.ts" name="parseDrawing" />
 
@@ -57,7 +64,7 @@ Type a small drawing and see what the real `parseDrawing()` returns. Try a space
   <Cells />
 </Unstyled>
 
-## 3. Drawing the cells
+## Drawing the cells
 
 `TextDrawing.tsx` keeps the text in React state and calls `parseDrawing()` again on every keystroke. Reading a few hundred characters is quick, so it doesn't need to remember the last result.
 
@@ -65,7 +72,7 @@ Type a small drawing and see what the real `parseDrawing()` returns. Try a space
 
 - **The picture is a CSS grid.** `grid-template-columns: repeat(columns, var(--text-drawing-cell))` makes one column per character of the longest line, each `cellSize` rem wide, and the same for rows. `--text-drawing-cell` is set on the outer element from the `cellSize` prop, 1.25 rem by default.
 - **Each cell says where it goes.** CSS grid counts its lines from 1, and `parseDrawing()` counts from 0, so a cell at row 0, column 2 gets `grid-row: 1; grid-column: 3`. Because every cell is placed by number, a gap can render nothing at all, and the cells after it still land in the right place.
-- **`data-kind`** carries the kind to the CSS, which fills each kind differently (section 4).
+- **`data-kind`** carries the kind to the CSS, which fills each kind differently (see [The CSS](#the-css)).
 - **An `=` is a `Proximity`.** It's given `reach`, how far away the mouse starts to count, and `colors`, from far to near. Every other kind is a plain `span`. An unknown character gets a `title`, so hovering a stray one says what it is.
 - **Keys by position.** Each cell's React key is its row and column (`"3-7"`), so React matches cells by where they are. Typing at the end of a line adds one cell and leaves the rest alone.
 - **A name for the picture.** The grid is `role="img"`, with an `aria-label` that counts the cells: "A drawing 13 cells wide and 11 tall: 59 that change color near the mouse, and 44 that stay still". A screen reader can't see the shape, but it learns what's there.
@@ -74,7 +81,7 @@ This is the heart it starts with:
 
 <Code file="experiments/TextDrawing/TextDrawing.tsx" name="HEART" />
 
-## 4. The CSS
+## The CSS
 
 <Code file="experiments/TextDrawing/text-drawing.css" />
 
@@ -85,7 +92,7 @@ This is the heart it starts with:
 - **`unknown` cells** get a dashed outline and no fill.
 - **Forced colors.** Windows forced-colors mode replaces colors with a small fixed palette. `still` cells use `CanvasText`, the palette's text color, so they still show. `forced-color-adjust: none` lets a `glow` cell keep its color, which would otherwise be replaced.
 
-## 5. How an `=` changes color
+## How an `=` changes color
 
 Proximity is its own experiment, with its own How it works page, so this is the short version. One listener on the window hears every pointer move. On each move, it measures every Proximity on the page, works out how close the pointer is to each, and sets two custom properties on it: `--proximity`, from 0 to 1, and `--proximity-color`.
 

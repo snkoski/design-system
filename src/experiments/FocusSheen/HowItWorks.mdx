@@ -2,12 +2,21 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as FocusSheenStories from "./FocusSheen.stories";
 import { Code } from "@/how-it-works/Code";
 import { Scrub } from "@/experiments/FocusSheen/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={FocusSheenStories} name="How it works" />
 
 # How Focus sheen works
 
-When a control inside `<FocusSheen>` gets keyboard focus, a band of light sweeps across it once, like light catching a surface. It's almost all CSS. Two files, plus one shared with other experiments:
+When a control inside `<FocusSheen>` gets keyboard focus, a band of light sweeps across it once, like light catching a surface. It's almost all CSS.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demo uses the real CSS.
+
+<Contents />
+
+## What it's made of
+
+It's two files, plus one shared with other experiments:
 
 <table>
   <thead>
@@ -20,15 +29,13 @@ When a control inside `<FocusSheen>` gets keyboard focus, a band of light sweeps
   </tbody>
 </table>
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demo uses the real CSS.
-
-## 1. The wrapper
+## The wrapper
 
 <Code file="experiments/FocusSheen/FocusSheen.tsx" name="FocusSheen" />
 
 An experiment may not change a component. So Focus sheen can't add the band to the Button's own CSS. Instead, it reaches into the components from outside: the wrapper gives everything inside it a class to hang rules on, and the CSS finds each control's focusable part by its class name. Take the wrapper away and the components are exactly as they were.
 
-## 2. The CSS
+## The CSS
 
 This is the whole of it. The sections below go through it rule by rule.
 
@@ -57,7 +64,7 @@ The declarations, in order:
 - **`z-index: 1`** puts it in front of the control's own content, such as a checkbox's tick or a switch's thumb, so the light passes over them too.
 - **`border-radius: inherit`** gives it the control's rounded corners. A background is clipped to its element's corners, so the band never shows outside a round radio or a pill-shaped switch.
 - **`background: linear-gradient(110deg, transparent 40%, var(--focus-sheen-color) 50%, transparent 60%) no-repeat`** is the band. A linear gradient blends colors along a line; at 110° the line runs right and a little down, so the band leans like a reflection. It's see-through up to 40% of the way along, solid white at 50%, and see-through again from 60%: a soft stripe one fifth of the image wide. `no-repeat` draws the image once.
-- **`background-size: 250% 100%`** makes that gradient image two and a half times as wide as the control, and as tall. The extra width is what lets the band start and finish off the control's edges (section 3).
+- **`background-size: 250% 100%`** makes that gradient image two and a half times as wide as the control, and as tall. The extra width is what lets the band start and finish off the control's edges (see [The sweep: `@keyframes sheen`](#the-sweep-keyframes-sheen)).
 - **`background-position: 50% 0`** is where it rests. It's hidden at rest, so this never shows.
 - **`opacity: 0`** hides it until focus.
 - **`pointer-events: none`** lets clicks pass through it to the control.
@@ -73,7 +80,7 @@ Its one declaration, `animation`, is a shorthand. It runs the `sheen` keyframes 
 
 A CSS animation starts when its rule starts matching. When focus leaves, the rule stops matching and the animation goes away, so the next time the control gets focus, it plays again from the start.
 
-## 3. The sweep: `@keyframes sheen`
+## The sweep: `@keyframes sheen`
 
 Keyframes list values at points through the animation, and the browser fills in the moments between. `sheen` has three: `from` (the start), `50%`, and `to` (the end). Two things change.
 
@@ -116,7 +123,7 @@ This is the real wrapper, the real `::before`, and the real `sheen` keyframes, o
   <Scrub />
 </Unstyled>
 
-## 4. Reduced motion
+## Reduced motion
 
 The band's brightest opacity is `0.6 × --experiment-decoration`. `decoration.css` sets that to 0 for people who've asked their system for reduced motion, or under any element with `data-motion="reduced"`:
 
@@ -124,7 +131,7 @@ The band's brightest opacity is `0.6 × --experiment-decoration`. `decoration.cs
 
 With 0, every keyframe's opacity is 0. The animation still runs, but there's nothing to see. A single multiplication switches it off, so there's no separate reduced-motion rule to keep in step. The focus outline is untouched, so focus still shows: the ReducedMotion story checks both.
 
-## 5. Forced colors
+## Forced colors
 
 The last block, `@media (forced-colors: active)`, gives the band's `::before` `display: none`. Windows forced-colors mode, such as a Contrast theme, replaces the page's colors with a small fixed palette. A band of light means nothing there, so the `::before` isn't drawn at all. The block also sets `--focus-sheen-color` to white again, the same as outside it, so that line changes nothing.
 

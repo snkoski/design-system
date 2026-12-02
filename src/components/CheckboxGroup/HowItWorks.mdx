@@ -1,10 +1,11 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as CheckboxGroupStories from "./CheckboxGroup.stories";
 import { CheckboxGroup } from "@/components/CheckboxGroup/CheckboxGroup";
 import { Checkbox } from "@/components/Checkbox";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { RequiredServices, ServicesForm } from "@/how-it-works/components/CheckboxGroup";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={CheckboxGroupStories} name="How it works" />
 
@@ -12,11 +13,13 @@ import { RequiredServices, ServicesForm } from "@/how-it-works/components/Checkb
 
 A checkbox group is one question with several answers, any of which can be ticked: "Which services do you need?" It's one form field made of several checkboxes, and its value is the list of the ticked options' values.
 
-Each option is a real `Checkbox`, so this page doesn't repeat how the box works. [How Checkbox works](?path=/docs/components-checkbox--how-it-works) covers the box, its CSS, the shared error message (`FieldError`), and the dev warnings. This page covers what the group adds: one label, description, and error for the whole question, one name for the form, and the link between the group and its options.
+Each option is a real `Checkbox`, so this page doesn't repeat how the box works: [How Checkbox works](?path=/docs/components-checkbox--how-it-works) covers the box and its CSS, and [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works) the error message and the development warnings every form control shares. This page covers what the group adds: one label, description, and error for the whole question, one name for the form, and the link between the group and its options.
 
 Every code block on this page is read from the real files when the page loads, so it's always the code that runs. Every demo is the real component.
 
-## 1. What it's made of
+<Contents />
+
+## What it's made of
 
 <table>
   <thead>
@@ -28,9 +31,9 @@ Every code block on this page is read from the real files when the page loads, s
     <tr><td><code>internal/choice-group.css</code> and <code>internal/field.css</code></td><td>The look it shares with RadioGroup and SegmentedControl: the wrapper, the group, and the stack of options (<code>choice-group.css</code>), and the label and description every form control shares (<code>field.css</code>). Part of the published stylesheet.</td></tr>
     <tr><td><code>CheckboxGroup/context.ts</code></td><td>What the group tells each checkbox inside it.</td></tr>
     <tr><td><code>CheckboxGroup/index.ts</code></td><td>What the package exports: <code>CheckboxGroup</code> and its props type, <code>CheckboxGroupProps</code>.</td></tr>
-    <tr><td><code>Checkbox/Checkbox.tsx</code></td><td>Each option. In a group, it reads the context and renders <code>Field.Item</code> instead of a field of its own (section 3).</td></tr>
-    <tr><td><code>internal/useResettableValues.ts</code></td><td>Keeps the ticked values, and puts them back when the form is reset (section 5).</td></tr>
-    <tr><td><code>internal/FieldError.tsx</code> (with <code>internal/ErrorIcon.tsx</code>), <code>internal/warn.ts</code>, and <code>internal/cx.ts</code></td><td>The shared error message, dev warnings, and class joining, explained on <a href="?path=/docs/components-checkbox--how-it-works">How Checkbox works</a>.</td></tr>
+    <tr><td><code>Checkbox/Checkbox.tsx</code></td><td>Each option. In a group, it reads the context and renders <code>Field.Item</code> instead of a field of its own (see [From props to HTML](#from-props-to-html)).</td></tr>
+    <tr><td><code>internal/useResettableValues.ts</code></td><td>Keeps the ticked values, and puts them back when the form is reset (see [Keyboard, screen readers, and forms](#keyboard-screen-readers-and-forms)).</td></tr>
+    <tr><td><code>internal/FieldError.tsx</code>, <code>internal/ReadOnlyNote.tsx</code>, <code>internal/warn.ts</code>, and <code>internal/cx.ts</code></td><td>The shared error message, "Read only" note, dev warnings, and class joining, explained on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works).</td></tr>
   </tbody>
 </table>
 
@@ -52,11 +55,13 @@ Like Checkbox, it's built on [Base UI](https://base-ui.com), a library of React 
 
 `Fieldset.Root` would normally render a `<fieldset>`, but its `render` prop swaps that for Base UI's `CheckboxGroup`, a `<div role="group">`. So there's no native `<fieldset>` or `<legend>`. `role="group"` with `aria-labelledby` is the ARIA way of saying the same thing: these controls belong together, and this is their name.
 
-## 2. What it renders
+## Using it in React
 
-Each demo below is the real component, with the HTML it has rendered right now underneath. Use it, and the attributes that change are underlined. Inspect leaves out inline `style` attributes.
+Import both from the package with `import { Checkbox, CheckboxGroup } from "design-system"`. The group's `children` are its options: a `Checkbox` with a `value` for each, whose own `children` are its label, and optionally a `<Checkbox parent>` that ticks them all. The group's `label` names the question, and like its `description` and `error`, it can be any content, not only words. A group with no visible label takes an `aria-label` instead.
 
-### The group and its options
+`value` and `onValueChange` control which options are ticked, as a list of their values, or `defaultValue` starts some ticked and lets the group keep its own state. `name` is what the form sends every ticked option under. `invalid`, `disabled`, and `readOnly` apply to every option, and `allValues` lists every option's value, for a "select all" box. [Types](#types) lists every prop.
+
+Here's a real group, the JSX that makes it, and the HTML it has rendered right now. Use it, and the attributes that change are underlined. Inspect leaves out inline `style` attributes.
 
 <Unstyled>
   <Inspect hint="Tick and untick the options. Watch the hidden inputs: each one only carries its value while it's ticked.">
@@ -66,6 +71,10 @@ Each demo below is the real component, with the HTML it has rendered right now u
     </CheckboxGroup>
   </Inspect>
 </Unstyled>
+
+## What it renders
+
+Each element in the HTML above, who sets it, and why:
 
 <table>
   <thead>
@@ -89,9 +98,7 @@ Each demo below is the real component, with the HTML it has rendered right now u
 A group has no `required` prop, because ARIA has no required state for a group. To ask for at least one choice, say "(required)" in the label, check the value when the form is sent, and set `invalid` and `error`. This demo does exactly that.
 
 <Unstyled>
-  <Inspect hint={<>Press "Request a quote" with nothing ticked. Then tick an option.</>}>
-    <RequiredServices />
-  </Inspect>
+  <RequiredServices />
 </Unstyled>
 
 When the form is sent with nothing ticked, the demo sets `invalid` on the group. Base UI passes it from the group's `Field.Root` to everything inside:
@@ -140,8 +147,8 @@ const invalid = sent && value.length === 0;
 </Unstyled>
 
 - **Disabled** goes to the group's `Field.Root`, which disables every option. Each one gets what a disabled checkbox gets: `data-disabled`, `aria-disabled="true"`, `tabindex="-1"`, and a disabled hidden input, so the form doesn't send it. The group and its wrapper get `data-disabled` too.
-- **Read-only** has no Base UI prop on the group. It travels through the group's context instead (section 3), and each option adds it to its own: `aria-readonly="true"` and `data-readonly` on every box. The group element itself gets nothing, because ARIA's read-only state belongs to the controls. The group's label gets a "Read only" note with a lock, hidden from screen readers, and the options don't repeat it. The shared `ReadOnlyNote` draws it, and [How Checkbox works](?path=/docs/components-checkbox--how-it-works) explains it.
-- **The label and description stay at full strength** in both. Disabled dims only the options (section 4), and read-only dims nothing.
+- **Read-only** has no Base UI prop on the group. It travels through the group's context instead (see [From props to HTML](#from-props-to-html)), and each option adds it to its own: `aria-readonly="true"` and `data-readonly` on every box. The group element itself gets nothing, because ARIA's read-only state belongs to the controls. The group's label gets a "Read only" note with a lock, hidden from screen readers, and the options don't repeat it. The shared [`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote) draws it.
+- **The label and description stay at full strength** in both. Disabled dims only the options (see [How it looks](#how-it-looks)), and read-only dims nothing.
 
 ### Select all
 
@@ -162,24 +169,93 @@ A `Checkbox` with `parent` is a "select all" box. Base UI's `CheckboxGroup` driv
 - **`data-parent`** appears twice. Base UI puts it on the box. This code puts `data-parent="true"` on the option's wrapper, so the group's CSS can indent the other options under its label text.
 - **Its hidden input has no name**, because Base UI leaves the name off a parent box. It never sends anything: it isn't an answer to the question.
 
-## 3. From props to HTML
+## Types
 
-### The props type
+Every type CheckboxGroup's code uses: the four of its own, two from React, two from Base UI, and a few from TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
 
-<Code file="components/CheckboxGroup/CheckboxGroup.tsx" name="Labelled" />
+<ArgTypes of={CheckboxGroupStories} />
 
-A group needs a name a screen reader can announce, so the type requires a visible `label` or an `aria-label`, with the same `Exclude<ReactNode, undefined | null | boolean>` trick as Checkbox: React's `ReactNode` includes values that render nothing, and `Exclude` takes them out. [How Checkbox works](?path=/docs/components-checkbox--how-it-works) explains it in full. The group's label is a `label` prop rather than `children`, because `children` are the options.
+### `CheckboxGroupProps`
 
 <Code file="components/CheckboxGroup/CheckboxGroup.tsx" name="CheckboxGroupProps" />
 
-The rest of the props come from Base UI's `CheckboxGroup`, minus `className` (here it goes on the outer wrapper), `render` (which would swap the group element for another), and `aria-label` (which `Labelled` types). `id` is declared too, though Base UI's props already carry it, so Storybook shows it: it lands on the group element, where a link such as an error summary's can reach the whole group.
+Everything `<CheckboxGroup>` takes. The `&` makes it an intersection: the props have to fit all three parts at once. They are `Labelled`, which makes sure the group has a name, `OwnProps`, the props this component documents, and Base UI's own props for its checkbox group, `BaseCheckboxGroup.Props`, minus a few:
 
-<details>
-<summary><code>OwnProps</code>, every prop this component documents</summary>
+- `className`, which goes on the outer wrapper here.
+- `render`, which would swap the group element for another.
+- `aria-label`, which `Labelled` types instead.
+- `keyof OwnProps`, every prop name in `OwnProps`, so each of those is typed once, by `OwnProps`.
+
+Whatever is left, such as `data-testid`, passes through to the group element. It's exported, so an app can type a component that passes props on to a group: `import type { CheckboxGroupProps } from "design-system"`.
+
+### `Labelled`
+
+<Code file="components/CheckboxGroup/CheckboxGroup.tsx" name="Labelled" />
+
+A group needs a name a screen reader can announce, so the type requires a visible `label` or an `aria-label`. The `|` makes it a union of two shapes, and the props must fit one of them: either there's a `label`, and `aria-label` is optional, or there's no `label` (`label?: undefined`), and `aria-label` is required. The label is typed `Exclude<ReactNode, undefined | null | boolean>`: React's `ReactNode` includes values that render nothing, and `Exclude` takes them out, so `label={undefined}` doesn't compile. [Checkbox's `Labelled`](?path=/docs/components-checkbox--how-it-works#labelled) works the same way.
+
+The group's label is a `label` prop rather than `children`, because `children` are the options. Not exported: it only exists to build `CheckboxGroupProps`.
+
+### `OwnProps`
 
 <Code file="components/CheckboxGroup/CheckboxGroup.tsx" name="OwnProps" />
 
-</details>
+The props this component declares and documents itself, because Storybook's docs table only reads props declared in this repo, not ones inherited from `node_modules`. Some are Base UI's own, declared again with this system's comments. `id` is declared too, though Base UI's props already carry it, so Storybook shows it: it lands on the group element, where a link such as an error summary's can reach the whole group. `name`, `description`, `error`, `invalid`, and `readOnly` aren't props of Base UI's checkbox group: the component hands them to the field, its parts, or its context. Not exported.
+
+### `CheckboxGroupContextValue`
+
+<Code file="components/CheckboxGroup/context.ts" name="CheckboxGroupContextValue" />
+
+What the group tells each checkbox inside it, through React context (see [What the group tells its options](#what-the-group-tells-its-options)): whether the group is read-only, and whether it was given `allValues`. An `interface` is another way to write an object type, which names its props one by one. Not exported from the package: only `Checkbox` reads it.
+
+### From React
+
+CheckboxGroup's code imports two types from React (`import type { ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where CheckboxGroup uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element such as <code>&lt;Checkbox&gt;</code>, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>children</code>, <code>description</code>, and <code>error</code>, and, with <code>Exclude</code>, <code>label</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLDivElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element. <code>HTMLDivElement</code> is a <code>&lt;div&gt;</code>'s type.</td><td><code>ref</code>, which reaches the <code>&lt;div role="group"&gt;</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+`CheckboxGroup.tsx` imports Base UI's checkbox group as `BaseCheckboxGroup`, since this component is called `CheckboxGroup` too. Base UI hangs a part's types off the part itself.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where CheckboxGroup uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseCheckboxGroup.Props</code></td><td>Every prop Base UI's checkbox group takes, including the attributes of the <code>&lt;div&gt;</code> it renders.</td><td>The last part of <code>CheckboxGroupProps</code>, with <code>Omit</code>.</td></tr>
+    <tr><td><code>BaseCheckboxGroup.ChangeEventDetails</code></td><td>What Base UI tells a change handler besides the new value: the browser's <code>event</code>, and <code>cancel()</code>, which stops Base UI from making the change.</td><td>The second argument of <code>onValueChange</code>, and of <code>handleValueChange</code>, which passes it on.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where CheckboxGroup uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>CheckboxGroupProps</code>, to take some of Base UI's props out.</td></tr>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out. Built into TypeScript.</td><td>The label's type in <code>Labelled</code>.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The union of a type's prop names.</td><td><code>keyof OwnProps</code> in <code>CheckboxGroupProps</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Labelled</code>, and the context's type, <code>CheckboxGroupContextValue | null</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>CheckboxGroupProps</code>.</td></tr>
+    <tr><td><code>string[]</code></td><td>A list of strings.</td><td><code>value</code>, <code>defaultValue</code>, <code>allValues</code>, and what <code>onValueChange</code> is called with.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop in <code>OwnProps</code>, and one prop in each branch of <code>Labelled</code>.</td></tr>
+    <tr><td><code>"aria-label":</code></td><td>A prop whose name is in quotes, because a name with a hyphen in it has to be.</td><td><code>Labelled</code>.</td></tr>
+    <tr><td><code>createContext&lt;Type&gt;(…)</code></td><td>A type argument: tells a generic function, one that works with any type, which type this call is for.</td><td><code>context.ts</code>, so the context holds a <code>CheckboxGroupContextValue</code> or <code>null</code>.</td></tr>
+  </tbody>
+</table>
+
+## From props to HTML
 
 ### The component
 
@@ -188,8 +264,8 @@ The rest of the props come from Base UI's `CheckboxGroup`, minus `className` (he
 It runs top to bottom on every render:
 
 1. **Build the context.** `hasAllValues` is whether `allValues` was passed. `useMemo` keeps the same context object until `readOnly` or `hasAllValues` changes. Every option reads the context, and React re-renders all of them whenever its value is a new object, so a new object on every render would re-render every option for nothing.
-2. **Warn if it has no name**, with the shared `warnIfUnnamed`.
-3. **Keep the value.** `useResettableValues` holds the ticked values when you don't control the group, and gives back `shown`: your `value` if you pass one, or its own. `handleValueChange` updates its own value, then calls your `onValueChange`. Section 5 explains why the group keeps the value itself rather than leave it to Base UI.
+2. **Warn if it has no name**, with the shared [`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed).
+3. **Keep the value.** `useResettableValues` holds the ticked values when you don't control the group, and gives back `shown`: your `value` if you pass one, or its own. `handleValueChange` updates its own value, then calls your `onValueChange`. [Following a form reset](#following-a-form-reset) explains why the group keeps the value itself rather than leave it to Base UI.
 4. **Make it one field.** `Field.Root` takes `name`, `disabled`, and `invalid`, and every option inside shares them. It also gets `groupRef`, an internal ref the reset helper uses to find the form.
 5. **Make the group.** `Fieldset.Root` is rendered as `BaseCheckboxGroup`, which always gets `shown` as its `value`, `handleValueChange` as its `onValueChange`, and the rest of the props: `allValues`, and anything else, such as `data-testid`. `ref` goes there too, so it reaches the element with `role="group"`.
 6. **The label**, only when there is one. With only an `aria-label`, there's no legend, and `aria-label` names the group directly.
@@ -219,13 +295,11 @@ It runs top to bottom on every render:
 
 ### What the group tells its options
 
-<Code file="components/CheckboxGroup/context.ts" name="CheckboxGroupContextValue" />
-
 <Code file="components/CheckboxGroup/context.ts" name="CheckboxGroupContext" />
 
-React context is a value a component provides that any component inside it can read, however deep, without passing props through every level. Its default is `null`, so a `Checkbox` outside a group reads `null`, and one inside reads this object. Its presence is how a checkbox knows it's an option.
+React context is a value a component provides that any component inside it can read, however deep, without passing props through every level. React's `createContext` makes one, here holding a [`CheckboxGroupContextValue`](#checkboxgroupcontextvalue): whether the group is read-only, and whether it has `allValues`. Its default is `null`, so a `Checkbox` outside a group reads `null`, and one inside reads the object the group provides. Its presence is how a checkbox knows it's an option.
 
-In a group, a `Checkbox` changes in four ways. [How Checkbox works](?path=/docs/components-checkbox--how-it-works) shows the code.
+In a group, a `Checkbox` changes in four ways. [How Checkbox works](?path=/docs/components-checkbox--how-it-works#inside-a-group-the-context-and-fielditem) shows the code.
 
 - **It renders `Field.Item`, not `Field.Root`.** Base UI links each control to the nearest field around it. If an option rendered its own `Field.Root`, that would be its nearest field, and it would get its name and validity from there instead of from the group.
 - **The group's value decides what's ticked.** The option's own `checked`, `defaultChecked`, and `uncheckedValue` are ignored.
@@ -234,7 +308,60 @@ In a group, a `Checkbox` changes in four ways. [How Checkbox works](?path=/docs/
 
 An option keeps its own `disabled`, `readOnly`, `description`, and `onCheckedChange`. Disabling one option, such as one that's fully booked, leaves the rest working.
 
-## 4. How it looks
+## Functions
+
+Every function CheckboxGroup's code calls: its own, the one declared inside it, the ones it borrows from `src/internal/`, and React's.
+
+### In `CheckboxGroup.tsx`
+
+#### `CheckboxGroup`
+
+The component itself, walked through top to bottom in [The component](#the-component).
+
+### Inside the component
+
+#### `handleValueChange`
+
+<Code file="components/CheckboxGroup/CheckboxGroup.tsx" name="CheckboxGroup > handleValueChange" />
+
+Base UI's checkbox group calls it when an option is ticked or unticked, with the values of every ticked option. An uncontrolled group keeps the new list itself, with `setOwnValue` from `useResettableValues`. Either way it then calls your `onValueChange`, if you passed one, with the same list and Base UI's `eventDetails`. It's declared inside the component, so it can read the props, and it's made again on every render, like any function declared in a component.
+
+### From `src/internal`
+
+#### `useResettableValues`
+
+Keeps the ticked values of a group that isn't controlled, and puts them back when the form is reset. ChipGroup uses it too. Its code is in [Following a form reset](#following-a-form-reset). Not exported from the package.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What CheckboxGroup uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the wrapper's classes, <code>choice-group</code> and <code>checkbox-group</code>, with yours.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A group with no label and no <code>aria-label</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The group's error, between the description and the options.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the group's label.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What CheckboxGroup uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useMemo</code></td><td>Keeps a result, and works it out again only when what it's made from changes.</td><td>The context object, so the options don't all re-render each time the group does.</td></tr>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td><code>groupRef</code>, the outer wrapper, which <code>useResettableValues</code> finds the form from.</td></tr>
+    <tr><td><code>createContext</code></td><td>Makes a context: a value a component provides to everything inside it.</td><td><code>CheckboxGroupContext</code>, in <code>context.ts</code>.</td></tr>
+  </tbody>
+</table>
+
+## How it looks
 
 Most of the group's look is shared with RadioGroup and SegmentedControl: `internal/choice-group.css` has the wrapper, the group, and the stack of options, and `internal/field.css` the label and description. Each part carries a shared class next to its own, such as `class="choice-group__group checkbox-group__group"`. `checkbox-group.css` has only what this group adds. Each option is a `Checkbox`, drawn by `checkbox.css` and `internal/choice.css`. Like every component's CSS, it's in `@layer components`, and it uses only semantic tokens.
 
@@ -260,7 +387,7 @@ With a "select all" box, the other options move in by `--choice` plus `--space-3
 
 **Disabled dims only the options.** `internal/choice.css` dims each disabled option, and the group's label and description stay at full strength. They often say why the choices can't be changed ("Booking opens in May."), so they must stay readable. There's a testing reason too: Storybook runs axe, an accessibility checker, on every story. axe skips the contrast check on a disabled control's own label, but not on a group's legend, so a dimmed legend would fail. Read-only dims nothing: the note beside the label is its cue.
 
-## 5. Keyboard, screen readers, and forms
+## Keyboard, screen readers, and forms
 
 ### Keyboard
 

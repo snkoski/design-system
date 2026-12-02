@@ -1,14 +1,21 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as RatingSliderStories from "./RatingSlider.stories";
 import { RatingSlider } from "@/components/RatingSlider/RatingSlider";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={RatingSliderStories} name="How it works" />
 
 # How RatingSlider works
 
 A rating slider is a row of stars that works as a slider: drag across it, click anywhere on it, or use the arrow keys, and the stars fill to the value, in whole, half, or quarter stars. Underneath, it's Base UI's Slider: one `<input type="range">` holds the value, and the stars are only a drawing of it. [Rating's How it works page](?path=/docs/components-rating--how-it-works) covers the star and the shared pieces; this page covers what's different.
+
+Every code block here is read from the files when the page loads.
+
+<Contents />
+
+## What it's made of
 
 <table>
   <thead>
@@ -18,15 +25,22 @@ A rating slider is a row of stars that works as a slider: drag across it, click 
     <tr><td><code>RatingSlider.tsx</code></td><td>The component: a field, Base UI's slider locked left to right, the stars drawn from the value, the hover preview, and the words beside them.</td></tr>
     <tr><td><code>rating-slider.css</code></td><td>The look: the frame that sizes it, the padding that makes a click fill to the end of its slice, the clipped fill, every state, hot dog mode, and forced colors.</td></tr>
     <tr><td><code>src/internal/star.ts</code></td><td>The star's path, shared with Rating.</td></tr>
-    <tr><td><code>src/internal/ratingColor.ts</code></td><td>The <code>color</code> prop, turned into <code>data-color</code> or an inline color, shared with Rating (section 6).</td></tr>
-    <tr><td><code>src/internal/useResettableValue.ts</code></td><td>The value, kept in step with a form reset (section 4).</td></tr>
+    <tr><td><code>src/internal/ratingColor.ts</code></td><td>The <code>color</code> prop, turned into <code>data-color</code> or an inline color, shared with Rating (see [The color](#the-color)).</td></tr>
+    <tr><td><code>src/internal/useResettableValue.ts</code></td><td>The value, kept in step with a form reset (see [Following a form reset](#following-a-form-reset)).</td></tr>
+    <tr><td><code>src/internal/useMergedRef.ts</code></td><td>One ref for the component's own use of the input and yours (see [Functions](#functions)).</td></tr>
+    <tr><td><code>src/internal/cx.ts</code>, <code>warn.ts</code>, <code>FieldError.tsx</code>, and <code>ReadOnlyNote.tsx</code></td><td>The pieces every form control shares: joining class names, the development warnings, the error, and the "Read only" note. [The shared pieces page](?path=/docs/components-shared-pieces--how-it-works) explains them.</td></tr>
     <tr><td><code>src/internal/choice-group.css</code> and <code>field.css</code></td><td>The wrapper, the group, the label, and the description, shared with the other groups.</td></tr>
+    <tr><td><code>index.ts</code></td><td>Exports the component, its props type, and the <code>RatingSliderStep</code> and <code>RatingColor</code> types from the package.</td></tr>
   </tbody>
 </table>
 
-The Base UI parts: `Field.Root`, `Field.Label` (as a `<div>`), `Field.Description`, `Field.Error` (through `FieldError`), `DirectionProvider`, and `Slider.Root`, `Slider.Control`, `Slider.Track`, and `Slider.Thumb`. Every code block here is read from the files when the page loads.
+The Base UI parts: `Field.Root`, `Field.Label` (as a `<div>`), `Field.Description`, `Field.Error` (through `FieldError`), `DirectionProvider`, and `Slider.Root`, `Slider.Control`, `Slider.Track`, and `Slider.Thumb`.
 
-## 1. What it renders
+## Using it in React
+
+Import it from the package: `import { RatingSlider } from "design-system"`. Give it a `label` (or an `aria-label`), a `name` for the form, and the rating at the start as `defaultValue`, or as `value` with `onValueChange` to control it. `onValueCommitted` is called once a change is finished, for saving it. `max` sets how many stars there are, `step` how finely it moves, `showValue` and `showClear` turn the words and the no-rating strip on and off, and `color` sets the filled stars' color. `label`, `description`, and `error` take any React content, not only text. It takes no children: it draws its own stars.
+
+Here's a real rating slider, the JSX that makes it, and the HTML it has rendered right now. The HTML updates as you use it, and an attribute that just changed is underlined.
 
 <Unstyled>
   <Inspect hint="Drag across the stars, click them, or focus the slider and use the arrow keys, Home, and End.">
@@ -34,13 +48,17 @@ The Base UI parts: `Field.Root`, `Field.Label` (as a `<div>`), `Field.Descriptio
   </Inspect>
 </Unstyled>
 
+## What it renders
+
+The main parts of the HTML above, and why they're there:
+
 <table>
   <thead>
     <tr><th>Part</th><th>Set by</th><th>Why</th></tr>
   </thead>
   <tbody>
     <tr><td><code>{"<div role=\"group\" class=\"choice-group__group rating-slider__root\">"}</code></td><td><code>Slider.Root</code></td><td>Base UI's slider root is a group named by the label. Extra props you pass land here.</td></tr>
-    <tr><td><code>{"<div class=\"rating-slider__frame\" dir=\"ltr\">"}</code></td><td><code>RatingSlider.tsx</code></td><td>The container the stars are measured in (section 5), always left to right.</td></tr>
+    <tr><td><code>{"<div class=\"rating-slider__frame\" dir=\"ltr\">"}</code></td><td><code>RatingSlider.tsx</code></td><td>The container the stars are measured in (see [The CSS](#the-css)), always left to right.</td></tr>
     <tr><td><code>{"<span class=\"rating-slider__zero\" aria-hidden=\"true\">"}</code></td><td><code>RatingSlider.tsx</code></td><td>The no-rating strip: a slashed circle left of the stars, ink at 0. Left out with <code>showClear={"{false}"}</code>.</td></tr>
     <tr><td><code>{"<span class=\"rating-slider__star\" style=\"--rating-slider-fill: 0.5\">"}</code></td><td><code>RatingSlider.tsx</code></td><td>One star, with how much of it is filled. The stars are <code>aria-hidden</code>: the input says the value.</td></tr>
     <tr><td><code>{"<input type=\"range\" aria-valuetext=\"3.5 stars\">"}</code></td><td><code>Slider.Thumb</code></td><td>The value. Screen readers hear "Interest, slider, 3.5 stars", or "No rating" at 0. Your <code>id</code>, <code>ref</code>, and <code>aria-readonly</code> for read-only land here too.</td></tr>
@@ -48,7 +66,106 @@ The Base UI parts: `Field.Root`, `Field.Label` (as a `<div>`), `Field.Descriptio
   </tbody>
 </table>
 
-## 2. The component
+## Types
+
+Every type RatingSlider's code uses: the four of its own, one from `src/internal`, and the ones it borrows from React, Base UI, and TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
+
+<ArgTypes of={RatingSliderStories} />
+
+### `RatingSliderProps`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="RatingSliderProps" />
+
+Everything `<RatingSlider>` takes. The `&` makes it an intersection: a value has to fit every part at once. So it's the name rule in `Labelled`, the documented props in `OwnProps`, and the rest of Base UI's Slider props. `Omit` takes out `className`, `render`, `children`, and `aria-label`; `min` and `largeStep`, which the component sets itself (0, and one star); and `orientation`, `thumbAlignment`, `format`, `locale`, `minStepsBetweenValues`, `thumbCollisionBehavior`, and `tabIndex`, which it doesn't offer. `keyof OwnProps` is the names of every prop in `OwnProps`, so those come out of Base UI's props too, and only the documented versions are left.
+
+It's exported, so an app can type a component that passes props on to a rating slider: `import type { RatingSliderProps } from "design-system"`.
+
+### `RatingSliderStep`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="RatingSliderStep" />
+
+The steps `step` takes: a union of number literals, so it's exactly `1`, `0.5`, or `0.25`, and `0.3` doesn't compile. It's exported, like `RatingSliderProps`.
+
+### `Labelled`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="Labelled" />
+
+An **accessible name** is what a screen reader says a control is called. The `|` makes this a union: the props fit one branch or the other. In the first there's a `label`, and `aria-label` may come with it. In the second there's no `label`, and `aria-label` is required. So a slider with neither doesn't compile. `Exclude` takes `undefined`, `null`, and booleans, the values that render nothing, out of the label's `ReactNode`, so `label={undefined}` doesn't count as a label. Not exported: it only exists to build `RatingSliderProps`.
+
+### `OwnProps`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="OwnProps" />
+
+The props RatingSlider documents itself, each with the comment the props table above shows. The `?` after a name makes the prop optional.
+
+- `value` is `number | null`: `null`, or `0`, is no rating.
+- `onValueChange` and `onValueCommitted` are function types, called with the rating, or `null` for none, and Base UI's details.
+- `id` and `"aria-describedby"` are declared here, so the props table lists them, and the component takes them out of what reaches the slider's root: it sets `id` on the range input itself, and passes `aria-describedby` to `Slider.Thumb`, beside the `aria-label` (see [The component](#the-component)).
+- `ref` reaches the range input, the one focusable element.
+
+Not exported.
+
+### From `src/internal`
+
+#### `RatingColor`
+
+<Code file="internal/ratingColor.ts" name="RatingColor" />
+
+What `color` takes: `"gold"`, `"brand"`, or any other string, read as a CSS color. `string & {}` is still any string, but TypeScript doesn't swallow `"gold"` and `"brand"` into it, as it would with a plain `string`, so an editor still suggests the two keywords. Rating and RatingSlider share it, and the package exports it: `import type { RatingColor } from "design-system"`. [The color](#the-color) shows what each value does.
+
+### From React
+
+The code imports five types from React (`import type { CSSProperties, MouseEvent, PointerEvent, ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where RatingSlider uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code>, <code>description</code>, and <code>error</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLInputElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the range input.</td></tr>
+    <tr><td><code>CSSProperties</code></td><td>An inline <code>style</code> object. It lists CSS's own properties, not custom properties such as <code>--rating-slider-fill</code>.</td><td>The wrapper's and each star's <code>style</code>, which set custom properties, so the object is cast with <code>as CSSProperties</code>.</td></tr>
+    <tr><td><code>PointerEvent&lt;HTMLDivElement&gt;</code></td><td>React's pointer event, from a mouse, pen, or touch, on a <code>&lt;div&gt;</code>.</td><td><code>handlePointerMove</code>, which reads the pointer's type, buttons, and position.</td></tr>
+    <tr><td><code>MouseEvent&lt;HTMLLabelElement&gt;</code></td><td>React's mouse event, here a click on the label.</td><td><code>focusFromLabel</code>, which reads what was clicked.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where RatingSlider uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Slider.Root.Props</code></td><td>Every prop Base UI's Slider takes.</td><td>The rest of <code>RatingSliderProps</code>, which reach <code>Slider.Root</code> through <code>...rest</code>.</td></tr>
+    <tr><td><code>Slider.Root.ChangeEventDetails</code></td><td>What Base UI says about a change: why it happened (<code>reason</code>: a drag, a press on the track, a key, and so on), the browser event, <code>cancel()</code> to stop it, and <code>isCanceled</code>.</td><td><code>onValueChange</code>'s second argument, and <code>handleValueChange</code>'s, which cancels every change while read-only.</td></tr>
+    <tr><td><code>Slider.Root.CommitEventDetails</code></td><td>What Base UI says about a finished change: its <code>reason</code> and the browser event.</td><td><code>onValueCommitted</code>'s second argument.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where RatingSlider uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>RatingSliderProps</code>, to take Base UI's versions of props out.</td></tr>
+    <tr><td><code>Exclude&lt;Union, Members&gt;</code></td><td><code>Union</code> with the types in <code>Members</code> taken out. Built into TypeScript.</td><td><code>label</code> in <code>Labelled</code>.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>A union of the names of <code>Type</code>'s props.</td><td><code>keyof OwnProps</code>, in <code>RatingSliderProps</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Labelled</code>, <code>RatingSliderStep</code>, <code>RatingColor</code>, and <code>value</code>'s <code>number | null</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>RatingSliderProps</code>, and <code>string &amp; {"{}"}</code> in <code>RatingColor</code>.</td></tr>
+    <tr><td><code>1</code>, <code>0.5</code></td><td>A literal type: that exact value and no other.</td><td><code>RatingSliderStep</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Most props.</td></tr>
+    <tr><td><code>(value: number | null, eventDetails) =&gt; void</code></td><td>A function type: what a function prop is called with, and that it returns nothing.</td><td><code>onValueChange</code> and <code>onValueCommitted</code>.</td></tr>
+    <tr><td><code>number | number[]</code></td><td>A number, or a list of them: Base UI's slider can have several thumbs, so its callbacks are typed for both.</td><td><code>handleValueChange</code> and <code>handleValueCommitted</code>, which take the first number from a list.</td></tr>
+    <tr><td><code>value!</code></td><td>Tells TypeScript the value isn't <code>undefined</code>.</td><td><code>next[0]!</code>, the first number of a list.</td></tr>
+    <tr><td><code>value as Type</code></td><td>Tells TypeScript to treat a value as a type it can't work out itself.</td><td>The <code>style</code> objects (<code>as CSSProperties</code>), and the options for <code>focus()</code> (<code>as FocusOptions</code>).</td></tr>
+    <tr><td><code>{"{ className }: { className: string }"}</code></td><td>A function's props, taken apart by name, with their type written in place.</td><td><code>StarIcon</code>.</td></tr>
+  </tbody>
+</table>
+
+## The component
 
 <Code file="components/RatingSlider/RatingSlider.tsx" name="RatingSlider" />
 
@@ -64,15 +181,132 @@ In order, it:
 
 <Code file="components/RatingSlider/RatingSlider.tsx" name="describeStars" />
 
-## 3. The props
+What screen readers hear for a value, through `Slider.Thumb`'s `getAriaValueText`: "No rating" at 0, "1 star", and "3.5 stars".
 
-<Code file="components/RatingSlider/RatingSlider.tsx" name="OwnProps" />
+## Functions
 
-## 4. Following a form reset
+Every function RatingSlider's code calls, one at a time: the ones in `RatingSlider.tsx`, the ones declared inside the component, the ones it borrows from `src/internal/`, and React's. Where the page already explains one, its entry links there.
 
-Base UI's slider keeps its value through a form reset, because React keeps the input's `value` attribute in step with it. `useResettableValue` listens for the form's `reset` and puts an uncontrolled slider back to `defaultValue`; a controlled one keeps `value`.
+### In `RatingSlider.tsx`
 
-## 5. The CSS
+#### `RatingSlider`
+
+The component itself, walked through top to bottom in [The component](#the-component).
+
+#### `describeStars`
+
+What screen readers hear for a value. Its code is in [The component](#the-component).
+
+#### `StarIcon`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="StarIcon" />
+
+One star's drawing, from the shared [`starPath`](#starpath). Each star draws it twice: the outline, and the solid star inside the box that clips it. Its view box is cropped to the star itself, so half the box is half the star, and a half-filled star is clipped at its middle. It isn't `aria-hidden` itself: the whole row of stars around it is.
+
+#### `BanIcon`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="BanIcon" />
+
+Lucide's slashed circle, in the no-rating strip left of the stars. Its line width comes from the CSS, and the strip around it is `aria-hidden`.
+
+### Inside the component
+
+These are declared inside `RatingSlider`, so they can read its props and state, and they're made again on every render, like any function declared in a component. More are written straight into the JSX, with no name: on the control, `onPointerLeave` and `onPointerDown` clear the preview; on the thumb, `onKeyDown` clears it too, and `getAriaValueText` calls `describeStars`.
+
+#### `snap`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="RatingSlider > snap" />
+
+Rounds a number to the nearest step, then keeps it between 0 and the number of stars. The component snaps the value it's given, so the stars, the input, and the form agree, and snaps the preview too.
+
+#### `handlePointerMove`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="RatingSlider > handlePointerMove" />
+
+The hover preview. It does nothing for touch, while a button is held (a drag shows the real value), or while the slider is disabled or read-only. Otherwise it measures the control the way Base UI measures a press: its box, minus the padding and border at each end. Where the pointer sits across that, from 0 to 1, times the number of stars, snapped to the step, is the preview the stars are drawn to.
+
+#### `handleValueChange`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="RatingSlider > handleValueChange" />
+
+Base UI's Slider calls it on every change, while dragging too. Base UI's slider has no read-only state, so while read-only it cancels the change, which also stops it being committed. Otherwise it takes the number (Base UI's callbacks can pass a list, for several thumbs), calls your `onValueChange` with it, or `null` for 0, and, when the slider is uncontrolled and the change wasn't cancelled, keeps it.
+
+#### `handleValueCommitted`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="RatingSlider > handleValueCommitted" />
+
+Base UI calls it once a change is finished: when a drag ends, or after a key press. It passes the number, or `null` for 0, to your `onValueCommitted`, unless the slider is read-only.
+
+#### `focusFromLabel`
+
+<Code file="components/RatingSlider/RatingSlider.tsx" name="RatingSlider > focusFromLabel" />
+
+The label's click. Base UI's label finds the input by the id it gave it, and the component may have replaced that id with yours, so the label focuses the input itself, with a visible focus ring. A click on a link or other control inside the label is left alone.
+
+### From `src/internal`
+
+The functions and values RatingSlider imports from `src/internal/`, apart from the ones every component shares (below). None is exported from the package.
+
+#### `starPath`
+
+<Code file="internal/star.ts" name="starPath" />
+
+Not a function: Lucide's star as one SVG path, the `d` attribute of a `<path>`, in a 24 by 24 view box. Rating and RatingSlider both draw it, so their stars match. The star itself spans about x 2.15 to 21.85 and y 2 to 21.7, which is why `StarIcon` crops its view box to `2.15 2 19.7 19.7`.
+
+#### `ratingColor`
+
+Turns the `color` prop into the wrapper's `data-color`, and an inline `--rating-color` for a color that isn't a keyword. RatingSlider puts both on its `Field.Root`, the outer wrapper, the style beside its own custom properties. Its code is in [The color](#the-color).
+
+#### `useResettableValue`
+
+The value, kept in step with a form reset. Its code is in [Following a form reset](#following-a-form-reset).
+
+#### `useMergedRef`
+
+<Code file="internal/useMergedRef.ts" name="useMergedRef" />
+
+RatingSlider needs the range input itself, to set its `id` and `aria-readonly` and to focus it from the label, and the page may pass a `ref` to it too. This gives React one ref that fills both. React calls it with the element, and runs the cleanup it returns when the element goes, which empties both the way React would have.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What RatingSlider uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins <code>choice-group</code> and <code>rating-slider</code> with your class on the wrapper.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>A <code>max</code> that isn't a whole number of 1 or more, and a value or <code>defaultValue</code> that isn't on a step.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A slider with no label and no <code>aria-label</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error between the description and the stars.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the label.</td></tr>
+  </tbody>
+</table>
+
+`ratingColor` also uses `warn`, for a `color` the browser can't use.
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What RatingSlider uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useState</code></td><td>A value the component remembers between renders, and a function that changes it and draws the component again.</td><td>The hover preview.</td></tr>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td>The wrapper, the control, and the input, the input's first id (<code>baseId</code>), and <code>mounted</code>.</td></tr>
+    <tr><td><code>useEffect</code></td><td>Runs code after React has drawn the component, and its cleanup before it runs again or the component goes.</td><td>Setting <code>mounted</code> after the first render, so a warning can tell a bad <code>defaultValue</code> from a value that went bad later.</td></tr>
+    <tr><td><code>useLayoutEffect</code></td><td>Like <code>useEffect</code>, but runs before the browser paints.</td><td>Setting your <code>id</code>, or putting back Base UI's, and <code>aria-readonly</code> on the input.</td></tr>
+  </tbody>
+</table>
+
+## Following a form reset
+
+Base UI's slider keeps its value through a form reset, because React keeps the input's `value` attribute in step with it. `useResettableValue` listens for the form's `reset` and puts an uncontrolled slider back to `defaultValue`; a controlled one keeps `value`. It finds the form around the wrapper, or by the `form` prop's id. Rating, RadioGroup, and SegmentedControl use it too.
+
+<Code file="internal/useResettableValue.ts" name="useResettableValue" />
+
+## The CSS
 
 The frame has a width of its own, the stars at `choice-row` each plus the space left of them, and shrinks to fit a narrower parent. It's the container the cell is measured in, so the stars narrow with it.
 
@@ -96,7 +330,7 @@ Each star is an outline with a solid star on top, clipped from the right by how 
 
 <Code file="components/RatingSlider/rating-slider.css" name="@media (forced-colors: active)" />
 
-## 6. The color
+## The color
 
 The `color` prop is turned into what the wrapper renders by a helper Rating and RatingSlider share. A keyword (`"gold"`, the default, or `"brand"`, ignoring case and spaces) becomes `data-color`. Anything else is a CSS color, set inline as `--rating-color` and used as given in every theme, with `data-color="custom"`. In the browser it asks `CSS.supports` whether the value is a color, and warns in development if not; the CSS-wide keywords such as `inherit` warn too, since on a variable they reset it rather than color anything, and so does `transparent`, which hides the stars.
 
@@ -109,3 +343,26 @@ The component's CSS sets `--rating-color` on the wrapper from the matching token
 <Code file="components/RatingSlider/rating-slider.css" name='.rating-slider[data-color="brand"]' />
 
 The solid star is drawn in `currentColor`, with the color set on its clipping box, so a color the browser can't use falls back to the inherited ink, as Rating's does.
+
+## The whole files
+
+<details>
+<summary><code>RatingSlider.tsx</code></summary>
+
+<Code file="components/RatingSlider/RatingSlider.tsx" />
+
+</details>
+
+<details>
+<summary><code>rating-slider.css</code></summary>
+
+<Code file="components/RatingSlider/rating-slider.css" />
+
+</details>
+
+<details>
+<summary><code>index.ts</code></summary>
+
+<Code file="components/RatingSlider/index.ts" />
+
+</details>

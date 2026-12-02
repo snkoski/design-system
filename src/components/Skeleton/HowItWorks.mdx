@@ -1,13 +1,17 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as SkeletonStories from "./Skeleton.stories";
+import * as SkeletonItemStories from "./SkeletonItem.stories";
 import { Code } from "@/how-it-works/Code";
 import { Appearing } from "@/how-it-works/components/Skeleton";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={SkeletonStories} name="How it works" />
 
 # How Skeleton works
 
-A skeleton is gray shapes that stand in for content while it loads: an avatar and two lines of text for each row of a list, say. This page walks through the real code underneath it: the HTML it renders, how a skeleton tells screen readers what's loading, and how the CSS draws, sizes, and pulses the shapes. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+A skeleton is gray shapes that stand in for content while it loads: an avatar and two lines of text for each row of a list, say. This page walks through the real code underneath it: how to use it in React, the HTML it renders, how a skeleton tells screen readers what's loading, its types, and how the CSS draws, sizes, and pulses the shapes. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -29,13 +33,19 @@ Skeleton doesn't use [Base UI](https://base-ui.com), the library most components
   </tbody>
 </table>
 
-## What it renders
+## Using it in React
 
-Here's a real skeleton, and under it the HTML it has rendered right now. Press the button to show it again from the start, and watch the attributes and the text change.
+Import both components from the package: `import { Skeleton, SkeletonItem } from "design-system"`. `Skeleton` is the loading area. Its `label` is required plain text that says what's loading, such as "Loading applications…", and `delay` waits that many milliseconds before showing it. Its children are other components: the shapes, each a `SkeletonItem`, laid out with Tailwind classes in its `className` to match the content that's coming. A `SkeletonItem` is lines of text (`shape="text"`, the default, with `lines`), a `box`, or a `circle`, sized with its own `className`.
+
+Here's a real skeleton, the JSX that makes it, and the HTML it has rendered right now. Press the button to show it again from the start, and watch the attributes and the text change.
 
 <Unstyled>
   <Appearing />
 </Unstyled>
+
+## What it renders
+
+Each element in the HTML above, and why it's there:
 
 <table>
   <thead>
@@ -57,19 +67,134 @@ Unlike Spinner, both copies are visually hidden: a skeleton shows shapes, not wo
 
 There's no `aria-busy`, the attribute meant to say an area is still loading. Only one screen reader (JAWS) supports it, and it can hold back what the area announces until it's no longer busy.
 
-## How props become attributes
+## Types
 
-The label is required plain text, and the type leaves out the attributes that would change what screen readers hear, such as `role`, `aria-live`, and `aria-busy`.
+Every type the two components' code uses: the four of their own, four from React, and a few pieces of TypeScript itself. First, every prop of each, with its type and default, read from the code and its comments when the page loads. `Skeleton`:
+
+<ArgTypes of={SkeletonStories} />
+
+`SkeletonItem`:
+
+<ArgTypes of={SkeletonItemStories} />
+
+### `SkeletonProps`
+
+<Code file="components/Skeleton/Skeleton.tsx" name="SkeletonProps" />
+
+Everything `<Skeleton>` takes. It starts from `HTMLAttributes<HTMLDivElement>`, every attribute a `<div>` takes, so `id`, `style`, `data-*`, and the rest reach the loading area. `Omit` takes out the ones that would change what screen readers hear: `role`, `aria-live`, `aria-atomic`, and `aria-busy` (the status region inside does the announcing), `aria-label` and `aria-labelledby` (the `label` says what's loading), and `aria-hidden`, which would silence it. It also takes out `className`, to declare it again with its own comment, so the props table above describes it.
+
+The label is a required `string`, not any React content: it's announced as words, and copied into two places. The `&` makes it an intersection: a value has to fit both sides. It's exported: `import type { SkeletonProps } from "design-system"`.
+
+### `SkeletonItemProps`
+
+<Code file="components/Skeleton/SkeletonItem.tsx" name="SkeletonItemProps" />
+
+Everything `<SkeletonItem>` takes: `SharedProps`, below, together with one of two shapes. The `|` makes a union: the props fit one branch or the other. In the first, the shape is text, or left out, and `lines` may come with it. In the second, the shape is a box or a circle, and `lines` is `never`, a type no value has, so it can only be left out: `<SkeletonItem shape="box" lines={2} />` doesn't compile. It's exported.
+
+### `SharedProps`
+
+<Code file="components/Skeleton/SkeletonItem.tsx" name="SharedProps" />
+
+The props every shape has. It starts from every attribute a `<span>` takes, and leaves out `children` (a shape draws its own lines), `role` and `aria-hidden` (a shape is always hidden from screen readers), and `className`, declared again with its own comment. Not exported: it only exists to build `SkeletonItemProps`.
+
+### `SkeletonShape`
+
+<Code file="components/Skeleton/SkeletonItem.tsx" name="SkeletonShape" />
+
+The three shapes, as a union of string literals. `SkeletonItemProps` spells them out in its two branches rather than using this type, since only `text` has lines. It's exported, so an app can type a shape it works out or passes along: `import type { SkeletonShape } from "design-system"`.
+
+### From React
+
+The code imports four types from React. They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HTMLAttributes&lt;Element&gt;</code></td><td>Every attribute an HTML element takes, as React props: <code>id</code>, <code>style</code>, <code>{"aria-*"}</code>, <code>{"data-*"}</code>, and event handlers such as <code>onClick</code>.</td><td>The start of <code>SkeletonProps</code>, for a <code>&lt;div&gt;</code>, and of <code>SharedProps</code>, for a <code>&lt;span&gt;</code>.</td></tr>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element such as <code>&lt;SkeletonItem /&gt;</code>, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>children</code> in <code>SkeletonProps</code>: the shapes.</td></tr>
+    <tr><td><code>Ref&lt;Element&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code> on both components, reaching the <code>&lt;div&gt;</code> and the <code>&lt;span&gt;</code>.</td></tr>
+    <tr><td><code>CSSProperties</code></td><td>What the <code>style</code> prop takes: CSS properties written in camel case, such as <code>fontSize</code>.</td><td>The loading area's <code>style</code>, with <code>--skeleton-delay</code> added to it (see [The loading area](#the-loading-area)).</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>SkeletonProps</code> and <code>SharedProps</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>SkeletonItemProps</code> and <code>SkeletonShape</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>SkeletonProps</code>, <code>SharedProps</code>, and <code>SkeletonItemProps</code>.</td></tr>
+    <tr><td><code>"box"</code></td><td>A literal type: that exact value and no other.</td><td><code>shape</code> in each branch, and <code>SkeletonShape</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop but <code>label</code>, and <code>shape</code> in the second branch.</td></tr>
+    <tr><td><code>never</code></td><td>A type no value has, so a prop typed <code>never</code> can only be left out.</td><td><code>lines</code> on a box or a circle.</td></tr>
+    <tr><td><code>value as Type</code></td><td>A cast: tells TypeScript to treat a value as another type, without changing it.</td><td>The style with <code>--skeleton-delay</code> in it, since <code>CSSProperties</code> doesn't list custom properties.</td></tr>
+  </tbody>
+</table>
+
+## The components
+
+### The loading area
 
 <Code file="components/Skeleton/Skeleton.tsx" name="Skeleton" />
+
+- **The warning.** An empty string passes the type, such as a label from a content system that came back blank. A development warning says so: screen readers would hear nothing while it loads. [The shared pieces page](?path=/docs/components-shared-pieces--how-it-works#warn) explains how warnings work.
+- **The timing** comes from the same hook Spinner uses, below. `data-delayed` and `--skeleton-delay` are only set when there's a delay to wait for.
+- **`{...rest}` first.** Everything else you pass goes on the `<div>` first, and the skeleton's own attributes come after it, so nothing passed in can replace them. Your `style` is kept, with `--skeleton-delay` added to it.
+- **The two copies of the label**: the hidden one gets `aria-hidden` in every phase but `"server"`, and the status region gets the words only in `"announced"`.
 
 The timing, in the same hook Spinner uses:
 
 <Code file="internal/useLoadingAnnouncement.ts" name="useLoadingAnnouncement" />
 
-A shape takes `lines` only when it's text: `<SkeletonItem shape="box" lines={2} />` doesn't compile. Whatever `lines` arrives as, it's made a whole number of at least one. `aria-hidden` is set after your props, so nothing passed in can make a shape heard.
+[How Spinner works](?path=/docs/components-spinner--how-it-works#the-component) walks through it line by line.
+
+### One shape
+
+A shape takes `lines` only when it's text. Whatever `lines` arrives as, it's made a whole number of at least one. `aria-hidden` is set after your props, so nothing passed in can make a shape heard.
 
 <Code file="components/Skeleton/SkeletonItem.tsx" name="SkeletonItem" />
+
+## Functions
+
+Every function the two components' code calls: the components themselves, the shared timing hook, and the helpers every component shares. Neither calls anything from React directly; the hook does.
+
+### In `Skeleton.tsx`
+
+#### `Skeleton`
+
+The loading area, walked through in [The loading area](#the-loading-area).
+
+### In `SkeletonItem.tsx`
+
+#### `SkeletonItem`
+
+One shape, walked through in [One shape](#one-shape).
+
+### From `src/internal`
+
+#### `useLoadingAnnouncement`
+
+When the status region gets its words, shared with Spinner. It reads `delay` once, and moves from `"server"` to `"waiting"` to `"announced"`, using React's `useState` and `useEffect`. Its code is in [The loading area](#the-loading-area). Not exported from the package.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Skeleton uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins each component's class, <code>skeleton</code> or <code>skeleton-item</code>, with yours.</td></tr>
+    <tr><td>[`hasContent`](?path=/docs/components-shared-pieces--how-it-works#hascontent)</td><td>Whether the label has any words in it.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>A label with no words: "has an empty label, so screen readers hear nothing while it loads."</td></tr>
+  </tbody>
+</table>
 
 ## The CSS, rule by rule
 
@@ -116,3 +241,26 @@ Nothing about a skeleton can be pressed or focused, so it has no hit area, no fo
 ## How it's tested
 
 The unit tests check the HTML before and after JavaScript runs (including that it hydrates without a mismatch), when the label is announced with and without a delay, that every shape is hidden from screen readers, the shapes and `lines`, refs, and the props types. The stories check what needs real CSS: that text lines are as tall as their text style, the shorter last line, box and circle sizes, the pulse's speed with and without reduced motion, the delay's fade, and hot dog's ink edge.
+
+## The whole files
+
+<details>
+<summary><code>Skeleton.tsx</code></summary>
+
+<Code file="components/Skeleton/Skeleton.tsx" />
+
+</details>
+
+<details>
+<summary><code>SkeletonItem.tsx</code></summary>
+
+<Code file="components/Skeleton/SkeletonItem.tsx" />
+
+</details>
+
+<details>
+<summary><code>skeleton.css</code></summary>
+
+<Code file="components/Skeleton/skeleton.css" />
+
+</details>

@@ -2,12 +2,19 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as ConnectionsStories from "./Connections.stories";
 import { Code } from "@/how-it-works/Code";
 import { Gap, PaintMix } from "@/experiments/Connections/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={ConnectionsStories} name="How it works" />
 
 # How Connections works
 
 Connections draws a line between any two things inside it that come close together. It never moves anything itself. In the stories, Bounce moves the dots, and Connections only watches: once a frame, it looks at where everything is, works out which pairs are close enough, and draws a line between each of them.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demos call the real functions too.
+
+<Contents />
+
+## What it's made of
 
 It's four files, each with one job:
 
@@ -23,9 +30,7 @@ It's four files, each with one job:
   </tbody>
 </table>
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demos call the real functions too.
-
-## 1. A box with a canvas behind its children
+## A box with a canvas behind its children
 
 Here's what Connections renders: a `div`, and inside it a `canvas` first, then whatever you put inside.
 
@@ -37,7 +42,7 @@ Here's what Connections renders: a `div`, and inside it a `canvas` first, then w
 
 A canvas is a grid of pixels you draw on with JavaScript. It suits this because the lines change every frame: wiping a canvas and drawing a few lines again is cheap, while adding and removing an SVG element for every line that appears or disappears is much more work for the browser.
 
-## 2. Once a frame: the drawing loop
+## Once a frame: the drawing loop
 
 All the work happens in one function, `draw`, inside the component. It runs once per screen refresh, using `requestAnimationFrame`: the browser calls it just before it draws each frame, about 60 times a second, or 120 on a faster screen. Its first line asks for the next frame, so it keeps going until the component goes away, when the effect's cleanup cancels it.
 
@@ -45,16 +50,16 @@ All the work happens in one function, `draw`, inside the component. It runs once
 
 Each frame does the same things in the same order:
 
-1. **Read where everything is.** The box's own position, every element matching `selector` (`.bounce` by default), and each one's position relative to the box. With `blend`, each one's `--connection-color` too. Section 3.
-2. **Turn the distance into pixels.** `"15vw"` means something different in a different-sized window, so it's worked out again each frame. Section 4.
-3. **Find the pairs that are close.** `lines()` checks every pair and returns a line for each one close enough. Sections 5 and 6.
-4. **Draw.** Clear the canvas, then draw each line in the right color and opacity. Sections 7 and 8.
+1. **Read where everything is.** The box's own position, every element matching `selector` (`.bounce` by default), and each one's position relative to the box. With `blend`, each one's `--connection-color` too. See [Where everything is](#where-everything-is).
+2. **Turn the distance into pixels.** `"15vw"` means something different in a different-sized window, so it's worked out again each frame. See [How close is close](#how-close-is-close).
+3. **Find the pairs that are close.** `lines()` checks every pair and returns a line for each one close enough. See [The gap between two boxes](#the-gap-between-two-boxes) and [Which pairs get a line](#which-pairs-get-a-line).
+4. **Draw.** Clear the canvas, then draw each line in the right color and opacity. See [Drawing the lines](#drawing-the-lines) and [Colors](#colors).
 
 Reading comes before drawing on purpose. Measuring an element (`getBoundingClientRect`) can force the browser to work out the layout of the page again if anything has changed since the last measurement. Doing all the measuring together means it does that at most once a frame.
 
 **The settings live in a ref.** The loop starts once, in a `useEffect` with an empty dependency list (`[]`), so it never restarts. To let it see new props anyway, every render copies the current `distance`, `lineWidth`, `fade`, `blend`, and `selector` into `settings.current`, and the loop reads them from there each frame. Changing the distance in the Controls panel takes effect on the next frame, without stopping anything.
 
-## 3. Where everything is
+## Where everything is
 
 Each thing is described by a box: its left and top edges, its width, and its height, in pixels from the top left corner of the Connections box.
 
@@ -66,7 +71,7 @@ The loop gets it from `getBoundingClientRect()`, which gives an element's positi
 
 Bounce and Connections each run their own loop, and Bounce's starts first: a child's `useLayoutEffect` runs before its parent's `useEffect`. The browser calls the frame callbacks in the order they asked, so in every frame the dots move first and Connections measures them after. The lines never lag a frame behind the dots.
 
-## 4. How close is close
+## How close is close
 
 `distance` can be a number of pixels, or a length relative to the window or the text:
 
@@ -92,7 +97,7 @@ A number is already pixels. A string is read with a regular expression (a patter
 
 Anything it can't read, and anything negative, comes out as 0, and a distance of 0 draws no lines at all. That's safer than throwing an error from inside an animation loop, which would stop it for good. The loop reads the root font size from the `html` element each frame, so `"8rem"` follows the reader's browser text size.
 
-## 5. The gap between two boxes
+## The gap between two boxes
 
 This is the heart of it. The question is how far apart two things are, and Connections measures between their **nearest edges**, not their middles. Measuring between middles would treat a big emoji and a tiny dot unfairly: two big things whose edges were touching could still be "far apart" because their middles are. With nearest edges, things that touch are always 0 apart, whatever their size.
 
@@ -126,7 +131,7 @@ Things to try:
 - Make A large and B small, then put B near one of A's corners. The middles are far apart, but the gap is small, so they're joined.
 - Push B into A. The gap is 0 and the strength is 1, the strongest a line gets.
 
-## 6. Which pairs get a line
+## Which pairs get a line
 
 `lines()` checks every pair of boxes once, and makes a line for each pair whose gap is less than the distance.
 
@@ -139,7 +144,7 @@ Things to try:
 - **Strength.** `1 − gap ÷ distance`. Touching is 1, halfway to the distance is 0.5, and it reaches 0 exactly at the distance, which is why a gap equal to the distance gets no line. With `distance` 50 and a gap of 20, the strength is 1 − 20 ÷ 50 = 0.6.
 - **Which two.** `between` holds the two boxes' places in the list. The loop uses them to look up each end's color.
 
-## 7. Drawing the lines
+## Drawing the lines
 
 With the list of lines, `draw` paints them on the canvas.
 
@@ -151,7 +156,7 @@ With the list of lines, `draw` paints them on the canvas.
 
 **Round ends.** `lineCap = "round"` gives each line rounded ends, so a thick line, such as ColorMixing's, ends neatly.
 
-## 8. Colors
+## Colors
 
 Without `blend`, every line is drawn in the canvas's CSS color. With `blend`, each line is a gradient from one thing's `--connection-color` to the other's, and a thing without one uses the line color.
 
@@ -169,7 +174,7 @@ With `blend="paint"`, the gradient gets 13 stops (`PAINT_STOPS` + 1), at 0, 1/12
 
 <Code file="experiments/Connections/Connections.tsx" name="PAINT_STOPS" />
 
-## 9. Mixing like paint
+## Mixing like paint
 
 Paint works the opposite way to light. Each paint absorbs some colors and reflects the rest, so mixing paints takes colors away. Blue paint and yellow paint both reflect some green, and green is all that survives the mix. Painters describe colors with three primaries, red, yellow, and blue (RYB), instead of the screen's red, green, and blue (RGB).
 

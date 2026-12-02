@@ -1,16 +1,19 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import { AtSign, Search } from "lucide-react";
 import * as InputStories from "./Input.stories";
 import { Input } from "@/components/Input/Input";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { EmailForm, PointerAndDensity } from "@/how-it-works/components/Input";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={InputStories} name="How it works" />
 
 # How Input works
 
 An input is a single-line text field, with its label, optional help text, and an error. It's the pattern every text field in the system follows: [Text area](?path=/docs/components-text-area--how-it-works) builds on it. This page walks through the real code underneath it: what HTML it renders, how each prop gets there, and how the CSS draws it. Every code block is read from the source files when the page loads, so it's always the code that ships, and every demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -26,6 +29,7 @@ Input is a thin layer over [Base UI](https://base-ui.com), an unstyled React lib
     <tr><td><code>src/internal/text-field.css</code> and <code>field.css</code></td><td>The look Input shares with TextArea: the wrapper, the field, its edge, every state, hot dog mode, and Windows high contrast (<code>text-field.css</code>), and the label and help text every form control shares (<code>field.css</code>). Not components, but part of the published stylesheet.</td></tr>
     <tr><td><code>index.ts</code></td><td>What the package exports: <code>Input</code> and the <code>InputProps</code>, <code>InputSize</code>, and <code>InputType</code> types.</td></tr>
     <tr><td><code>src/internal/FieldError.tsx</code>, <code>ErrorIcon.tsx</code>, and <code>field-error.css</code></td><td>The error message every form control shares: an icon and words. Not exported.</td></tr>
+    <tr><td><code>src/internal/ReadOnlyNote.tsx</code> and <code>read-only-note.css</code></td><td>The "Read only" note beside a read-only control's label. Not exported.</td></tr>
     <tr><td><code>src/internal/warn.ts</code> and <code>cx.ts</code></td><td>A development warning for an input with no name, and a helper that joins class names. Not exported.</td></tr>
     <tr><td><code>Input.test.tsx</code> and <code>Input.stories.tsx</code></td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
   </tbody>
@@ -46,9 +50,13 @@ The Base UI parts, and what each one brings:
   </tbody>
 </table>
 
-## What it renders
+## Using it in React
 
-Here's a real input with a description, and under it the HTML it has rendered right now. Type in it, then press Tab to leave it, and watch the attributes change.
+Import it from the package, `import { Input } from "design-system"`, and give it a `label`. `type` says what kind of text it takes: `email`, `password`, `search`, `tel`, `url`, or the default, `text`. `description` adds help text, and `invalid` with `error` shows a problem in words. `name` is what the form sends it as. Leave the text to the field, starting from `defaultValue`, or hold it yourself with `value` and `onValueChange`.
+
+Five props take anything React can render, not only words. `label`, `description`, and `error` can hold a link or other inline elements. `iconStart` and `iconEnd` take an icon component, such as Lucide's `<Search />`: see [With icons](#with-icons).
+
+Here's a real input with a description, the JSX that makes it, and the HTML it has rendered right now. Type in it, then press Tab to leave it, and watch the attributes change.
 
 <Unstyled>
   <Inspect hint="Type an email address, then press Tab.">
@@ -56,7 +64,9 @@ Here's a real input with a description, and under it the HTML it has rendered ri
   </Inspect>
 </Unstyled>
 
-Each element, who puts it there, and why:
+## What it renders
+
+Each element in the HTML above, who puts it there, and why:
 
 <table>
   <thead>
@@ -103,15 +113,13 @@ The order in the HTML matches what you see, so a screen reader reading the page 
 This is a real form that checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again each time it changes, so the error goes away as soon as it's fixed. It doesn't check when you leave the field: that's when you're reaching for the button, and an error disappearing then would move the button out from under your click. Whether a field is invalid is the page's decision, not the input's: the page passes `invalid` and `error`.
 
 <Unstyled>
-  <Inspect hint="Select Save email with the field empty, or with an address like ada@. Then type to fix it, and watch the error go as soon as it's right.">
-    <EmailForm />
-  </Inspect>
+  <EmailForm />
 </Unstyled>
 
 - `invalid` goes to `Field.Root`, and Base UI sets `aria-invalid="true"` and `data-invalid` on the input. Our code never writes `aria-invalid` itself.
 - The error's `id` is added to `aria-describedby` after the description's, so both are read.
 - `required` is the native attribute, which tells screen readers too. The form uses `noValidate` so the page's own messages show, rather than the browser's bubbles.
-- The error is a `<div class="field-error input__error">` with an icon and words, so the problem is never only a red edge. It's drawn by the shared `FieldError`, which [How Checkbox works](?path=/docs/components-checkbox--how-it-works) explains in full, along with the development warnings.
+- The error is a `<div class="field-error input__error">` with an icon and words, so the problem is never only a red edge. It's drawn by the shared [`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror), which every form control uses.
 
 ### Disabled and read-only
 
@@ -125,37 +133,108 @@ This is a real form that checks itself the way [Forms](?path=/docs/foundations-f
 </Unstyled>
 
 - **Disabled** is the native `disabled` attribute: the browser blocks typing, skips the field with Tab, and leaves it out of the form. Base UI adds `data-disabled` to every part, which is how the CSS dims the label too.
-- **Read-only** is the native `readonly` attribute: you can't change the text, but you can focus it, select it, and copy it, and the form still sends it. The label gets a "Read only" note with a lock, hidden from screen readers, which already announce the field as read only. The shared `ReadOnlyNote` draws it, and [How Checkbox works](?path=/docs/components-checkbox--how-it-works) explains it.
+- **Read-only** is the native `readonly` attribute: you can't change the text, but you can focus it, select it, and copy it, and the form still sends it. The label gets a "Read only" note with a lock, hidden from screen readers, which already announce the field as read only. The shared [`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote) draws it.
 
-## From props to HTML
+## Types
 
-### The props
+Every type Input's code uses: the five of its own, three from React, two from Base UI, and a few of TypeScript's own. First, every prop with its type and default, read from the code and its comments when the page loads:
 
-An input must have a name a screen reader can announce. The props type makes that a compile error rather than something to remember:
+<ArgTypes of={InputStories} />
 
-<Code file="components/Input/Input.tsx" name="Labelled" />
-
-It's a union, which TypeScript reads as "one of these": either `label`, or an `aria-label`. Leave out both and the code doesn't compile. The label's type is `Exclude<ReactNode, undefined | null | boolean>`, all of React's renderable content except the values that render nothing. Plain `ReactNode` would accept `undefined`, and a nameless input would compile.
-
-**Why `label` is a prop, not `children`.** A switch or checkbox wraps its label, so its label is its children. A text field can't: the label sits above it as a separate element, and the help text goes between them. An `<input>` has no children either, so `children` isn't accepted at all.
-
-An empty string still passes the type. That's what `warnIfUnnamed()` is for: it prints a warning in development when the label renders nothing and there's no `aria-label`. [How Checkbox works](?path=/docs/components-checkbox--how-it-works) explains when the system warns.
-
-<Code file="components/Input/Input.tsx" name="InputType" />
-
-<Code file="components/Input/Input.tsx" name="InputSize" />
-
-`type` only accepts text-like types. A number or a date needs different behavior and its own component, so `type="number"` doesn't compile. `size` takes the system's two sizes.
-
-<Code file="components/Input/Input.tsx" name="OwnProps" />
-
-Most of these are Base UI's or the browser's own props, declared again here with our JSDoc. Storybook builds the docs table from the component's own types and doesn't read types inherited from `node_modules`, so a prop that isn't declared here wouldn't appear in it.
+### `InputProps`
 
 <Code file="components/Input/Input.tsx" name="InputProps" />
 
-The full props type is the label union, our props, and everything else Base UI's `Input` takes, less `className` (it goes on the wrapper), `render` (which would swap the `<input>` for another element), and `children`.
+Everything `<Input>` takes. The `&` makes it an intersection: a value has to fit every part at once. So it's the label pair from `Labelled`, our props from `OwnProps`, and everything else Base UI's `Input` takes, which is every attribute of an HTML `<input>` and a few of Base UI's own. `Omit` takes some of those out:
 
-### The component
+- **`className`**: Base UI's can be a function of the field's state. Ours is a plain string, and it goes on the wrapper, not the `<input>`.
+- **`render`**, which would swap the `<input>` for another element, and **`children`**, which an `<input>` can't have.
+- **`aria-label`**, and **`keyof OwnProps`**, every prop `OwnProps` declares, so that `Labelled` and `OwnProps` are the only places those are typed, with our comments.
+
+It's exported, so an app can type a component that passes props on to an input: `import type { InputProps } from "design-system"`.
+
+### `Labelled`
+
+An input must have a name a screen reader can announce. This type makes that a compile error rather than something to remember:
+
+<Code file="components/Input/Input.tsx" name="Labelled" />
+
+The `|` makes it a union, which TypeScript reads as "one of these": either `label`, or an `aria-label`. Leave out both and the code doesn't compile. The label's type is `Exclude<ReactNode, undefined | null | boolean>`, all of React's renderable content except the values that render nothing. Plain `ReactNode` would accept `undefined`, and a nameless input would compile. The `?` after a prop's name makes it optional, so in the second branch `label` can be left out, and its type, `undefined`, allows nothing else.
+
+**Why `label` is a prop, not `children`.** A switch or checkbox wraps its label, so its label is its children. A text field can't: the label sits above it as a separate element, and the help text goes between them. An `<input>` has no children either, so `children` isn't accepted at all.
+
+An empty string still passes the type. That's what [`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed) is for: it prints a warning in development when the label renders nothing and there's no `aria-label`. Not exported: it only exists to build `InputProps`.
+
+### `OwnProps`
+
+<Code file="components/Input/Input.tsx" name="OwnProps" />
+
+An `interface` is a named list of props and their types. Most of these are Base UI's or the browser's own props, declared again here with our comments. Storybook builds the props table above from the component's own types and doesn't read types inherited from `node_modules`, so a prop that isn't declared here wouldn't appear in it.
+
+`autoComplete` and `inputMode` borrow their types from React's: `InputHTMLAttributes<HTMLInputElement>["autoComplete"]` is the type of the `autoComplete` prop inside React's input attributes, so it takes exactly what an `<input>` takes, such as `"email"` or `"new-password"`. Not exported.
+
+### `InputType`
+
+<Code file="components/Input/Input.tsx" name="InputType" />
+
+The values `type` takes: a union of string literals, so it's exactly one of the six, and anything else doesn't compile. Only text-like types: a number or a date needs different behavior and its own component, so `type="number"` doesn't compile. Use [NumberField](?path=/docs/components-number-field--how-it-works) or [DatePicker](?path=/docs/components-date-picker--how-it-works) instead.
+
+It's exported, so an app can type a value it passes along: `import type { InputType } from "design-system"`.
+
+### `InputSize`
+
+<Code file="components/Input/Input.tsx" name="InputSize" />
+
+The system's two sizes, which become `data-size` on the wrapper. There's no small size: [Sizes: mouse, touch, and density](#sizes-mouse-touch-and-density) explains why. Exported, like `InputType`.
+
+### From React
+
+Input's code imports three types from React (`import type { InputHTMLAttributes, ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Input uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element such as <code>&lt;Search /&gt;</code>, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code> (less the values that render nothing), <code>description</code>, <code>error</code>, <code>iconStart</code>, and <code>iconEnd</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLInputElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the <code>&lt;input&gt;</code>.</td></tr>
+    <tr><td><code>InputHTMLAttributes&lt;HTMLInputElement&gt;</code></td><td>Every attribute an HTML <code>&lt;input&gt;</code> takes, as React props.</td><td>The types of <code>autoComplete</code> and <code>inputMode</code>, in <code>OwnProps</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+`Input.tsx` imports Base UI's `Input` as `BaseInput` (`import { Input as BaseInput } from "@base-ui/react/input"`), since our component is called `Input` too. Base UI keeps each part's types under the part's name, so `BaseInput.Props` is a type inside it.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Input uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseInput.Props</code></td><td>Every prop Base UI's <code>Input</code> takes: an <code>&lt;input&gt;</code>'s attributes, plus <code>onValueChange</code>, and <code>className</code>, <code>style</code>, and <code>render</code>, which can be functions of the field's state.</td><td>The last part of <code>InputProps</code>, with some props taken out by <code>Omit</code>.</td></tr>
+    <tr><td><code>BaseInput.ChangeEventDetails</code></td><td>The second thing <code>onValueChange</code> is called with: the browser's <code>event</code> behind the change, a <code>reason</code>, and <code>cancel()</code>, which stops Base UI handling the change.</td><td>The type of <code>onValueChange</code>, in <code>OwnProps</code>.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where Input uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out. Built into TypeScript.</td><td><code>Labelled</code>, to take <code>undefined</code>, <code>null</code>, and booleans out of <code>ReactNode</code>.</td></tr>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>InputProps</code>, to take props out of Base UI's.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of a type's props, as a union.</td><td><code>keyof OwnProps</code>, in <code>InputProps</code>.</td></tr>
+    <tr><td><code>Type["prop"]</code></td><td>The type of one prop of another type.</td><td><code>autoComplete</code> and <code>inputMode</code>, in <code>OwnProps</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Labelled</code>, <code>InputType</code>, and <code>InputSize</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>InputProps</code>.</td></tr>
+    <tr><td><code>"email"</code>, <code>"md"</code></td><td>A literal type: that exact value and no other.</td><td><code>InputType</code> and <code>InputSize</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop in <code>OwnProps</code>, and one in each branch of <code>Labelled</code>.</td></tr>
+  </tbody>
+</table>
+
+## The component
 
 <Code file="components/Input/Input.tsx" name="Input" />
 
@@ -169,6 +248,36 @@ Reading it top to bottom:
 6. **The error** comes after the description, still before the box, for the same reasons. `FieldError` gets `match={invalid}`, so the message only shows while the input is invalid.
 7. **The box and icons.** `data-icon-start` and `data-icon-end` are `true` or `undefined`. React leaves an attribute out entirely when it's `undefined`, so the box is only marked when there's an icon.
 8. **The input** gets `rest`, the `ref`, our class, `type`, `disabled`, and `name`. A `ref` reaches the real `<input>`, to focus it or select its text.
+
+## Functions
+
+Every function Input's code calls. `Input.tsx` declares only one, the component itself. The others are the pieces every form control shares.
+
+### In `Input.tsx`
+
+#### `Input`
+
+The component itself, walked through top to bottom in [The component](#the-component).
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Input uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the wrapper's classes, <code>text-field</code> and <code>input</code>, with yours.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>An input whose label renders nothing, with no <code>aria-label</code> or <code>aria-labelledby</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error between the description and the field.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the label, when the input is read-only and not disabled.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+Input calls none of React's functions: it keeps no state of its own. Base UI's parts keep the field's state, such as whether it has focus or has been changed.
 
 ## How it looks
 
@@ -349,16 +458,4 @@ In forced colors mode (Windows Contrast themes), the browser replaces the page's
 
 </details>
 
-<details>
-<summary><code>src/internal/FieldError.tsx</code></summary>
-
-<Code file="internal/FieldError.tsx" />
-
-</details>
-
-<details>
-<summary><code>src/internal/ErrorIcon.tsx</code></summary>
-
-<Code file="internal/ErrorIcon.tsx" />
-
-</details>
+The shared `FieldError.tsx`, `ErrorIcon.tsx`, `ReadOnlyNote.tsx`, `warn.ts`, and `cx.ts` are on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works#the-whole-files).

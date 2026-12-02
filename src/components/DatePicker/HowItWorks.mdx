@@ -1,15 +1,18 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as DatePickerStories from "./DatePicker.stories";
 import { DatePicker } from "@/components/DatePicker/DatePicker";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { LocalePair, StartDateForm } from "@/how-it-works/components/DatePicker";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={DatePickerStories} name="How it works" />
 
 # How Date picker works
 
 A date picker is a text field for one date. People can type the date in several forms, or pick it from a month calendar that opens from a button at the end of the field. Its value, and what the form submits, is a date-only `yyyy-mm-dd` string, so time zones can't shift it. Around that, it's a text field like [Input](?path=/docs/components-input--how-it-works): the same label, help text, error, edge, states, and themes. This page covers what's different. Every code block is read from the source files when the page loads, so it's always the code that ships, and every demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -30,15 +33,19 @@ A date picker is a text field for one date. People can type the date in several 
 
 [Base UI](https://base-ui.com) has no date picker, so it's built from Base UI's `Field` parts (the label, help text, and error, linked to the input) and its `Popover` (the button, the popup, its focus, and closing on Escape or a click outside), with React DayPicker's calendar inside, as shadcn's Base UI date picker does.
 
-## What it renders
+## Using it in React
 
-Here's a real date picker in a real form. It's required, takes dates from Nov 3 to Dec 31, 2026, and checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again on every keystroke.
+Import `DatePicker` from the package and give it a `label` and a `name`: `import { DatePicker } from "design-system"`. Its value is a `yyyy-mm-dd` string: pass `defaultValue` to start it with one, or `value` and `onValueChange` to control it. `min` and `max` limit the days the calendar lets people pick, `today` fixes which day the calendar calls today, and `locale` changes how dates are shown and read, with a locale imported from `design-system/date-locales`. `label`, `description`, and `error` take any React content, such as a link in the description, not just text. `isDateValue`, exported beside it, tells the page's own check whether a value is a real date.
+
+Here's a real date picker in a real form, the JSX that makes it, and the HTML it has rendered right now. It's required, takes dates from Nov 3 to Dec 31, 2026, and checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again on every keystroke. A failed submit focuses the field by its `id`.
 
 <Unstyled>
-  <Inspect hint="Select Save start date while it's empty. Type next Tuesday and watch the error change, then type 11/27/2026, leave the field, and watch it become Nov 27, 2026. Then open the calendar, pick a day, and save it.">
-    <StartDateForm />
-  </Inspect>
+  <StartDateForm />
 </Unstyled>
+
+## What it renders
+
+Each element in the HTML above, and why it's there:
 
 <table>
   <thead>
@@ -55,23 +62,115 @@ Here's a real date picker in a real form. It's required, takes dates from Nov 3 
   </tbody>
 </table>
 
-## From props to HTML
+## Types
 
-### The props
+Every type DatePicker's code uses: the six of its own, one from date-fns, one from Base UI, four from React, and several from TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
+
+<ArgTypes of={DatePickerStories} />
+
+### `DatePickerProps`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="DatePickerProps" />
+
+Everything `<DatePicker>` takes: an intersection (`&`) of three parts, so a value has to fit all three. `Labelled` and `OwnProps`, below, are DatePicker's own. The rest are Base UI's input props, less the ones that would check or shape the shown text rather than the date, such as `pattern` and `maxLength`, or make it something other than a text field, such as `type`. `keyof OwnProps` is every name in `OwnProps`: they're taken out of Base UI's props too, so DatePicker's own comments and types are the ones that count. It's exported, so an app can type a component that passes props on to a date field: `import type { DatePickerProps } from "design-system"`.
+
+<Code file="components/DatePicker/DatePicker.tsx" name="dropped" />
+
+TypeScript refuses these, but JavaScript can still pass them. Each would check or shape the shown text, not the date, so they're removed first. `min` and `max` are our own props, and never reach the text input. `as const` keeps the list's exact names, rather than widening it to any strings.
+
+### `OwnProps`
 
 <Code file="components/DatePicker/DatePicker.tsx" name="OwnProps" />
 
 The value is a string. It's a `yyyy-mm-dd` date once what's typed reads as one, `""` when empty, and otherwise the text as typed, trimmed: "next Tuesday" stays "next Tuesday", so the page can tell "empty" from "not a real date". `onValueChange` is called on every keystroke, with the value read so far, which is how a page re-checks a field as it changes.
 
+Some of these are Base UI's or HTML's already, such as `disabled`, `name`, and `onBlur`; they're declared again here with their own comments, since Storybook doesn't read comments from props inherited from `node_modules`. `onBlur` and `autoComplete` take their types from Base UI's and React's, with `Type["prop"]`, which reads the type of one prop out of another type. The `?` after each name makes it optional. Not exported.
+
+### `Labelled`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="Labelled" />
+
+A date field needs a name: a visible label, or an `aria-label`. The `|` makes it a union, and the props fit one branch or the other. In the first, `label` is required. In the second, `label` can only be left out, and `aria-label` is required. So a field with neither doesn't compile. `label` is `Exclude<ReactNode, undefined | null | boolean>`: any React content but the values that render nothing, so `label={undefined}` doesn't count as a label. Not exported: it only exists to build `DatePickerProps`.
+
+### `DatePickerChangeDetails`
+
 <Code file="components/DatePicker/DatePicker.tsx" name="DatePickerChangeDetails" />
 
-<Code file="components/DatePicker/DatePicker.tsx" name="isDateValue" />
+What `onValueChange` gets as its second argument, beside the value. `reason` is a union of two string literals, so it's exactly `"type"` or `"pick"`. `isDate` is the same answer [`isDateValue`](#isdatevalue) gives. It's exported, so a page can type its own handler: `import type { DatePickerChangeDetails } from "design-system"`.
 
-The component never decides whether a date is acceptable: that's the page's choice, and its timing (on submit, then on every change) is the page's too. But it already knows whether the text is a real date, so it says so, in `details.isDate` and in `isDateValue`, which the page calls when it checks. A pattern like `/^\d{4}-\d{2}-\d{2}$/` isn't enough: "2026-11-31" matches it, and is kept as typed, because November has 30 days. The demo above checks with `isDateValue`.
+### `DatePickerSize`
 
-<Code file="components/DatePicker/DatePicker.tsx" name="dropped" />
+<Code file="components/DatePicker/DatePicker.tsx" name="DatePickerSize" />
 
-TypeScript refuses these, but JavaScript can still pass them. Each would check or shape the shown text, not the date, so they're removed first. `min` and `max` are our own props, and never reach the text input.
+The sizes `size` takes: a union of string literals, `md` or `lg`, and anything else doesn't compile. Leaving it out gives `md`. It becomes `data-size` on the outer element. Exported.
+
+### `DateLocale`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="DateLocale" />
+
+Another name for date-fns's `Locale`, the type of the locale objects in `design-system/date-locales`. It's exported, so an app can type a locale it passes along, `import type { DateLocale } from "design-system"`, without installing date-fns itself.
+
+### From date-fns
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where DatePicker uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Locale</code></td><td>A locale object: how one language and region writes dates, its month and weekday names, and the first day of its week.</td><td><code>DateLocale</code>, the type of the <code>locale</code> prop.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where DatePicker uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseInput.Props</code></td><td>Every prop Base UI's <code>Input</code> takes: an <code>&lt;input&gt;</code>'s attributes, plus Base UI's own, such as <code>onValueChange</code>. Base UI exports each part's props type on the part itself.</td><td>The start of <code>DatePickerProps</code>, and the type of <code>onBlur</code>, read out of it.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+DatePicker's code imports four types from React (`import type { ChangeEventHandler, InputHTMLAttributes, ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where DatePicker uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code> (without the values that render nothing), <code>description</code>, and <code>error</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLInputElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the visible <code>&lt;input&gt;</code>.</td></tr>
+    <tr><td><code>ChangeEventHandler&lt;HTMLInputElement&gt;</code></td><td>The type of an input's <code>onChange</code> function.</td><td><code>onChange</code>, the text field's own change event.</td></tr>
+    <tr><td><code>InputHTMLAttributes&lt;HTMLInputElement&gt;</code></td><td>Every attribute an <code>&lt;input&gt;</code> takes, as React props.</td><td>The type of <code>autoComplete</code>, read out of it.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where DatePicker uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out.</td><td><code>DatePickerProps</code>, to take what a date field can't use out of Base UI's props.</td></tr>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out.</td><td><code>label</code> in <code>Labelled</code>: <code>ReactNode</code> without <code>undefined</code>, <code>null</code>, and booleans.</td></tr>
+    <tr><td><code>Record&lt;Keys, Type&gt;</code></td><td>An object whose keys are <code>Keys</code> and whose values are <code>Type</code>.</td><td><code>withoutDropped</code>, which treats the props as <code>Record&lt;string, unknown&gt;</code>, any names with any values, so it can delete names from its copy.</td></tr>
+    <tr><td><code>ReturnType&lt;Function&gt;</code></td><td>The type a function returns.</td><td><code>ReturnType&lt;typeof setTimeout&gt;</code>, the reset timer's id.</td></tr>
+    <tr><td><code>A | B</code>, <code>A &amp; B</code></td><td>A union (fits <code>A</code> or <code>B</code>) and an intersection (fits both at once).</td><td><code>Labelled</code>, <code>DatePickerSize</code>, <code>reason</code>, and <code>DatePickerProps</code>.</td></tr>
+    <tr><td><code>"pick"</code></td><td>A literal type: that exact value and no other.</td><td><code>DatePickerSize</code> and <code>reason</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop in <code>OwnProps</code>, and <code>label</code> or <code>aria-label</code> in one branch of <code>Labelled</code>.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of a type's props, as a union.</td><td><code>keyof OwnProps</code>, in the list <code>Omit</code> takes out.</td></tr>
+    <tr><td><code>Type["prop"]</code></td><td>The type of one prop of another type.</td><td><code>onBlur</code>, <code>autoComplete</code>, and <code>change</code>'s <code>reason</code> argument.</td></tr>
+    <tr><td><code>typeof value</code></td><td>In a type, the type of a value that's already declared.</td><td><code>typeof setTimeout</code>.</td></tr>
+    <tr><td><code>as const</code>, <code>value as Type</code></td><td>Keeps a value's exact type; and tells TypeScript to treat a value as a type. Neither changes anything when the code runs.</td><td><code>dropped</code>, and <code>withoutDropped</code>'s copy.</td></tr>
+    <tr><td><code>&lt;T extends object&gt;</code></td><td>A type parameter: the function works for any type <code>T</code> that's an object, and keeps it.</td><td><code>withoutDropped</code>, so the props come back with their own type.</td></tr>
+  </tbody>
+</table>
+
+## From props to HTML
 
 ### Dates are strings
 
@@ -90,9 +189,7 @@ The text is read on every keystroke, in the `locale`. The year must be four digi
 The field shows the locale's medium date with a four-digit year: "Nov 12, 2026" in en-US, "12 Nov 2026" in en-GB. Whatever it shows has to read back, so a unit test types the shown text back into the field in all 95 of date-fns's locales. In 8 of them, date-fns can't read its own month abbreviations, and the field shows numbers instead.
 
 <Unstyled>
-  <Inspect hint="The same date in two locales: the shown format follows locale. Open each calendar: the en-GB week starts on Monday.">
-    <LocalePair />
-  </Inspect>
+  <LocalePair />
 </Unstyled>
 
 ### The component
@@ -123,6 +220,189 @@ DayPicker names a day "Sunday, November 1st, 2026", which doesn't contain the "1
 <Code file="internal/usePortalScope.ts" name="usePortalScope" />
 
 The popup is portalled to the end of `<body>`, so a dialog's or table's `overflow` can't clip it. But the theme, pointer mode, and density are attributes on the page's sections, and the popup would leave them behind: in a hot dog section, the calendar would be light-themed, and on touch, mouse-sized. So the component copies them from the field's nearest ancestors onto the portal, and follows any change while it's open.
+
+## Functions
+
+Every function DatePicker's code calls, one at a time: the ones in `DatePicker.tsx`, the ones declared inside the component, the ones it borrows from `src/internal/`, and React's. Where the page already explains one, its entry links there.
+
+### In `DatePicker.tsx`
+
+#### `DatePicker`
+
+The component itself, walked through top to bottom in [The component](#the-component).
+
+#### `isDateValue`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="isDateValue" />
+
+Whether a value is a real date. It's exported, so the page's own check can call it: `import { isDateValue } from "design-system"`. It's `isRealDate`, below, under a name for the package, so what counts as a date is decided in one place.
+
+The component never decides whether a date is acceptable: that's the page's choice, and its timing (on submit, then on every change) is the page's too. But it already knows whether the text is a real date, so it says so, in `details.isDate` and in `isDateValue`, which the page calls when it checks. A pattern like `/^\d{4}-\d{2}-\d{2}$/` isn't enough: "2026-11-31" matches it, and is kept as typed, because November has 30 days. The demo in [Using it in React](#using-it-in-react) checks with `isDateValue`.
+
+#### `withoutDropped`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="withoutDropped" />
+
+A copy of the props without the ones in `dropped` (in [`DatePickerProps`](#datepickerprops)). The component calls it first, on every prop, so none of them can reach the input through `...rest`. It copies rather than deleting from the props React passed in, which must never be changed. `<T extends object>` makes it return the same type it's given, so the props keep their types.
+
+#### `checkedDate`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="checkedDate" />
+
+Called for `min`, `max`, and `today`, which must be `yyyy-mm-dd` dates. One that isn't would leave the calendar unable to tell which days can be picked, so it's ignored, with a [warning](?path=/docs/components-shared-pieces--how-it-works#warn) that says why. Left out (`undefined`) is fine, and passes straight through.
+
+#### `CalendarIcon`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="CalendarIcon" />
+
+The calendar button's icon, drawn as Lucide's calendar. It's drawn here rather than imported, because Lucide is only a development dependency of the package. It's `aria-hidden`, since the button is named in words, "Choose date", followed by the field's label. Its size and line width come from `inset-button.css` and `date-picker.css`.
+
+### Inside the component
+
+These are declared inside `DatePicker`, so they can read its props and state, and they're made again on every render, like any function declared in a component. Three more are written straight into the JSX, with no name, on the text input: `onFocus` clears `edited`, `onBlur` calls `tidy`, and `onKeyDown` calls `tidy` on Enter. Each also calls the page's own handler, if it passed one.
+
+#### `change`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="DatePicker > change" />
+
+Every change of value goes through here, typed or picked. Uncontrolled, it keeps the new value itself. Either way it sets the field's text, and tells the page with `onValueChange`: the new value, and `details` saying why (`reason`), what the field shows (`text`), and whether the value is a real date (`isDate`).
+
+#### `handleText`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="DatePicker > handleText" />
+
+Base UI's Input calls it with the field's new text on every keystroke, paste, or cut. It marks the field as edited, so `tidy` knows to rewrite it later, and passes on the value the text reads as, from `readValue`, with the text exactly as typed.
+
+#### `tidy`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="DatePicker > tidy" />
+
+Rewrites a real date in the shown format, "11/12/2026" becoming "Nov 12, 2026", once you're done: on leaving the field, or pressing Enter. Only after an edit, so tabbing through a field never changes it. It doesn't call `onValueChange`, since the value is the same. `flushSync`, from React DOM, makes React draw the new text at once, so a page's own `onBlur` handler, which runs straight after, already reads the tidied text.
+
+#### `onReset`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="DatePicker > onReset" />
+
+Declared inside an effect that listens for the field's form being reset, only while the field is uncontrolled. The browser fires `reset` before it resets the fields, so it waits a moment (`setTimeout` of 0), then checks the page didn't cancel the reset, and puts back `defaultValue` and its text. `defaultRef` holds the latest `defaultValue`, so the listener doesn't need adding again whenever it changes.
+
+#### `openChange`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="DatePicker > openChange" />
+
+Base UI's Popover calls it when the calendar should open or close: the button, Escape, a click outside. Opening reads today again, since a page can stay open past midnight, and picks the month the calendar opens on with `openingMonth`.
+
+#### `pick`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="DatePicker > pick" />
+
+The calendar calls it with the day you chose. It closes the calendar, and changes the value with the day's shown text, unless it's the day already chosen, which only closes it.
+
+#### `initialFocus`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="DatePicker > initialFocus" />
+
+Base UI's Popover calls it as the calendar opens, for the element to focus. The grid's Tab stop is the chosen day, or today, or the first day that can be picked, and the arrow keys move from there. A month with no day that can be picked falls back to a month button, then the popup itself. `true` would mean Base UI's own choice.
+
+#### `finalFocus`
+
+<Code file="components/DatePicker/DatePicker.tsx" name="DatePicker > finalFocus" />
+
+Where focus goes as the calendar closes: back to the button that opened it. If the field became read-only while it was open, the button is gone, so focus goes to the input.
+
+### From `src/internal`
+
+The functions DatePicker imports from `src/internal/`, apart from the ones every component shares (below). DatePicker is the only component that uses the dates and the calendar so far. None is exported from the package.
+
+#### `isRealDate`
+
+<Code file="internal/dates.ts" name="isRealDate" />
+
+Whether a string is a `yyyy-mm-dd` date that exists. It builds the date and checks it didn't roll over: `new Date(2026, 1, 30)` quietly becomes March 2, so "2026-02-30" fails. `setFullYear` is there because `new Date` reads years 0 to 99 as 1900 to 1999. `text is string` tells TypeScript the value is a string wherever this returns `true`.
+
+#### `readValue`
+
+<Code file="internal/dates.ts" name="readValue" />
+
+What typed text means: the date it reads as, by the rules in [Reading what's typed](#reading-whats-typed), or else the text, with its spaces tidied by `normalize`.
+
+#### `textOf`
+
+<Code file="internal/dates.ts" name="textOf" />
+
+The other way: what the field shows for a value. A real date in the shown format, and anything else, such as half-typed text, as it is.
+
+#### `formatShown`
+
+<Code file="internal/dates.ts" name="formatShown" />
+
+A date in the locale's shown format, "Nov 12, 2026" in English, using `shownPattern` (in [Reading what's typed](#reading-whats-typed)) and date-fns's `format`. It goes through `toDate`, so the day can't shift with the time zone.
+
+#### `monthOf`
+
+<Code file="internal/dates.ts" name="monthOf" />
+
+The first of a date's month. The calendar knows which month to show by this one string, so moving it is a string comparison: `"2026-11-01" < "2026-12-01"`.
+
+#### `todayIso`
+
+<Code file="internal/dates.ts" name="todayIso" />
+
+Today, in the browser's time zone, as `yyyy-mm-dd`, through `toIso`, which writes a `Date`'s local day. The `today` prop replaces it, so stories and tests show the same month every day.
+
+#### `openingMonth`
+
+<Code file="internal/Calendar.tsx" name="openingMonth" />
+
+The month the calendar opens on: the value's, if it's a date, or today's, moved into the range `min` and `max` allow, so the calendar never opens on a month where nothing can be picked.
+
+#### `Calendar`
+
+<Code file="internal/Calendar.tsx" name="Calendar" />
+
+The month grid inside the popup: React DayPicker, with our classes on every part (`classNames`, in [The calendar](#the-calendar)), and the dates converted from strings to `Date`s and back at its edge, so the rest of the code only sees strings.
+
+#### `useMergedRef`
+
+<Code file="internal/useMergedRef.ts" name="useMergedRef" />
+
+The component needs the input element itself, for focus and to find its form, and the page may pass a `ref` to it too. This gives React one ref that fills both. React calls it with the element, and runs the cleanup it returns when the element goes, which empties both the way React would have.
+
+#### `usePortalScope`
+
+Copies the theme, pointer mode, density, motion, direction, and language onto the calendar's portal, so it looks like the field it opened from. Its code is in [Into the popup](#into-the-popup).
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What DatePicker uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the field's classes, <code>text-field</code> and <code>date-picker</code>, with yours.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>A <code>min</code>, <code>max</code>, or <code>today</code> that isn't a date, and a <code>min</code> after <code>max</code>.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A field with no label and no <code>aria-label</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error under the label.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the label.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What DatePicker uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useState</code></td><td>A value the component remembers between renders, and a function that changes it and draws the component again.</td><td>The value (uncontrolled), the text, whether the calendar is open, its month, and today.</td></tr>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td>The input, the button, the popup, and the field, and <code>edited</code> and <code>defaultRef</code>.</td></tr>
+    <tr><td><code>useMemo</code></td><td>Keeps a result, and works it out again only when what it's made from changes.</td><td>What the text reads as, so it isn't read twice in one render.</td></tr>
+    <tr><td><code>useEffect</code></td><td>Runs code after React has drawn the component, and its cleanup before it runs again or the component goes.</td><td>Listening for the form's reset.</td></tr>
+    <tr><td><code>useId</code></td><td>An id that's unique on the page, and the same on the server and in the browser.</td><td>The ids that name the calendar button by "Choose date," and the label.</td></tr>
+    <tr><td><code>flushSync</code>, from React DOM</td><td>Draws a change at once, rather than when React next gets to it.</td><td><code>tidy</code>, so a page's <code>onBlur</code> reads the tidied text.</td></tr>
+  </tbody>
+</table>
 
 ## How it looks
 

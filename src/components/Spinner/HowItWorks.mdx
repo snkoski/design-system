@@ -1,13 +1,16 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as SpinnerStories from "./Spinner.stories";
 import { Code } from "@/how-it-works/Code";
 import { Appearing } from "@/how-it-works/components/Spinner";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={SpinnerStories} name="How it works" />
 
 # How Spinner works
 
-A spinner shows that a page or section is loading, and says what's loading: "Loading applications…". This page walks through the real code underneath it: what HTML it renders, why its label is in that HTML twice, and how the CSS draws and turns it. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+A spinner shows that a page or section is loading, and says what's loading: "Loading applications…". This page walks through the real code underneath it: how to use it in React, what HTML it renders, why its label is in that HTML twice, its types, and how the CSS draws and turns it. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -29,13 +32,19 @@ Spinner doesn't use [Base UI](https://base-ui.com), the library most components 
   </tbody>
 </table>
 
-## What it renders
+## Using it in React
 
-Here's a real spinner, and under it the HTML it has rendered right now. Press the button to show it again from the start, and watch the attributes and the text change.
+Import `Spinner` from the package: `import { Spinner } from "design-system"`. It takes no children. Its `label` is required plain text that says what's loading, such as "Loading applications…". `size` is `sm`, `md`, or `lg`, `hideLabel` hides the words from view but not from screen readers, and `delay` waits that many milliseconds before showing it, so a quick load never flashes it. For a button's own action, use Button's `loading` instead.
+
+Here's a real spinner, the JSX that makes it, and the HTML it has rendered right now. Press the button to show it again from the start, and watch the attributes and the text change.
 
 <Unstyled>
   <Appearing />
 </Unstyled>
+
+## What it renders
+
+Each element in the HTML above, and why it's there:
 
 <table>
   <thead>
@@ -44,7 +53,7 @@ Here's a real spinner, and under it the HTML it has rendered right now. Press th
   <tbody>
     <tr><td><code>&lt;span class="spinner" data-size&gt;</code></td><td>Holds the whole spinner. <code>data-size</code> comes from the <code>size</code> prop. With a <code>delay</code>, it also gets <code>data-delayed</code> and an inline <code>--spinner-delay</code>. Any other prop you pass, such as an <code>id</code>, lands here.</td></tr>
     <tr><td><code>&lt;svg class="spinner-graphic spinner__graphic" aria-hidden="true"&gt;</code></td><td>The drawing. <code>aria-hidden</code> keeps screen readers from finding it: the words say everything it does.</td></tr>
-    <tr><td><code>&lt;span class="spinner__label" aria-hidden="true"&gt;</code></td><td>The label you see. It's hidden from screen readers once JavaScript runs, for the reason in the next section. With <code>hideLabel</code>, it also has the <code>visually-hidden</code> class.</td></tr>
+    <tr><td><code>&lt;span class="spinner__label" aria-hidden="true"&gt;</code></td><td>The label you see. It's hidden from screen readers once JavaScript runs, for the reason in [Why the label is there twice](#why-the-label-is-there-twice). With <code>hideLabel</code>, it also has the <code>visually-hidden</code> class.</td></tr>
     <tr><td><code>&lt;span class="visually-hidden spinner__status" role="status"&gt;</code></td><td>The label screen readers hear. Never seen. It starts empty and gets the label's words a moment later.</td></tr>
   </tbody>
 </table>
@@ -66,17 +75,62 @@ At any moment, a screen reader finds the words in exactly one place, so it reads
 
 The demo above shows both steps: press **Show it again**, and the `aria-hidden` mark lands on the label straight away, then the words appear inside the status region.
 
-## From props to HTML
+## Types
 
-### The props
+Every type Spinner's code uses: the two of its own, three from React, and a few pieces of TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
+
+<ArgTypes of={SpinnerStories} />
+
+### `SpinnerProps`
 
 <Code file="components/Spinner/Spinner.tsx" name="SpinnerProps" />
+
+Everything `<Spinner>` takes. It starts from `HTMLAttributes<HTMLSpanElement>`, every attribute a `<span>` takes, and the `&` adds Spinner's own props to them: a value has to fit both sides.
 
 - **`label` is a required string.** A spinner that doesn't say what's loading tells nobody anything, and `voice.md` asks for "Loading projects…", not "Please wait." It's plain text rather than any React content, because it's announced as words and copied into two places.
 - **Some props are left out** with `Omit`. `children` (the label is a prop), `role`, `aria-live`, and `aria-atomic` (the status region sets its own), `aria-label` and `aria-labelledby` (a status region reads out its text, not a name, so an `aria-label` would silently do nothing), and `aria-hidden`, which would silence the announcement. `className` is declared again with our own JSDoc, so it shows in the docs table.
 - **Everything else** a `<span>` takes, such as `id`, `style`, `data-*`, and event handlers, goes to the outer span.
 
-### The component
+It's exported, so an app can type a component that passes props on to a spinner: `import type { SpinnerProps } from "design-system"`.
+
+### `SpinnerSize`
+
+<Code file="components/Spinner/Spinner.tsx" name="SpinnerSize" />
+
+The values `size` takes: a union of string literals, so it's exactly one of the three, and `"xl"` doesn't compile. Leaving it out gives `md`. It's exported: `import type { SpinnerSize } from "design-system"`.
+
+### From React
+
+Spinner's code imports three types from React (`import type { CSSProperties, HTMLAttributes, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Spinner uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HTMLAttributes&lt;HTMLSpanElement&gt;</code></td><td>Every attribute an HTML element takes, as React props: <code>id</code>, <code>style</code>, <code>{"aria-*"}</code>, <code>{"data-*"}</code>, and event handlers such as <code>onClick</code>.</td><td>The start of <code>SpinnerProps</code>. Whatever Spinner doesn't use itself goes on to the outer span (<code>...rest</code> in the component).</td></tr>
+    <tr><td><code>Ref&lt;HTMLSpanElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the outer span.</td></tr>
+    <tr><td><code>CSSProperties</code></td><td>What the <code>style</code> prop takes: CSS properties written in camel case, such as <code>fontSize</code>.</td><td>The outer span's <code>style</code>, with <code>--spinner-delay</code> added to it.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where Spinner uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>SpinnerProps</code>, to take eight attributes out of the HTML ones.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>SpinnerSize</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>SpinnerProps</code>.</td></tr>
+    <tr><td><code>"sm"</code></td><td>A literal type: that exact value and no other.</td><td><code>SpinnerSize</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop but <code>label</code>.</td></tr>
+    <tr><td><code>value as Type</code></td><td>A cast: tells TypeScript to treat a value as another type, without changing it.</td><td>The style with <code>--spinner-delay</code> in it, since <code>CSSProperties</code> doesn't list custom properties.</td></tr>
+  </tbody>
+</table>
+
+## The component
 
 <Code file="components/Spinner/Spinner.tsx" name="Spinner" />
 
@@ -88,13 +142,50 @@ The timing is in a small shared hook, `useLoadingAnnouncement`, which Skeleton u
 
 Reading it top to bottom:
 
-1. **The warning.** An empty string passes the type, such as a label from a content system that came back blank. `warn()` prints a development warning when the label has no words in it. It runs during render, so it also works when a page is rendered on a server. [How Checkbox works](?path=/docs/components-checkbox--how-it-works) explains when the system warns and when it doesn't.
+1. **The warning.** An empty string passes the type, such as a label from a content system that came back blank. A development warning says so when the label has no words in it. [The shared pieces page](?path=/docs/components-shared-pieces--how-it-works#warn) explains how warnings work, and when the system warns and when it doesn't.
 2. **The delay** is read once, into state, by `useLoadingAnnouncement` when the spinner appears, so the CSS delay and the announcement's timer always use the same value. A negative `delay` counts as none.
 3. **The phase**, also from the hook. `phase` starts as `"server"`: that's the HTML a server sends, before any JavaScript. `useEffect` only runs in the browser, after React has put the spinner on the page. It moves to `"waiting"` straight away, and sets a timer for `"announced"`, after the delay or `ANNOUNCE_AFTER`, whichever is longer. If the spinner is removed first, the cleanup clears the timer.
 4. **Once.** The effect's list of dependencies is empty, so it runs once, when the spinner appears. The CSS delay works the same way: an animation runs once, when the element appears. Changing `delay` on a spinner that's already showing does nothing.
 5. **The outer span.** `rest` goes on first, then our own attributes, so nothing passed in can replace `className`, `data-size`, or the delay. The consumer's class is joined to ours with `cx()`, and their `style` is kept, with `--spinner-delay` added to it.
 6. **The label** gets `aria-hidden` in every phase but `"server"`.
 7. **The status region** gets the label's words only in `"announced"`.
+
+## Functions
+
+Every function Spinner's code calls: the component itself, two pieces it shares with other components, and the helpers every component shares. It calls nothing from React directly; the hook does.
+
+### In `Spinner.tsx`
+
+#### `Spinner`
+
+The component itself, walked through top to bottom in [The component](#the-component).
+
+### From `src/internal`
+
+The pieces Spinner imports from `src/internal/`, apart from the ones every component shares (below). Neither is exported from the package.
+
+#### `useLoadingAnnouncement`
+
+When the status region gets its words: it reads `delay` once, and moves from `"server"` to `"waiting"` to `"announced"`, using React's `useState` and `useEffect`. Skeleton uses it too. Its code is in [The component](#the-component).
+
+#### `SpinnerGraphic`
+
+The drawing, shared with Button's loading state. Its code is in [The drawing and its turn](#the-drawing-and-its-turn).
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Spinner uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the spinner's class, <code>spinner</code>, with yours, and adds <code>visually-hidden</code> to the label with <code>hideLabel</code>.</td></tr>
+    <tr><td>[`hasContent`](?path=/docs/components-shared-pieces--how-it-works#hascontent)</td><td>Whether the label has any words in it.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>A label with no words: "has an empty label, so it doesn't say what's loading and screen readers announce nothing."</td></tr>
+  </tbody>
+</table>
 
 ## How it looks
 

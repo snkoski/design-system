@@ -106,7 +106,6 @@ function withoutDropped<T extends object>(props: T): T {
   return kept as T;
 }
 
-/** Lucide's X. Its line width comes from the CSS. */
 /** The names of the files an input holds */
 const namesOf = (files: FileList | null | undefined) => [...(files ?? [])].map((file) => file.name);
 
@@ -129,6 +128,7 @@ function UploadIcon() {
   );
 }
 
+/** Lucide's X. Its line width comes from the CSS. */
 function RemoveIcon() {
   return (
     <svg

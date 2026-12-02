@@ -2,12 +2,21 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as LookAtCanvasStories from "./LookAtCanvas.stories";
 import { Code } from "@/how-it-works/Code";
 import { CatchUp, Steps } from "@/experiments/LookAtCanvas/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={LookAtCanvasStories} name="How it works" />
 
 # How Look at canvas works
 
-Look at canvas draws [Look at](?path=/docs/experiments-look-at--how-it-works)'s field of bars on one `<canvas>`, rather than as an element per bar, and borrows [Proximity](?path=/docs/experiments-proximity--how-it-works)'s colors and fading. It's five files, each with one job:
+Look at canvas draws [Look at](?path=/docs/experiments-look-at--how-it-works)'s field of bars on one `<canvas>`, rather than as an element per bar, and borrows [Proximity](?path=/docs/experiments-proximity--how-it-works)'s colors and fading.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demos call the real functions too.
+
+<Contents />
+
+## What it's made of
+
+It's five files, each with one job:
 
 <table>
   <thead>
@@ -24,21 +33,19 @@ Look at canvas draws [Look at](?path=/docs/experiments-look-at--how-it-works)'s 
 
 It also uses `closeness()` and `colorAt()` from Proximity's `tracker.ts`. They're explained on [Proximity's page](?path=/docs/experiments-proximity--how-it-works), and this page doesn't repeat them.
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demos call the real functions too.
-
-## 1. Why a canvas
+## Why a canvas
 
 Look at's dense grid is 792 elements. On every pointer move, its tracker measures each one with `getBoundingClientRect()` and writes a new `--look-angle` on each one. Then the browser works out the style of 792 elements again, and paints them. At 9,600 bars, that's more than many devices can do in a frame, and the movement stutters.
 
 A canvas is one element with a grid of pixels that JavaScript draws on. Look at canvas changes three things:
 
 - **One thing to measure.** The bars aren't elements, so there's nothing to measure but the canvas. Every bar's center comes from arithmetic: the bar in column `c` and row `r` sits at `(c + 0.5) × pitch` across and `(r + 0.5) × pitch` down.
-- **Drawn together.** Bars that share a color and opacity are drawn as one path, in one stroke. A frame is at most 32 strokes, however many bars there are (section 6).
+- **Drawn together.** Bars that share a color and opacity are drawn as one path, in one stroke. A frame is at most 32 strokes, however many bars there are (see [Drawn in steps of closeness](#drawn-in-steps-of-closeness)).
 - **Only while moving.** When every bar has arrived, the loop stops and the page does nothing until the pointer moves again.
 
 The cost is that the bars can't be anything an element can be: no focus, no CSS, no text a screen reader can find. That's fine here, because the whole field is decoration and is hidden from screen readers.
 
-## 2. Which way each bar faces: `barAngle()`
+## Which way each bar faces: `barAngle()`
 
 <Code file="experiments/LookAtCanvas/field.ts" name="barAngle" />
 
@@ -46,7 +53,7 @@ This is the same math as Look at's `targetAngle()`, so its [page](?path=/docs/ex
 
 There's no `away` here. A bar looks the same turned half way round, so facing toward the pointer and away from it look identical.
 
-## 3. The short way round: `nearestHalfTurn()`
+## The short way round: `nearestHalfTurn()`
 
 <Code file="experiments/LookAtCanvas/field.ts" name="nearestHalfTurn" />
 
@@ -65,7 +72,7 @@ It's the same pattern with 180 in place of 360: `% 180` takes off half turns, `+
   </tbody>
 </table>
 
-## 4. How far to turn each frame: `catchUp()`
+## How far to turn each frame: `catchUp()`
 
 Look at hands each turn to a CSS transition. A canvas has no transitions: each frame, the code decides where every bar is. So Look at canvas eases the turns itself, with one small function.
 
@@ -85,7 +92,7 @@ This runs the real `catchUp()` and `step()` on a field of one bar. It starts upr
   <CatchUp />
 </Unstyled>
 
-## 5. Moving every bar: `step()` and `approach()`
+## Moving every bar: `step()` and `approach()`
 
 The bars' angles live in a `Float32Array`: a plain list of numbers, one per bar, packed tightly in memory. Bar `index` is at `row × columns + column`. There are no objects per bar, so thousands of them cost almost nothing to keep or to loop through.
 
@@ -107,7 +114,7 @@ How see-through a bar is follows Proximity's CSS exactly, as numbers: `1 - level
 
 <Code file="experiments/LookAtCanvas/field.ts" name="fadeAlpha" />
 
-## 6. Drawn in steps of closeness
+## Drawn in steps of closeness
 
 A canvas can set one stroke color and opacity at a time. Drawing each bar with its own color would mean 792 changes of color and 792 strokes a frame. Instead, closeness is rounded to one of `LEVELS` steps, and every bar at the same step goes into the same path (a `Path2D`: a shape built from many lines, drawn in one go). Each step's path is drawn with one stroke, so a frame is at most 32 strokes, however many bars there are. Without colors or fading, every bar is at step 0: one path, one stroke.
 
@@ -125,7 +132,7 @@ A step so faint that it would round to fully see-through on screen (opacity has 
   <Steps />
 </Unstyled>
 
-## 7. The drawing loop: `LookAtCanvas.tsx`
+## The drawing loop: `LookAtCanvas.tsx`
 
 Here's the whole component. The rest of this section walks through it.
 
@@ -172,7 +179,7 @@ If every bar has turned and every closeness has arrived, the loop stops asking f
 
 An `IntersectionObserver` reports whether the canvas is on screen. Off screen, the loop stops completely and doesn't start until it's back.
 
-## 8. The comparison story: `sweep.ts` and `FrameMeter.tsx`
+## The comparison story: `sweep.ts` and `FrameMeter.tsx`
 
 The Canvas versus elements story puts this canvas next to Look at's element per bar. To compare them fairly, both need exactly the same pointer movement, so `useSweep()` sends a pretend `pointermove` every frame, moving in a figure eight:
 

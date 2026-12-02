@@ -1,15 +1,18 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as FileInputStories from "./FileInput.stories";
 import { FileInput } from "@/components/FileInput/FileInput";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { ResumeForm } from "@/how-it-works/components/FileInput";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={FileInputStories} name="How it works" />
 
 # How File input works
 
 A file input is a field for choosing files from the device to send with a form. It's the browser's own `<input type="file">`: the browser opens the system's file picker and sends the files with the form. FileInput draws the whole field as one button, with its own icon and words over the input, centered: "Choose file", then the chosen file's name or how many. Around it, it's a text field like [Input](?path=/docs/components-input--how-it-works): the same label, help text, error, edge, states, and themes. It adds one thing the browser's input can't do: once a file is chosen, a Remove button empties the field again. This page covers what's different, and links to the Input page for the rest. Every code block is read from the source files when the page loads, so it's always the code that ships, and every demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -23,22 +26,26 @@ A file input is a field for choosing files from the device to send with a form. 
     <tr><td><code>src/internal/text-field.css</code> and <code>field.css</code></td><td>The look it shares with Input and the other text fields (the field, its edge, every state, hot dog mode, and Windows high contrast) and with every form control (the label and description).</td></tr>
     <tr><td><code>src/internal/inset-button.css</code></td><td>The look of Remove, shared with NumberField's steppers and DatePicker's calendar button: a square button with its visible box drawn inside it.</td></tr>
     <tr><td><code>index.ts</code></td><td>What the package exports: <code>FileInput</code> and the <code>FileInputProps</code> and <code>FileInputSize</code> types.</td></tr>
-    <tr><td><code>src/internal/FieldError.tsx</code> (with <code>ErrorIcon.tsx</code>), <code>warn.ts</code>, and <code>cx.ts</code></td><td>The shared error message, the development warnings, and the class name helper. Not exported.</td></tr>
+    <tr><td><code>src/internal/FieldError.tsx</code> (with <code>ErrorIcon.tsx</code>), <code>warn.ts</code>, <code>cx.ts</code>, and <code>useMergedRef.ts</code></td><td>The shared error message, the development warnings, the class name helper, and the hook that hands the input to both the component and your <code>ref</code>. Not exported.</td></tr>
     <tr><td><code>FileInput.test.tsx</code> and <code>FileInput.stories.tsx</code></td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
   </tbody>
 </table>
 
 It uses Base UI's `Field.Root`, `Field.Label`, `Field.Description`, `Field.Error` (through `FieldError`), and `Input`, as Input does, and Base UI's `Button` for Remove. [Base UI](https://base-ui.com), the unstyled library underneath, links the label and help text to the input and handles the ARIA attributes. Base UI has no file component of its own.
 
-## What it renders
+## Using it in React
 
-Here's a real file field in a real form. It's required, has a description, and checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again each time the choice changes.
+Import `FileInput` from the package and give it a `label` and a `name`: `import { FileInput } from "design-system"`. `accept` filters the kinds of file the picker offers, `multiple` lets several be chosen, and `onFilesChange` hears every new choice as an array of files, `[]` when they're removed. The page checks each file itself, and passes `invalid` and an `error` when something's wrong. `label`, `description`, and `error` take any React content, such as a link in the description or a word in bold, not just text. There's no `value`: a file input's files can only be chosen by the person, or emptied.
+
+Here's a real file field in a real form, the JSX that makes it, and the HTML it has rendered right now. It's required, has a description, and checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again each time the choice changes. A failed submit focuses the field by its `id`.
 
 <Unstyled>
-  <Inspect hint="Select Send application with no file chosen. Then choose a file, and watch the error go or change. Then remove it with the × button.">
-    <ResumeForm />
-  </Inspect>
+  <ResumeForm />
 </Unstyled>
+
+## What it renders
+
+Each element in the HTML above, and why it's there:
 
 <table>
   <thead>
@@ -58,23 +65,98 @@ Here's a real file field in a real form. It's required, has a description, and c
 
 The chosen files live in the input's `files` property. The browser also draws a button and words inside the input ("Choose File", "No file chosen"), where no HTML or CSS class reaches them: CSS reaches the button through one pseudo-element, `::file-selector-button`, and the words only through the input's own font and color. FileInput hides both, and shows the names it reads from `files` in its own words instead.
 
-## From props to HTML
+## Types
 
-### The props
+Every type FileInput's code uses: the four of its own, one from Base UI, six from React, and several from TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
 
-A file field needs a name: a visible label, or an `aria-label`. The props type requires one of the two.
+<ArgTypes of={FileInputStories} />
 
-<Code file="components/FileInput/FileInput.tsx" name="Labelled" />
-
-<Code file="components/FileInput/FileInput.tsx" name="OwnProps" />
-
-The rest are Base UI's input props, less the ones a file input can't use. A file input's value can only be emptied, so there's no `value`, `defaultValue`, or `onValueChange` (which would report the browser's made-up path, `C:\fakepath\cv.pdf`). Browsers ignore `readonly` on a file input, so there's no `readOnly`. Text field attributes such as `placeholder` and `pattern` don't apply.
+### `FileInputProps`
 
 <Code file="components/FileInput/FileInput.tsx" name="FileInputProps" />
+
+Everything `<FileInput>` takes: an intersection (`&`) of three parts, so a value has to fit all three. `Labelled` and `OwnProps`, below, are FileInput's own. The rest are Base UI's input props, less the ones a file input can't use. A file input's value can only be emptied, so there's no `value`, `defaultValue`, or `onValueChange` (which would report the browser's made-up path, `C:\fakepath\cv.pdf`). Browsers ignore `readonly` on a file input, so there's no `readOnly`. Text field attributes such as `placeholder` and `pattern` don't apply. `keyof OwnProps` is every name in `OwnProps`: they're taken out of Base UI's props too, so FileInput's own comments and types are the ones that count.
+
+It's exported, so an app can type a component that passes props on to a file field: `import type { FileInputProps } from "design-system"`.
 
 Anything left out of the type but passed anyway, from plain JavaScript, is dropped if it would throw or quietly do the wrong thing:
 
 <Code file="components/FileInput/FileInput.tsx" name="dropped" />
+
+`as const` keeps the list's exact names, rather than widening it to any strings.
+
+### `Labelled`
+
+<Code file="components/FileInput/FileInput.tsx" name="Labelled" />
+
+A file field needs a name: a visible label, or an `aria-label`. The `|` makes it a union, and the props fit one branch or the other. In the first, `label` is required. In the second, `label` can only be left out, and `aria-label` is required. So a field with neither doesn't compile. `label` is `Exclude<ReactNode, undefined | null | boolean>`: any React content but the values that render nothing, so `label={undefined}` doesn't count as a label. Each branch has its own comments, so the props table above describes `label` and `aria-label` whichever applies. Not exported: it only exists to build `FileInputProps`.
+
+### `OwnProps`
+
+<Code file="components/FileInput/FileInput.tsx" name="OwnProps" />
+
+The props FileInput declares itself, each with the comment the props table shows. Some are Base UI's or HTML's already, such as `disabled`, `name`, and `form`; they're declared again here, since Storybook doesn't read comments from props inherited from `node_modules`. `capture` takes its type from React's own input attributes, `InputHTMLAttributes<HTMLInputElement>["capture"]`, which reads the type of one prop out of another type. The `?` after each name makes it optional. Not exported.
+
+### `FileInputSize`
+
+<Code file="components/FileInput/FileInput.tsx" name="FileInputSize" />
+
+The sizes `size` takes: a union of string literals, `md` or `lg`, and anything else doesn't compile. Leaving it out gives `md`. It becomes `data-size` on the outer element. It's exported, like `FileInputProps`.
+
+### From Base UI
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where FileInput uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseInput.Props</code></td><td>Every prop Base UI's <code>Input</code> takes: an <code>&lt;input&gt;</code>'s attributes, plus Base UI's own, such as <code>onValueChange</code>. Base UI exports each part's props type on the part itself.</td><td>The start of <code>FileInputProps</code>, and the type of <code>handleChange</code>'s event.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+FileInput's code imports six types from React (`import type { ChangeEvent, DragEvent, InputHTMLAttributes, MouseEvent, ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where FileInput uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code> (without the values that render nothing), <code>description</code>, and <code>error</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLInputElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the <code>&lt;input&gt;</code>.</td></tr>
+    <tr><td><code>InputHTMLAttributes&lt;HTMLInputElement&gt;</code></td><td>Every attribute an <code>&lt;input&gt;</code> takes, as React props.</td><td>The type of <code>capture</code>, read out of it.</td></tr>
+    <tr><td><code>ChangeEvent&lt;HTMLInputElement&gt;</code></td><td>The event React passes to an input's <code>onChange</code>.</td><td><code>onFilesChange</code>'s second argument.</td></tr>
+    <tr><td><code>MouseEvent&lt;HTMLLabelElement&gt;</code></td><td>The event React passes to <code>onClick</code>, with the element clicked as its <code>target</code>.</td><td><code>focusFromLabel</code>, the label's click.</td></tr>
+    <tr><td><code>DragEvent&lt;HTMLDivElement&gt;</code></td><td>The event React passes while something is dragged over an element or dropped on it, with the files in its <code>dataTransfer</code>.</td><td><code>handleDragOver</code> and <code>handleDrop</code>, for a file dropped on Remove.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where FileInput uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out.</td><td><code>FileInputProps</code>, to take what a file input can't use out of Base UI's props.</td></tr>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out.</td><td><code>label</code> in <code>Labelled</code>: <code>ReactNode</code> without <code>undefined</code>, <code>null</code>, and booleans.</td></tr>
+    <tr><td><code>Record&lt;Keys, Type&gt;</code></td><td>An object whose keys are <code>Keys</code> and whose values are <code>Type</code>.</td><td><code>withoutDropped</code>, which treats the props as <code>Record&lt;string, unknown&gt;</code>, any names with any values, so it can delete names from its copy.</td></tr>
+    <tr><td><code>Parameters&lt;Function&gt;</code></td><td>The types of a function's arguments, as a list.</td><td><code>handleChange</code>'s event: <code>Parameters&lt;…&gt;[0]</code>, the first argument of Base UI's <code>onChange</code>.</td></tr>
+    <tr><td><code>NonNullable&lt;Type&gt;</code></td><td><code>Type</code> without <code>null</code> and <code>undefined</code>.</td><td>Base UI's <code>onChange</code> is optional, so its type includes <code>undefined</code>; <code>Parameters</code> needs a function, without it.</td></tr>
+    <tr><td><code>ReturnType&lt;Function&gt;</code></td><td>The type a function returns.</td><td><code>ReturnType&lt;typeof setTimeout&gt;</code>, the reset timer's id, which is a number in a browser and an object in Node.</td></tr>
+    <tr><td><code>A | B</code>, <code>A &amp; B</code></td><td>A union (fits <code>A</code> or <code>B</code>) and an intersection (fits both at once).</td><td><code>Labelled</code>, <code>FileInputSize</code>, and <code>FileInputProps</code>.</td></tr>
+    <tr><td><code>"md"</code></td><td>A literal type: that exact value and no other.</td><td><code>FileInputSize</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop in <code>OwnProps</code>, and <code>label</code> or <code>aria-label</code> in one branch of <code>Labelled</code>.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of a type's props, as a union.</td><td><code>keyof OwnProps</code>, in the list <code>Omit</code> takes out.</td></tr>
+    <tr><td><code>Type["prop"]</code></td><td>The type of one prop of another type.</td><td><code>capture</code>, and Base UI's <code>onChange</code> in <code>handleChange</code>.</td></tr>
+    <tr><td><code>typeof value</code></td><td>In a type, the type of a value that's already declared.</td><td><code>typeof setTimeout</code>.</td></tr>
+    <tr><td><code>as const</code>, <code>value as Type</code></td><td>Keeps a value's exact type; and tells TypeScript to treat a value as a type. Neither changes anything when the code runs.</td><td><code>dropped</code>, and <code>withoutDropped</code>'s copy.</td></tr>
+    <tr><td><code>&lt;T extends object&gt;</code></td><td>A type parameter: the function works for any type <code>T</code> that's an object, and keeps it.</td><td><code>withoutDropped</code>, so the props come back with their own type.</td></tr>
+  </tbody>
+</table>
+
+## From props to HTML
 
 ### The component
 
@@ -87,6 +169,126 @@ Some things to notice:
 - **A file dropped on Remove** goes to the field. Remove sits over the field's end, so a file dragged there lands on the button, not the input, and the browser would otherwise open the file in the tab and leave the form.
 
 <Code file="components/FileInput/FileInput.tsx" name="announceChange" />
+
+## Functions
+
+Every function FileInput's code calls: the ones in `FileInput.tsx`, the ones declared inside the component, the one it borrows from `src/internal/`, and React's. Where the page already explains one, its entry links there.
+
+### In `FileInput.tsx`
+
+#### `FileInput`
+
+The component itself, in [The component](#the-component).
+
+#### `withoutDropped`
+
+<Code file="components/FileInput/FileInput.tsx" name="withoutDropped" />
+
+A copy of the props without the ones in `dropped` (in [`FileInputProps`](#fileinputprops)). The component calls it first, on every prop, so none of them can reach the input through `...rest`. It copies rather than deleting from the props React passed in, which must never be changed. `<T extends object>` makes it return the same type it's given, so the props keep their types.
+
+#### `namesOf`
+
+<Code file="components/FileInput/FileInput.tsx" name="namesOf" />
+
+The names of the files an input holds, as an array. An input with no files can give `null`, so `?? []` turns that into an empty list first.
+
+#### `announceChange`
+
+Fires `input` and `change` on the input, as the browser does when a file is chosen, so everything listening hears that the files changed. Its code is in [The component](#the-component).
+
+#### `UploadIcon`
+
+<Code file="components/FileInput/FileInput.tsx" name="UploadIcon" />
+
+The upload arrow before the field's words, drawn as Lucide's upload icon. It's drawn here rather than imported, because Lucide is only a development dependency of the package. It has no `aria-hidden` of its own: the whole face it sits in is hidden from screen readers.
+
+#### `RemoveIcon`
+
+<Code file="components/FileInput/FileInput.tsx" name="RemoveIcon" />
+
+Remove's ×, drawn as Lucide's X. It's `aria-hidden`, since the button is named in words. Its size and line width come from `inset-button.css` and `file-input.css`.
+
+### Inside the component
+
+These are declared inside `FileInput`, so they can read its props, state, and refs, and they're made again on every render, like any function declared in a component.
+
+#### `readNames`
+
+<Code file="components/FileInput/FileInput.tsx" name="FileInput > readNames" />
+
+Reads the chosen files' names from the input itself into state. It runs once after the first render, in an effect, and after a form reset. `useCallback` keeps it the same function from render to render, so the effects that use it don't run again for nothing.
+
+#### `onReset`
+
+<Code file="components/FileInput/FileInput.tsx" name="FileInput > onReset" />
+
+Declared inside an effect that listens for the field's form being reset. The browser fires `reset` before it empties the fields, and fires no `change` for them, so it waits a moment (`setTimeout` of 0), then reads the names again. The effect runs again when the `form` prop changes, since the input may then belong to another form.
+
+#### `handleChange`
+
+<Code file="components/FileInput/FileInput.tsx" name="FileInput > handleChange" />
+
+The input's `onChange`, on every new choice, and on the change `announceChange` fires. It keeps the new names, then calls the page's `onChange` and, after it, `onFilesChange` with the files as a plain array rather than the browser's `FileList`.
+
+#### `focusFromLabel`
+
+<Code file="components/FileInput/FileInput.tsx" name="FileInput > focusFromLabel" />
+
+The label's `onClick`. A label's click would open the picker; this cancels it and focuses the field instead, with its focus ring (`focusVisible: true`), as clicking a text field's label does. A click on a link, button, or field inside the label is left alone, so a link in the label still works.
+
+#### `remove`
+
+<Code file="components/FileInput/FileInput.tsx" name="FileInput > remove" />
+
+Remove's `onClick`: empties the input with `value = ""`, tells everything listening with `announceChange`, and puts focus back on the input, since the button it was on disappears.
+
+#### `handleDragOver`
+
+<Code file="components/FileInput/FileInput.tsx" name="FileInput > handleDragOver" />
+
+#### `handleDrop`
+
+<Code file="components/FileInput/FileInput.tsx" name="FileInput > handleDrop" />
+
+On the box around the input, words, and Remove, for a file dropped on Remove. The input takes its own drops, so both leave those alone. `handleDragOver` cancels the browser's default, which is what lets a drop land here, and shows the copy cursor, or a "can't drop" one when the field is disabled. `handleDrop` cancels the browser opening the file, then puts the dropped files on the input through a new `DataTransfer` (only the first unless `multiple`) and fires `announceChange`, as a drop on the input would.
+
+### From `src/internal`
+
+#### `useMergedRef`
+
+<Code file="internal/useMergedRef.ts" name="useMergedRef" />
+
+The component needs the input element itself, to read its files, empty it, and find its form, and the page may pass a `ref` to it too. This gives React one ref that fills both. React calls it with the element, and runs the cleanup it returns when the element goes, which empties both the way React would have. DatePicker uses it the same way. Not exported from the package.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What FileInput uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the field's classes, <code>text-field</code> and <code>file-input</code>, with yours.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A field with no label and no <code>aria-label</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error between the description and the field.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What FileInput uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useState</code></td><td>A value the component remembers between renders, and a function that changes it and draws the component again.</td><td>The chosen files' names.</td></tr>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td>The input.</td></tr>
+    <tr><td><code>useCallback</code></td><td>Keeps the same function from render to render, and makes a new one only when what it uses changes.</td><td><code>readNames</code>.</td></tr>
+    <tr><td><code>useEffect</code></td><td>Runs code after React has drawn the component, and its cleanup before it runs again or the component goes.</td><td>Reading the names once after the first render, and listening for the form's reset.</td></tr>
+    <tr><td><code>useId</code></td><td>An id that's unique on the page, and the same on the server and in the browser.</td><td>The ids that name Remove by "Remove file," and the label.</td></tr>
+  </tbody>
+</table>
 
 ## How it looks
 

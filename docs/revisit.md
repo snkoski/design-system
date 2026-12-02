@@ -454,3 +454,26 @@ Decided for now on 2026-12-02.
 **To decide:** look at every component's heading together on a real page, and check each default level and size fits the component and the others.
 
 Raised while building Card (2026-12-01).
+
+## Named types the props don't use
+
+**Today:** three components declare a type for a prop's values, but their props types spell the values out instead. The props are unions, and each branch allows only some of the values:
+- `ButtonTone` (`"neutral" | "danger"`, in `Button/shared.tsx`) is exported from its file but not from the package, and no code uses it. Button's `tone` is typed by `Toned` in `Button.tsx`: `"danger"` only on a secondary or ghost button.
+- `SeparatorOrientation` (`"horizontal" | "vertical"`) is exported from the package. `SeparatorProps` spells out each orientation, since only a horizontal separator takes a `label`.
+- `SkeletonShape` (`"text" | "box" | "circle"`) is exported from the package. `SkeletonItemProps` spells out each shape, since only `text` takes `lines`.
+
+**Why it's in question:** nothing ties each named type to its props, so adding a value to the props without adding it to the type (or the other way round) would still compile, and the two would disagree. `ButtonTone` is never used at all. The Types section of each component's How it works page says this as it stands.
+
+**To decide:** for each one, remove it; or keep it for apps to type their own values with, and write it from the props so it can't drift (for example, `NonNullable<SeparatorProps["orientation"]>`). `ButtonTone` would then also be exported from the package, like `ButtonVariant`, `ButtonSize`, and `ButtonShape`.
+
+Raised while adding Types sections to the How it works pages (2026-12-02).
+
+## Reading the How it works pages through
+
+**Today:** every component's How it works page has "Using it in React", "Types", and "Functions" sections, written on 2026-12-02. Card's and DatePicker's were written first and reviewed; the other 21 were written in parallel by agents working from those two models. Each was told to check every claim against the code and to leave out what it couldn't confirm, and the tests check that no type or function is missing. Only a few pages have been spot-checked by eye.
+
+**Why it's in question:** the tests check that every type and function is there, not that what the page says about it is right, or that it reads well. A wrong explanation would look as trustworthy as a right one.
+
+**To decide:** read each component's new sections against its code. Fix what's wrong or unclear, and note anything that should become a rule in `CLAUDE.md`. Delete this entry once every page has been read.
+
+Raised while adding Types and Functions sections to the How it works pages (2026-12-02).

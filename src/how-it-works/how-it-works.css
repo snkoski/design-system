@@ -27,3 +27,92 @@
   max-width: 100%;
   overflow-x: auto;
 }
+
+/* The contents list at the top of a page (Contents.tsx): a link to each section, and a button that shows its
+   subsections */
+.how-contents {
+  margin: var(--space-6) 0;
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+.how-contents__title {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+.how-contents__list,
+.how-contents__panel {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The link and its button share a line; the subsections open on the lines under them */
+.how-contents__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+.how-contents__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.how-contents__link:hover {
+  text-decoration-thickness: var(--border-thick);
+}
+.how-contents__link:focus-visible,
+.how-contents__toggle:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+.how-contents__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--target-min);
+  padding: 0 var(--space-2);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.how-contents__toggle:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+.how-contents__chevron {
+  inline-size: var(--icon-sm);
+  block-size: var(--icon-sm);
+  fill: currentColor;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.how-contents__toggle[aria-expanded="true"] .how-contents__chevron {
+  transform: rotate(90deg);
+}
+/* The whole line, under the link. Spacing only while it's open: a closed panel is hidden with hidden="until-found",
+   which hides what's inside it but keeps its own box, so a page search can still find and open it. */
+.how-contents__panel {
+  flex-basis: 100%;
+}
+.how-contents__panel:not([hidden]) {
+  padding: 0 0 var(--space-2) var(--space-5);
+}
+/* A subsection's own parts, such as each function in a group, one step further in */
+.how-contents__parts {
+  margin: 0;
+  padding: 0 0 0 var(--space-5);
+  list-style: none;
+}

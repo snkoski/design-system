@@ -111,8 +111,13 @@ const continues = (line: string | undefined) => line !== undefined && /^(\s+\S|[
  * One top-level declaration from a file's text, with the comment above it: a function, constant, interface, type, or
  * class, found by its name. It ends at the first line where every bracket it opened has closed and the next line
  * doesn't carry on the statement (it's blank, or starts a new one at the left edge).
+ *
+ * A name with `>` in it reaches inside: "DatePicker > tidy" is the function or constant `tidy` declared anywhere inside
+ * the declaration `DatePicker`, with the comment above it and without its indent.
  */
-export function declaration(source: string, name: string) {
+export function declaration(source: string, name: string): string {
+  const path = name.split(">").map((part) => part.trim());
+  if (path.length > 1) return path.slice(1).reduce((outer, part) => inner(outer, part), declaration(source, path[0]!));
   const lines = source.split("\n");
   const start = lines.findIndex((line) => startOf(name).test(line));
   if (start === -1) throw new Error(`How it works: there's no top-level declaration named ${name}`);
@@ -131,6 +136,41 @@ export function declaration(source: string, name: string) {
     if (inside === "code" && depth <= 0 && !continues(lines[index + 1])) break;
   }
   return lines.slice(first, last + 1).join("\n");
+}
+
+const indentOf = (line: string) => line.length - line.trimStart().length;
+
+/**
+ * A function or constant declared inside another declaration's text, found by its name: the first one, at any depth.
+ * It ends at the first line where every bracket it opened has closed and the next line is blank or no further in, and
+ * loses its indent.
+ */
+function inner(outer: string, name: string) {
+  const lines = outer.split("\n");
+  const start = lines.findIndex(
+    (line, index) => index > 0 && new RegExp(`^\\s+(async\\s+)?(function|const|let)\\s+${name}\\b`).test(line),
+  );
+  if (start === -1) throw new Error(`How it works: there's no declaration named ${name} inside ${lines[0]!.trim()}`);
+  const indent = indentOf(lines[start]!);
+
+  let first = start;
+  while (isComment(lines[first - 1]!) && indentOf(lines[first - 1]!) === indent) first--;
+
+  let depth = 0;
+  let inside: Inside = "code";
+  let last = start;
+  for (let index = start; index < lines.length; index++) {
+    last = index;
+    const line = scan(lines[index]!, inside);
+    depth += line.depth;
+    inside = line.inside;
+    const next = lines[index + 1];
+    if (inside === "code" && depth <= 0 && (next === undefined || next.trim() === "" || indentOf(next) <= indent)) break;
+  }
+  return lines
+    .slice(first, last + 1)
+    .map((line) => line.slice(Math.min(indent, indentOf(line))))
+    .join("\n");
 }
 
 /**
