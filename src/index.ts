@@ -20,3 +20,4 @@ export * from "@/components/Badge";
 export * from "@/components/Skeleton";
 export * from "@/components/Meter";
 export * from "@/components/Progress";
+export * from "@/components/Card";
