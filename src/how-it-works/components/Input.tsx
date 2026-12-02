@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { fixed } from "@/how-it-works/demo";
+import { Inspect } from "@/how-it-works/Inspect";
 import "@/how-it-works/components/input.css";
 
 /* Live demos for Input's "How it works" page. They render the real Input, so what they show is what ships. */
@@ -16,51 +17,54 @@ function problemWith(email: string) {
 
 /**
  * An email field in a real form that checks itself the way docs/brand/forms.md says: when the form is submitted,
- * then, after a failed submit, again each time it changes. Put it inside <Inspect> to watch `aria-invalid` and
- * `aria-describedby` change.
+ * then, after a failed submit, again each time it changes. It keeps the form's state here and gives <Inspect> the form
+ * itself, so the JSX it shows is the real Input and Button, and `aria-invalid` and `aria-describedby` can be watched
+ * changing in the HTML.
  */
 export function EmailForm() {
-  const field = useRef<HTMLInputElement>(null);
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState<string>();
   const [sent, setSent] = useState<string>();
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const problem = problemWith(String(data.get("email") ?? ""));
     setChecked(true);
     setError(problem);
     if (problem) {
       setSent(undefined);
-      field.current?.focus(); // one error: focus goes to its field
+      // One error: focus goes to its field. It's found by its name rather than a ref, which the JSX would show as an object.
+      (form.elements.namedItem("email") as HTMLInputElement | null)?.focus();
       return;
     }
     setSent(`The form sent ${[...data].map(([key, value]) => `${key}=${String(value)}`).join(", ")}.`);
   };
 
   return (
-    <form className="grid justify-items-start gap-3" noValidate onSubmit={submit}>
-      <Input
-        ref={field}
-        className="w-full"
-        label="Email"
-        name="email"
-        type="email"
-        autoComplete="email"
-        required
-        description="We only use it to reply to you."
-        invalid={error !== undefined}
-        error={error}
-        onChange={(event) => {
-          if (checked) setError(problemWith(event.currentTarget.value));
-        }}
-      />
-      <Button type="submit" variant="secondary">
-        Save email
-      </Button>
-      <output>{sent}</output>
-    </form>
+    <Inspect hint="Select Save email with the field empty, or with an address like ada@. Then type to fix it, and watch the error go as soon as it's right.">
+      <form className="grid justify-items-start gap-3" noValidate onSubmit={submit}>
+        <Input
+          className="w-full"
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          description="We only use it to reply to you."
+          invalid={error !== undefined}
+          error={error}
+          onChange={(event) => {
+            if (checked) setError(problemWith(event.currentTarget.value));
+          }}
+        />
+        <Button type="submit" variant="secondary">
+          Save email
+        </Button>
+        <output>{sent}</output>
+      </form>
+    </Inspect>
   );
 }
 

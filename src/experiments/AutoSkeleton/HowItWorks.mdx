@@ -2,6 +2,7 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as AutoSkeletonStories from "./AutoSkeleton.stories";
 import { Code } from "@/how-it-works/Code";
 import { Measured } from "@/experiments/AutoSkeleton/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={AutoSkeletonStories} name="How it works" />
 
@@ -17,6 +18,12 @@ A skeleton is gray shapes standing in for content while it loads. With `Skeleton
 
 A wrapper can't read content that hasn't loaded yet, which is why it needs the placeholder data. The placeholder is never shown, only measured, so it only needs text of a typical length.
 
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs, and the demo calls the same measuring code.
+
+<Contents />
+
+## What it's made of
+
 <table>
   <thead>
     <tr><th>File</th><th>Its job</th></tr>
@@ -29,9 +36,7 @@ A wrapper can't read content that hasn't loaded yet, which is why it needs the p
   </tbody>
 </table>
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs, and the demo calls the same measuring code.
-
-## 1. The wrapper
+## The wrapper
 
 When `loading` is false, the children render as they are, with nothing around them. While it's true, the content goes inside a real `Skeleton`, which announces the label to screen readers once and handles the `delay`. The content is there and laid out, but `inert`: nothing in it can be focused, clicked, or found by a screen reader. Beside it, an overlay holds the shapes.
 
@@ -43,7 +48,7 @@ The content is hidden with `opacity: 0` on its outer element, not `visibility: h
 
 <Code file="experiments/AutoSkeleton/auto-skeleton.css" />
 
-## 2. Measuring
+## Measuring
 
 `measureShapes` walks everything inside the content in page order and sorts each element into one of four kinds:
 
@@ -74,13 +79,13 @@ Here's a real, loaded card with everything the measuring found outlined on top: 
   <Measured />
 </Unstyled>
 
-## 3. Drawing
+## Drawing
 
 Containers are drawn as plain copies of their look, and don't pulse: they're the page's structure. Everything else is a real `SkeletonItem`, so it gets the same gray, pulse, hot dog edge, and forced-colors outline as a hand-built skeleton. Text bars take the small corner radius, and tokens and controls keep their own corners, so a pill button stays a pill.
 
 <Code file="experiments/AutoSkeleton/AutoSkeleton.tsx" name="Drawn" />
 
-## 4. Keeping it current
+## Keeping it current
 
 The measuring runs before the first paint, in a layout effect, so the skeleton is never empty for a frame. It runs again when anything could move a shape: the content changes size (the window narrows and text wraps onto more lines), its DOM changes, the theme or density changes, a web font finishes loading, or an image loads. Each change waits for the next animation frame, so a burst of changes measures once, and the shapes only re-render when the measurements differ.
 

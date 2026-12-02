@@ -1,16 +1,24 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import * as RadioStories from "./Radio.stories";
 import * as RadioGroupStories from "./RadioGroup.stories";
 import { Radio } from "@/components/RadioGroup/Radio";
 import { RadioGroup } from "@/components/RadioGroup/RadioGroup";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { RadioGroupForm, RadioGroupStates, RadioHitAreas } from "@/how-it-works/components/RadioGroup";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={RadioGroupStories} name="How it works" />
 
 # How RadioGroup and Radio work
 
 A radio group asks one question and offers a few answers, of which exactly one can be chosen. It's two components. `RadioGroup` is the question: its label, help text, error, and which answer is chosen. `Radio` is one answer: a circle, a dot when it's chosen, and its words. [SegmentedControl](?path=/docs/components-segmented-control--how-it-works) is the same group drawn as connected buttons, and its page builds on this one.
+
+Every code block on this page is read from the files when the page loads, so it's always the code that runs. The demos use the real components.
+
+<Contents />
+
+## What it's made of
 
 They're made of these files:
 
@@ -24,7 +32,8 @@ They're made of these files:
     <tr><td><code>radio-group.css</code></td><td>The look that's their own: the round circle, the dot, a radio's description indent, and a focused disabled circle.</td></tr>
     <tr><td><code>src/internal/choice-group.css</code>, <code>choice.css</code>, and <code>field.css</code></td><td>The look they share with other controls: the group and its stack of options (with CheckboxGroup and SegmentedControl), each row, the circle's edge and fill, every state, the hit areas, hot dog mode, and forced colors (with Checkbox and Switch), and the label and description (with every form control). Part of the published stylesheet.</td></tr>
     <tr><td><code>index.ts</code></td><td>Exports both components and their props types from the package.</td></tr>
-    <tr><td><code>src/internal/</code></td><td>Pieces every form control shares, not exported from the package: <code>cx()</code> joins class names, <code>FieldError</code> draws the error, and <code>warnIfUnnamed()</code> warns about a control with no name.</td></tr>
+    <tr><td><code>src/internal/useResettableValue.ts</code> and <code>useMergedRef.ts</code></td><td>Keeps the group's value in step with a form reset, and lets the group use its own element while passing it on to your <code>ref</code> (see [Functions](#functions)). Shared with a few other components, and not exported from the package.</td></tr>
+    <tr><td><code>src/internal/cx.ts</code>, <code>FieldError.tsx</code>, <code>ReadOnlyNote.tsx</code>, and <code>warn.ts</code></td><td>Pieces every form control shares, not exported from the package: <code>cx()</code> joins class names, <code>FieldError</code> draws the error, <code>ReadOnlyNote</code> the "Read only" note, and <code>warnIfUnnamed()</code> warns about a control with no name. Explained on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works).</td></tr>
   </tbody>
 </table>
 
@@ -39,19 +48,21 @@ They're made of these files:
     <tr><td><code>Fieldset.Root</code> and <code>Fieldset.Legend</code></td><td>A group of controls with one label, the legend. The group is named by the legend.</td></tr>
     <tr><td><code>RadioGroup</code></td><td>Holds which option is chosen, controlled or not. Makes the group one Tab stop and moves between options with the arrow keys.</td></tr>
     <tr><td><code>Field.Description</code> and <code>Field.Error</code></td><td>The help text and the error message, each linked to the group and every option with <code>aria-describedby</code>.</td></tr>
-    <tr><td><code>Field.Item</code></td><td>Wraps one option, giving it its own ids, label, and description inside the group's field (section 2).</td></tr>
+    <tr><td><code>Field.Item</code></td><td>Wraps one option, giving it its own ids, label, and description inside the group's field (see [One option](#one-option)).</td></tr>
     <tr><td><code>Field.Label</code></td><td>A real <code>{"<label>"}</code> for one option, linked to it.</td></tr>
     <tr><td><code>Radio.Root</code> and <code>Radio.Indicator</code></td><td>The radio itself: a focusable <code>{"<span>"}</code> with the radio role, and a hidden <code>{"<input type=\"radio\">"}</code> beside it for forms. The indicator holds the dot, and is only there while the radio is chosen.</td></tr>
   </tbody>
 </table>
 
-Base UI's own documentation, at base-ui.com, lists everything these parts can do. Every code block on this page is read from the files when the page loads, so it's always the code that runs. The demos use the real components.
+Base UI's own documentation, at base-ui.com, lists everything these parts can do.
 
-## 1. What it renders
+## Using it in React
 
-Each demo below is the real component, with the HTML it has rendered underneath. The HTML updates as you use it, and an attribute that just changed is underlined. Inline styles are left out.
+Import both from the package with `import { Radio, RadioGroup } from "design-system"`. The group's `children` are its options: a `Radio` with a `value` for each, whose own `children` are its label. The group's `label` names the question, and like its `description` and `error`, it can be any content, not only words. A radio can have a `description` of its own too. A group or radio with no visible label takes an `aria-label` instead.
 
-### Nothing chosen, then one chosen
+`value` and `onValueChange` control which option is chosen, with `null` for none, or `defaultValue` starts one chosen and lets the group keep its own state. `name` is what the form sends the chosen value under. `required`, `invalid`, `disabled`, and `readOnly` are set on the group, and apply to every option. Of those, a single `Radio` can only be `disabled`. [Types](#types) lists every prop of both.
+
+Here's a real group, the JSX that makes it, and the HTML it has rendered right now. The HTML updates as you use it, and an attribute that just changed is underlined. Inline styles are left out.
 
 <Unstyled>
   <Inspect hint="Choose a plan by clicking a circle or its words. Then Tab away and back, and use the arrow keys.">
@@ -63,7 +74,9 @@ Each demo below is the real component, with the HTML it has rendered underneath.
   </Inspect>
 </Unstyled>
 
-From the outside in:
+## What it renders
+
+Each part of the HTML above, from the outside in:
 
 <table>
   <thead>
@@ -71,7 +84,7 @@ From the outside in:
   </thead>
   <tbody>
     <tr><td><code>{"<div class=\"radio-group\">"}</code></td><td>Base UI's <code>Field.Root</code>, with the class from <code>RadioGroup.tsx</code></td><td>The outer wrapper, and the place a <code>className</code> you pass goes. Base UI marks the field's state on it: <code>data-filled</code> once something is chosen, and <code>data-focused</code>, <code>data-touched</code>, and <code>data-dirty</code> once you've used it. The CSS doesn't use those, but your own styles can.</td></tr>
-    <tr><td><code>role="radiogroup"</code></td><td>Base UI's <code>RadioGroup</code></td><td>Tells screen readers that the options inside belong together and only one can be chosen. It's on a <code>{"<div>"}</code>, not a <code>{"<fieldset>"}</code>: <code>Fieldset.Root</code> renders Base UI's <code>RadioGroup</code> in place of its own element (section 2), so one element is both.</td></tr>
+    <tr><td><code>role="radiogroup"</code></td><td>Base UI's <code>RadioGroup</code></td><td>Tells screen readers that the options inside belong together and only one can be chosen. It's on a <code>{"<div>"}</code>, not a <code>{"<fieldset>"}</code>: <code>Fieldset.Root</code> renders Base UI's <code>RadioGroup</code> in place of its own element (see [From props to HTML](#from-props-to-html)), so one element is both.</td></tr>
     <tr><td><code>aria-labelledby</code> on the group</td><td>Base UI</td><td>Points at the legend's <code>id</code>, so the group's name is "Plan". Base UI makes the ids up (<code>base-ui-…</code>), unique on the page.</td></tr>
     <tr><td><code>{"<div class=\"radio-group__label\">"}</code></td><td><code>Fieldset.Legend</code></td><td>The visible label. Base UI renders a legend as a <code>{"<div>"}</code> and links it by its id, which works whether the group is a <code>{"<fieldset>"}</code> or, as here, a <code>{"<div>"}</code>.</td></tr>
     <tr><td><code>{"<div class=\"radio-group__options\">"}</code></td><td><code>RadioGroup.tsx</code></td><td>Holds the options, so the CSS can stack them.</td></tr>
@@ -80,7 +93,7 @@ From the outside in:
     <tr><td><code>{"<span role=\"radio\">"}</code></td><td><code>Radio.Root</code></td><td>The radio you see and focus: the circle. A <code>{"<span>"}</code> can't be labelled by a <code>{"<label>"}</code>, so Base UI finds the label pointing at its input and copies the label's id into the span's <code>aria-labelledby</code>. That's how it's named "Free".</td></tr>
     <tr><td><code>aria-checked</code></td><td>Base UI</td><td><code>"true"</code> on the chosen option, <code>"false"</code> on the others. The CSS draws the chosen state from it, so what you see and what a screen reader hears can't disagree.</td></tr>
     <tr><td><code>data-checked</code> or <code>data-unchecked</code></td><td>Base UI</td><td>The same state again, for styling. The CSS here uses <code>aria-checked</code> instead.</td></tr>
-    <tr><td><code>tabindex</code></td><td>Base UI</td><td><code>"0"</code> on one option, <code>"-1"</code> on the rest: see "One Tab stop" below.</td></tr>
+    <tr><td><code>tabindex</code></td><td>Base UI</td><td><code>"0"</code> on one option, <code>"-1"</code> on the rest: see [One Tab stop](#one-tab-stop).</td></tr>
     <tr><td><code>data-composite-item-active</code></td><td>Base UI</td><td>Marks the chosen option as the one the arrow keys start from. "Composite" is Base UI's name for a widget made of several items with one Tab stop.</td></tr>
     <tr><td><code>{"<span class=\"radio__indicator\">"}</code> and its <code>{"<svg>"}</code></td><td><code>Radio.Indicator</code>, with the dot from <code>Radio.tsx</code></td><td>The dot. Base UI only renders it while the option is chosen, so the other circles are empty. The drawing is <code>aria-hidden</code>: <code>aria-checked</code> already says it's chosen.</td></tr>
     <tr><td><code>{"<input type=\"radio\">"}</code></td><td>Base UI</td><td>The hidden input: see below.</td></tr>
@@ -93,7 +106,7 @@ From the outside in:
 A radio group is a single stop when you press Tab. Only one option at a time has `tabindex="0"`, which puts it in the Tab order. The others have `tabindex="-1"`, which lets them take focus but leaves them out of the Tab order. This is called a **roving tab index**, because the 0 moves to whichever option is current:
 
 - With an option chosen, it's the chosen one.
-- With nothing chosen, it's the first option that isn't disabled. (In the demo, that's Free before you choose anything.)
+- With nothing chosen, it's the first option that isn't disabled. (In the demo in [Using it in React](#using-it-in-react), that's Free before you choose anything.)
 
 Inside the group, the arrow keys move focus, wrapping from the last option to the first, and skipping disabled ones. Moving also chooses. Base UI does this in two steps: the group notes that an arrow key was pressed, and then the option that receives focus clicks its own hidden input. Focus arriving by Tab doesn't choose anything, so tabbing into a group with nothing chosen leaves it that way until you press Space or an arrow key.
 
@@ -107,7 +120,7 @@ Next to every radio, Base UI renders an `<input type="radio">`. It's there for f
 
 A click on the circle or its label reaches this input, and Base UI listens for the input's change. So choosing always goes through the browser's own radio behavior.
 
-There's one thing in the demo's HTML that can mislead: the `checked` attribute on a hidden input only shows how it started. Once you choose something, React updates the input's `checked` property, which HTML doesn't show, and leaves the attribute where it was. The property is what the form reads, as the form demo in section 5 shows.
+There's one thing in the demo's HTML that can mislead: the `checked` attribute on a hidden input only shows how it started. Once you choose something, React updates the input's `checked` property, which HTML doesn't show, and leaves the attribute where it was. The property is what the form reads, as the form demo in [In a form](#in-a-form) shows.
 
 ### Description, error, and every state
 
@@ -116,12 +129,8 @@ With a `description`, Base UI renders a `<p>` and adds its id to the group's `ar
 <Unstyled>
   <Inspect>
     <RadioGroup label="Plan" description="You can change your plan at any time." defaultValue="free">
-      <Radio value="free" description="For one person">
-        Free
-      </Radio>
-      <Radio value="team" description="Up to 10 people">
-        Team
-      </Radio>
+      <Radio value="free" description="For one person">Free</Radio>
+      <Radio value="team" description="Up to 10 people">Team</Radio>
     </RadioGroup>
   </Inspect>
 </Unstyled>
@@ -137,17 +146,121 @@ Pick a state to see what each one changes. Invalid clears the choice and shows t
     <tr><th>State</th><th>What changes</th><th>Why</th></tr>
   </thead>
   <tbody>
-    <tr><td>Invalid</td><td><code>aria-invalid="true"</code> on the group and every radio, and <code>data-invalid</code> on the wrapper and every option's parts. The error appears as <code>{"<div class=\"field-error radio-group__error\">"}</code>, and its id joins the group's and every radio's <code>aria-describedby</code>.</td><td>A screen reader announces the group and each option as invalid, and reads the error with them. The error is words with an icon, so it never relies on the red edge alone. How <code>FieldError</code> draws it is on <a href="?path=/docs/components-checkbox--how-it-works">Checkbox's How it works page</a>.</td></tr>
+    <tr><td>Invalid</td><td><code>aria-invalid="true"</code> on the group and every radio, and <code>data-invalid</code> on the wrapper and every option's parts. The error appears as <code>{"<div class=\"field-error radio-group__error\">"}</code>, and its id joins the group's and every radio's <code>aria-describedby</code>.</td><td>A screen reader announces the group and each option as invalid, and reads the error with them. The error is words with an icon, so it never relies on the red edge alone. How the shared <code>FieldError</code> draws it is on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works#fielderror).</td></tr>
     <tr><td>Disabled</td><td><code>aria-disabled="true"</code> on the group and every radio, <code>data-disabled</code> on the wrapper, the description, and every option's parts, and <code>disabled</code> on every hidden input.</td><td>Nothing can be chosen, and a disabled input isn't submitted. The chosen radio keeps <code>tabindex="0"</code>, so Tab still reaches it and a screen reader announces it as unavailable. That's Base UI's choice, and the system keeps it for now (<code>docs/revisit.md</code>, "A disabled radio group can still be reached with Tab").</td></tr>
-    <tr><td>Read only</td><td><code>aria-readonly="true"</code> and <code>data-readonly</code> on the group, <code>data-readonly</code> on every radio, <code>readonly</code> on every hidden input, and a "Read only" note in the group's label, hidden from screen readers (the shared <code>ReadOnlyNote</code>, explained on <a href="?path=/docs/components-checkbox--how-it-works">Checkbox's How it works page</a>).</td><td>The choice can be read, focused, and submitted, but not changed. The arrow keys still move focus, but don't choose. ARIA has no read-only state for a single radio, only for the group, so the radios carry Base UI's <code>data-readonly</code> for the CSS.</td></tr>
+    <tr><td>Read only</td><td><code>aria-readonly="true"</code> and <code>data-readonly</code> on the group, <code>data-readonly</code> on every radio, <code>readonly</code> on every hidden input, and a "Read only" note in the group's label, hidden from screen readers (the shared <code>ReadOnlyNote</code>, explained on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works#readonlynote)).</td><td>The choice can be read, focused, and submitted, but not changed. The arrow keys still move focus, but don't choose. ARIA has no read-only state for a single radio, only for the group, so the radios carry Base UI's <code>data-readonly</code> for the CSS.</td></tr>
   </tbody>
 </table>
 
 ### Why `null` means nothing chosen
 
-To control the group, you hold its value in your own state and pass `value` and `onValueChange`. A group with nothing chosen yet needs a value that means "nothing", and that's `null`, not `undefined`. React's rule, which Base UI follows, is that a component whose `value` is `undefined` controls itself: Base UI decides once, on the first render, whether `value` is `undefined`, and stays that way. So clearing a controlled group by setting `value={undefined}` wouldn't clear it: Base UI would print an error about switching from controlled to uncontrolled, and go back to showing its own remembered value. `null` keeps the group controlled and chooses nothing. The form demo in section 5 has a button that sets it back to `null`.
+To control the group, you hold its value in your own state and pass `value` and `onValueChange`. A group with nothing chosen yet needs a value that means "nothing", and that's `null`, not `undefined`. React's rule, which Base UI follows, is that a component whose `value` is `undefined` controls itself: Base UI decides once, on the first render, whether `value` is `undefined`, and stays that way. So clearing a controlled group by setting `value={undefined}` wouldn't clear it: Base UI would print an error about switching from controlled to uncontrolled, and go back to showing its own remembered value. `null` keeps the group controlled and chooses nothing. The form demo in [In a form](#in-a-form) has a button that sets it back to `null`.
 
-## 2. From props to HTML
+## Types
+
+Every type the two components' code uses: six of their own, two from React, three from Base UI, and a few from TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads. RadioGroup's:
+
+<ArgTypes of={RadioGroupStories} />
+
+And Radio's:
+
+<ArgTypes of={RadioStories} />
+
+### `RadioGroupProps`
+
+<Code file="components/RadioGroup/RadioGroup.tsx" name="RadioGroupProps" />
+
+Everything `<RadioGroup>` takes. The `&` makes it an intersection: the props have to fit all three parts at once.
+
+- **`Labelled`**, which makes sure the group has a name (below).
+- **`OwnProps`**, every prop RadioGroup documents itself (below).
+- **Base UI's RadioGroup props, minus some.** `className` (Base UI's can be a function; this one is a string), `render` (RadioGroup uses it itself), `aria-label` (`Labelled` owns it), and `inputRef` (a ref to one hidden input; Radio has its own), and every prop `OwnProps` declares again (`keyof OwnProps`). Everything left, such as `onBlur` or `data-*` attributes, passes through.
+
+It's exported, so an app can type a component that passes props on to a group: `import type { RadioGroupProps } from "design-system"`.
+
+### `Labelled` in `RadioGroup.tsx`
+
+<Code file="components/RadioGroup/RadioGroup.tsx" name="Labelled" />
+
+An **accessible name** is what a screen reader says a control is called. The props type won't compile without one. It's a union, made with `|`: the props must match one of the two shapes. Either there's a `label` and `aria-label` is optional, or there's no `label` and `aria-label` is a required string. `label` is typed `Exclude<ReactNode, undefined | null | boolean>`: anything React can render, except the values that render nothing. Plain `ReactNode` includes `undefined`, so `label={maybeLabel}` would compile even when there's nothing in it. Both shapes have the same comments, so the docs table describes the props in either case. Not exported: it only exists to build `RadioGroupProps`.
+
+### `OwnProps` in `RadioGroup.tsx`
+
+<Code file="components/RadioGroup/RadioGroup.tsx" name="OwnProps" />
+
+Every prop RadioGroup documents itself, with a comment that Storybook shows in the props table. Most are Base UI's, declared again here because Storybook's props table leaves out props inherited from packages in `node_modules`. `value` is `string | null`: `null` means nothing is chosen (see [Why `null` means nothing chosen](#why-null-means-nothing-chosen)). `id` lands on the element with the radiogroup role, so a link such as an error summary's can reach the whole group. Not exported.
+
+### `RadioProps`
+
+<Code file="components/RadioGroup/Radio.tsx" name="RadioProps" />
+
+Everything `<Radio>` takes: its own `Labelled` and `OwnProps`, and Base UI's Radio props. These leave out what the group owns. `required` and `readOnly` are set on the RadioGroup, and so are `name` and `invalid`, which Base UI's Radio never had. So `<Radio required>` doesn't compile, rather than compiling and doing nothing. A Radio only works inside a RadioGroup, so it doesn't need to find out whether it's in one. Used on its own, it still compiles, and it visibly does nothing, so you notice straight away. `disabled` is the one state an option can have by itself: one plan can be sold out.
+
+`render` and `nativeButton` are left out too, so the radio is always Base UI's `<span>`. That's on purpose: a native `<button>` can't take focus while it's disabled, and Base UI always makes the chosen radio the group's Tab stop. A chosen, disabled button would hide the whole group from Tab. `className`, `children`, and `aria-label` are left out because this component declares them itself.
+
+It's exported, like `RadioGroupProps`: `import type { RadioProps } from "design-system"`.
+
+### `Labelled` in `Radio.tsx`
+
+<Code file="components/RadioGroup/Radio.tsx" name="Labelled" />
+
+The group's `Labelled`, for one option. Its visible label is its `children`, the words beside the circle, rather than a `label` prop. Not exported.
+
+### `OwnProps` in `Radio.tsx`
+
+<Code file="components/RadioGroup/Radio.tsx" name="OwnProps" />
+
+The props Radio documents itself. `value` has no `?`, so it's required: it's what the group's value becomes, and what the form sends, when this radio is chosen. `description` is Radio's own: Base UI's radio has no words of its own. Not exported.
+
+### From React
+
+Both files import two types from React (`import type { ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where they use it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element such as <code>&lt;Radio&gt;</code>, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td>The group's <code>children</code>, <code>description</code>, and <code>error</code>, and a radio's <code>description</code>. With <code>Exclude</code>, the group's <code>label</code> and a radio's <code>children</code>.</td></tr>
+    <tr><td><code>Ref&lt;T&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element. <code>T</code> is the element's type.</td><td>The group's <code>ref</code>, which reaches the <code>&lt;div role="radiogroup"&gt;</code>, and a radio's <code>ref</code> and <code>inputRef</code>, which reach its <code>&lt;span&gt;</code> and its hidden <code>&lt;input&gt;</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+The files import Base UI's parts as `BaseRadioGroup` and `BaseRadio`, since these components are called `RadioGroup` and `Radio` too. Base UI hangs a part's types off the part itself.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where they use it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseRadioGroup.Props&lt;string&gt;</code></td><td>Every prop Base UI's radio group takes, including the attributes of the <code>&lt;div&gt;</code> it renders. <code>&lt;string&gt;</code> says the group's values are strings.</td><td>The last part of <code>RadioGroupProps</code>, with <code>Omit</code>.</td></tr>
+    <tr><td><code>BaseRadioGroup.ChangeEventDetails</code></td><td>What Base UI tells a change handler besides the new value: the browser's <code>event</code>, <code>cancel()</code>, which stops the change, and <code>isCanceled</code>, which says whether a handler called it.</td><td>The second argument of <code>onValueChange</code>. The group reads <code>isCanceled</code> before keeping a new value (see [The group](#the-group)).</td></tr>
+    <tr><td><code>BaseRadio.Root.Props</code></td><td>Every prop Base UI's radio takes, including the attributes of the <code>&lt;span&gt;</code> it renders.</td><td>The last part of <code>RadioProps</code>, with <code>Omit</code>.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where they use it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>RadioGroupProps</code> and <code>RadioProps</code>, to take some of Base UI's props out.</td></tr>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out. Built into TypeScript.</td><td>The label's type in both <code>Labelled</code>s.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The union of a type's prop names.</td><td><code>keyof OwnProps</code>, in both props types.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td>Both <code>Labelled</code>s, and <code>value</code>, which is <code>string | null</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>RadioGroupProps</code> and <code>RadioProps</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out. Without the <code>?</code>, it's required.</td><td>Every prop in both <code>OwnProps</code> but a radio's <code>value</code>, and one prop in each branch of each <code>Labelled</code>.</td></tr>
+    <tr><td><code>"aria-label":</code></td><td>A prop whose name is in quotes, because a name with a hyphen in it has to be.</td><td>Both <code>Labelled</code>s.</td></tr>
+    <tr><td><code>(value: string, …) =&gt; void</code></td><td>A function type: what the function is called with, and that it returns nothing useful.</td><td>The group's <code>onValueChange</code>.</td></tr>
+    <tr><td><code>Type&lt;Argument&gt;</code></td><td>A type argument: tells a generic type or component, one that works with any type, which type it's for this time.</td><td><code>BaseRadioGroup.Props&lt;string&gt;</code>, and <code>&lt;BaseRadioGroup&lt;string | null&gt;&gt;</code> in the group's JSX.</td></tr>
+  </tbody>
+</table>
+
+## From props to HTML
 
 ### The group
 
@@ -155,30 +268,14 @@ To control the group, you hold its value in your own state and pass `value` and 
 
 From the top:
 
-- **The name check.** `warnIfUnnamed()` prints a warning while you develop if the group would have no name, for example a label that came back empty from a CMS. [Checkbox's How it works page](?path=/docs/components-checkbox--how-it-works) explains it, and every form control's warnings.
+- **The name check.** The shared [`warnIfUnnamed()`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed) prints a warning while you develop if the group would have no name, for example a label that came back empty from a CMS.
 - **`Field.Root` gets `name`, `disabled`, and `invalid`.** Base UI's RadioGroup reads all three from the field, and the field passes `disabled` and `invalid` on to the parts inside it: each `Field.Item`, label, and radio. That's why one prop marks everything in the state table above. `className` goes here too, joined to `radio-group` by `cx()`, so the layout classes you pass land on the outer wrapper.
 - **`Fieldset.Root` renders the group.** Base UI's `render` prop replaces a part's element with the one you give it, and merges their props. Here the fieldset's element is replaced by Base UI's RadioGroup, so one `<div>` is both the fieldset (named by its legend) and the radio group (with its value and keyboard handling). The fieldset's children (the legend, description, error, and options) go inside it.
-- **The value comes from `useResettableValue`** (`src/internal/`), and the group always passes it to Base UI's RadioGroup as `value`, never `defaultValue`. Base UI's own state doesn't follow a form reset: after one, the radios kept the last choice while the form sent the first. The hook keeps an uncontrolled value (starting from `defaultValue`), and after a form reset puts it back to `defaultValue`, keeps a controlled one, and sets the hidden radios to match. [Rating's How it works page](?path=/docs/components-rating--how-it-works) shows the hook. If your `onValueChange` cancels a change (`eventDetails.cancel()`), an uncontrolled group stays as it was.
-- **Everything else goes to Base UI's RadioGroup.** `{...rest}` passes on `required`, `readOnly`, `form`, `aria-label`, and any other attribute. `ref` reaches the element with the radiogroup role, and the hook reads it too, to find the form and the hidden radios.
-- **`<string | null>`** tells TypeScript the group's value is a string or `null` (see "Why `null` means nothing chosen"). Base UI's `onValueChange` could, by its type, pass `null`. A person choosing never does, so the wrapper only calls your `onValueChange` with a string. Your handler's type says so: it gets a `string`, never `null`.
-- **The label only renders when there is one.** With `aria-label` and no `label`, there's no legend, and the group is named by `aria-label` instead.
-- **The error only renders when there's an `error`,** and `FieldError` only shows it while `invalid` is true (`match={invalid}`). So you can pass the message all the time and switch `invalid` on and off.
-
-### The group's props
-
-<Code file="components/RadioGroup/RadioGroup.tsx" name="RadioGroupProps" />
-
-The props are three types joined with `&`:
-
-- **`Labelled`**, which makes sure the group has a name (below).
-- **`OwnProps`**, every prop RadioGroup documents itself, with a comment that Storybook shows in the props table. Most are Base UI's, declared again here because Storybook's props table leaves out props inherited from packages in `node_modules`. It's in the whole file at the end of this page.
-- **Base UI's RadioGroup props, minus some.** `className` (Base UI's can be a function; this one is a string), `render` (RadioGroup uses it itself), `aria-label` (`Labelled` owns it), and `inputRef` (a ref to one hidden input; Radio has its own), and every prop `OwnProps` declares again. Everything left, such as `onBlur` or `data-*` attributes, passes through. `id` lands on the element with the radiogroup role, so a link such as an error summary's can reach the whole group.
-
-An **accessible name** is what a screen reader says a control is called. The props type won't compile without one:
-
-<Code file="components/RadioGroup/RadioGroup.tsx" name="Labelled" />
-
-It's a union: the props must match one of the two shapes. Either there's a `label` and `aria-label` is optional, or there's no `label` and `aria-label` is a required string. `label` is typed `Exclude<ReactNode, undefined | null | boolean>`: anything React can render, except the values that render nothing. Plain `ReactNode` includes `undefined`, so `label={maybeLabel}` would compile even when there's nothing in it. Both shapes have the same comments, so the docs table describes the props in either case.
+- **The value comes from [`useResettableValue`](#useresettablevalue)** (`src/internal/`), and the group always passes it to Base UI's RadioGroup as `value`, never `defaultValue`. Base UI's own state doesn't follow a form reset: after one, the radios kept the last choice while the form sent the first. The hook keeps an uncontrolled value (starting from `defaultValue`), and after a form reset puts it back to `defaultValue`, keeps a controlled one, and sets the hidden radios to match. If your `onValueChange` cancels a change (`eventDetails.cancel()`), an uncontrolled group stays as it was.
+- **Everything else goes to Base UI's RadioGroup.** `{...rest}` passes on `required`, `readOnly`, `form`, `aria-label`, and any other attribute. `ref` reaches the element with the radiogroup role: [`useMergedRef`](#usemergedref) fills both your `ref` and the group's own `groupRef` with it, and the hook reads `groupRef` to find the form and the hidden radios.
+- **`<string | null>`** tells TypeScript the group's value is a string or `null` (see [Why `null` means nothing chosen](#why-null-means-nothing-chosen)). Base UI's `onValueChange` could, by its type, pass `null`. A person choosing never does, so the wrapper only calls your `onValueChange` with a string. Your handler's type says so: it gets a `string`, never `null`.
+- **The label only renders when there is one.** With `aria-label` and no `label`, there's no legend, and the group is named by `aria-label` instead. A read-only group that isn't disabled shows the shared [`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote) in its label.
+- **The error only renders when there's an `error`,** and the shared [`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror) only shows it while `invalid` is true (`match={invalid}`). So you can pass the message all the time and switch `invalid` on and off.
 
 ### One option
 
@@ -190,15 +287,78 @@ It's a union: the props must match one of the two shapes. Either there's a `labe
 
 Why every option needs a `Field.Item`: Base UI's field links a label to a control by giving the control an id, and giving the label that id in its `for`. One `Field.Root` holds one set of ids. The group is one field, so without an item of its own, every option's hidden input would get the field's one id, every label's `for` would point at the same input, and the options would share their descriptions. `Field.Item` starts a fresh set of ids for each option, while still passing on the group's description and error. That's why a radio's `aria-describedby` lists the group's description first, then its own.
 
-<Code file="components/RadioGroup/Radio.tsx" name="RadioProps" />
+## Functions
 
-<Code file="components/RadioGroup/Radio.tsx" name="Labelled" />
+Every function the two components' code calls: their own, the ones they borrow from `src/internal/`, and React's.
 
-The props leave out what the group owns. `required` and `readOnly` are set on the RadioGroup, and so are `name` and `invalid`, which Base UI's Radio never had. So `<Radio required>` doesn't compile, rather than compiling and doing nothing. A Radio only works inside a RadioGroup, so it doesn't need to find out whether it's in one. Used on its own, it still compiles, and it visibly does nothing, so you notice straight away. `disabled` is the one state an option can have by itself: one plan can be sold out.
+### In `RadioGroup.tsx`
 
-`render` and `nativeButton` are left out too, so the radio is always Base UI's `<span>`. That's on purpose: a native `<button>` can't take focus while it's disabled, and Base UI always makes the chosen radio the group's Tab stop. A chosen, disabled button would hide the whole group from Tab.
+#### `RadioGroup`
 
-## 3. How it looks
+The group itself, walked through top to bottom in [The group](#the-group).
+
+### In `Radio.tsx`
+
+#### `Radio`
+
+One option, walked through in [One option](#one-option). It declares no functions inside it: `circle` is an element, built once and placed in one of two spots.
+
+### Inside the component
+
+`RadioGroup` declares no named functions inside it. One is written straight into the JSX, with no name: the `onValueChange` given to Base UI's RadioGroup. It ignores `null`, calls your `onValueChange` with the new value, and then, if the group isn't controlled and your handler didn't cancel the change, keeps the new value with `setOwnValue`. It's made again on every render, like any function declared in a component.
+
+### From `src/internal`
+
+The functions the group imports from `src/internal/`, apart from the ones every component shares (below). Neither is exported from the package.
+
+#### `useResettableValue`
+
+<Code file="internal/useResettableValue.ts" name="useResettableValue" />
+
+The value a group of radios shows, kept in step with a form reset. SegmentedControl, Rating, and RatingSlider use it too.
+
+- **`shown`** is your `value` when you control the group, or its own, which starts at `defaultValue` (or `null`, nothing chosen). The group passes it to Base UI every time, so Base UI never keeps a value of its own.
+- **`setOwnValue`** changes its own value. The group calls it when an uncontrolled value changes.
+- **It finds the form** from `groupRef` with `closest("form")`, or by its id when the group has a `form` prop. Outside a form, it does nothing more.
+- **It waits.** The form's `reset` event fires before the browser resets the fields, so the work runs in a `setTimeout` of 0, once the browser has finished. It listens in `useLayoutEffect`, so a reset straight after the group first appears is still heard.
+- **An uncontrolled group goes back to `defaultValue`**, read through `latest`, a ref that always holds the newest props. `flushSync`, from React DOM, makes React draw the radios at once. **A controlled group keeps `value`**: the page owns it.
+- **Then each hidden radio is set to match**, `checked` exactly when its value is the one shown, so the form sends what the group shows.
+- **`onValueChange` isn't called.** Nobody chose anything.
+
+#### `useMergedRef`
+
+<Code file="internal/useMergedRef.ts" name="useMergedRef" />
+
+The group needs its element itself, for the hook to find the form and the hidden radios, and the page may pass a `ref` to it too. This gives React one ref, a function, that fills both. React calls it with the element, and runs the cleanup it returns when the element goes, which empties both the way React would have. `useCallback` keeps the same function until either ref changes, so React doesn't detach and attach it on every render. DatePicker uses it too.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What they use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the classes, <code>choice-group</code> and <code>radio-group</code> on the group, <code>choice</code> and <code>radio</code> on each option, with yours.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A group, or a radio, with no label and no <code>aria-label</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The group's error, between the description and the options.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the group's label.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What RadioGroup uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td><code>groupRef</code>, the element with the radiogroup role, which <code>useResettableValue</code> finds the form and the hidden radios from.</td></tr>
+  </tbody>
+</table>
+
+## How it looks
 
 The look is in four stylesheets, all inside `@layer components`. Most of it is shared, so a fix there is a fix to every control that uses it: `internal/choice-group.css` has the group and its stack of options, `internal/choice.css` each radio's row, edge, fill, states, hit area, hot dog mode, and forced colors (the same rules as Checkbox and Switch, explained in full on [How Checkbox works](?path=/docs/components-checkbox--how-it-works)), and `internal/field.css` the label and descriptions. Each part carries a shared class next to its own, such as `class="choice__control radio__circle"`. `radio-group.css` has only what's the radio's own, and it's imported after the shared files, so it wins where they set the same thing. The design system's layer order is `theme, base, components, utilities`, so a Tailwind utility in your markup wins over the component's own CSS. Every value is a **token**, a named design value defined once in `tokens/tokens.json`. The CSS uses semantic tokens, which say what a value is for (`--action`), never primitives, which say what it is (`--gray-900`). Each theme points the semantic tokens at different colors, so the radio changes with the theme without rules of its own. They're all neutral grays, black, and white: brand colors belong to the layout around components.
 
@@ -343,7 +503,7 @@ Windows' Contrast themes replace every color with a few system colors the person
 
 To see it without Windows, open Chrome's DevTools, open the Rendering panel, and set "Emulate CSS media feature forced-colors" to "active".
 
-## 4. Keyboard and screen readers
+## Keyboard and screen readers
 
 <table>
   <thead>
@@ -363,7 +523,7 @@ In a read-only group, the arrow keys move focus without choosing, and Space does
 
 As you enter the group, a screen reader announces its name, from the legend through `aria-labelledby`, and its description and error, through `aria-describedby`. On each option it reads the option's name, that it's a radio button, whether it's checked (`aria-checked`), and the descriptions and error linked to it. `aria-required`, `aria-invalid`, and `aria-disabled` let it say, in its own words, that the group is required, invalid, or unavailable. The label doesn't say so: as [Forms](?path=/docs/foundations-forms--docs) says, the fields that aren't required are the ones marked, with "(optional)".
 
-## 5. In a form
+## In a form
 
 A form sends the hidden inputs: the chosen one's `value`, under the group's `name`. Try each switch, and clear the choice:
 

@@ -2,10 +2,21 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as ProximityStories from "./Proximity.stories";
 import { Code } from "@/how-it-works/Code";
 import { Closeness, Mixing } from "@/experiments/Proximity/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={ProximityStories} name="How it works" />
 
 # How Proximity works
+
+Proximity changes how see-through something is, or its color, by how close the mouse is: it can fade away as the mouse comes near, fill in from nothing, or go from blue to red.
+
+The whole experiment rests on one idea: JavaScript works out a single number, `--proximity`, and CSS decides what that number looks like. JavaScript never sets an opacity or a color directly.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demos call the real functions too.
+
+<Contents />
+
+## What it's made of
 
 Proximity is three files, each with one job:
 
@@ -20,11 +31,7 @@ Proximity is three files, each with one job:
   </tbody>
 </table>
 
-The whole experiment rests on one idea: JavaScript works out a single number, `--proximity`, and CSS decides what that number looks like. JavaScript never sets an opacity or a color directly.
-
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demos call the real functions too.
-
-## 1. How close is the pointer: `closeness()`
+## How close is the pointer: `closeness()`
 
 `closeness()` answers one question: how near is this point to this box, on a scale from 0 to 1? 1 means the pointer is over the box or on its edge. 0 means it's `reach` pixels away or further. In between, it falls in a straight line.
 
@@ -56,7 +63,7 @@ The rings mark where closeness is 0.75, 0.5, 0.25, and 0. They're rectangles wit
   <Closeness />
 </Unstyled>
 
-## 2. From closeness to color: `colorAt()`
+## From closeness to color: `colorAt()`
 
 With `colors`, Proximity also changes color as the pointer comes near. `colorAt()` turns a closeness into a CSS color.
 
@@ -86,7 +93,7 @@ A color space is a way of describing colors as numbers, and mixing two colors me
   <Mixing />
 </Unstyled>
 
-## 3. From numbers to looks: `proximity.css`
+## From numbers to looks: `proximity.css`
 
 The tracker sets `--proximity` and, with colors, `--proximity-color`, as CSS custom properties on each element. The CSS does the rest:
 
@@ -99,7 +106,7 @@ The tracker sets `--proximity` and, with colors, `--proximity-color`, as CSS cus
 
 The `0` in `var(--proximity, 0)` is a fallback: before the tracker has written anything, it counts as out of reach.
 
-## 4. The tracker: one listener for every Proximity
+## The tracker: one listener for every Proximity
 
 A grid of 126 dots could give each one its own `pointermove` listener. Instead, every Proximity on the page shares one. A watcher is everything the tracker needs to know about one Proximity:
 
@@ -128,7 +135,7 @@ Every one of them ends up in `update()`:
 
 <Code file="experiments/Proximity/tracker.ts" name="onPointerOut" />
 
-## 5. The component: `Proximity.tsx`
+## The component: `Proximity.tsx`
 
 The component renders one `span` and hands it to the tracker. React never re-renders to change the opacity or color: the tracker writes the custom properties directly.
 

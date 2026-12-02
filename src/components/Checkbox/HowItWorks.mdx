@@ -1,9 +1,10 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as CheckboxStories from "./Checkbox.stories";
 import { Checkbox } from "@/components/Checkbox/Checkbox";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { HitArea, SubmitDemo, TermsDemo } from "@/how-it-works/components/Checkbox";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={CheckboxStories} name="How it works" />
 
@@ -11,11 +12,13 @@ import { HitArea, SubmitDemo, TermsDemo } from "@/how-it-works/components/Checkb
 
 A checkbox is a box someone ticks or unticks, with its label beside it. This page walks through the code that makes one: the props you pass, the HTML they become, the CSS that draws it, and how it behaves with a keyboard, a screen reader, and a form.
 
-Checkbox is also the pattern the other choice controls follow (Switch, Radio group, and Segmented control). So three pieces every form control shares are explained in full here: `FieldError`, the error message every control shows, `ReadOnlyNote`, the "Read only" note beside a read-only control's label, and the dev warnings.
+Checkbox is also the pattern the other choice controls follow (Switch, Radio group, and Segmented control), so the CSS it shares with Switch and Radio, `choice.css`, is explained in full here. The pieces every form control shares, such as the error message and the development warnings, are explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works).
 
 Every code block on this page is read from the real files when the page loads, so it's always the code that runs. Every demo is the real component.
 
-## 1. What it's made of
+<Contents />
+
+## What it's made of
 
 Checkbox doesn't write its own keyboard handling, focus management, or ARIA. It's built on [Base UI](https://base-ui.com), a library of React components that have behavior but no styles. ARIA is a set of HTML attributes, such as `role` and `aria-checked`, that tell assistive technology like screen readers what an element is and what state it's in. Base UI does the behavior. This design system adds the props, the look, and the rules on top.
 
@@ -29,10 +32,7 @@ Checkbox doesn't write its own keyboard handling, focus management, or ARIA. It'
     <tr><td><code>internal/choice.css</code> and <code>internal/field.css</code></td><td>The look Checkbox shares with Radio and Switch: the row, the label, the box's edge and fill, the hit area, every state, the mark's motion, hot dog mode, and Windows Contrast themes (<code>choice.css</code>), and the description every form control shares (<code>field.css</code>). Part of the published stylesheet.</td></tr>
     <tr><td><code>Checkbox/index.ts</code></td><td>What the package exports: <code>Checkbox</code> and its props type, <code>CheckboxProps</code>.</td></tr>
     <tr><td><code>CheckboxGroup/context.ts</code></td><td>How a checkbox knows it's inside a <a href="?path=/docs/components-checkbox-group--how-it-works">Checkbox group</a>, and what the group tells it.</td></tr>
-    <tr><td><code>internal/FieldError.tsx</code>, <code>internal/ErrorIcon.tsx</code>, and <code>internal/field-error.css</code></td><td>The error message every form control shows: an icon and words. Shared, and not exported from the package.</td></tr>
-    <tr><td><code>internal/ReadOnlyNote.tsx</code> and <code>internal/read-only-note.css</code></td><td>The "Read only" note, with a lock, that every form control shows beside its label when it's read-only. Shared, and not exported.</td></tr>
-    <tr><td><code>internal/warn.ts</code></td><td>Development warnings, such as a checkbox with no accessible name. Shared, and not exported.</td></tr>
-    <tr><td><code>internal/cx.ts</code></td><td>Joins class names. Shared, and not exported.</td></tr>
+    <tr><td><code>internal/FieldError.tsx</code>, <code>internal/ReadOnlyNote.tsx</code>, <code>internal/warn.ts</code>, and <code>internal/cx.ts</code></td><td>The error message, the "Read only" note, the development warnings, and a helper that joins class names, which every form control shares. Explained on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works), and not exported from the package.</td></tr>
   </tbody>
 </table>
 
@@ -51,15 +51,17 @@ These are the Base UI parts it uses, and what each one gives it:
     <tr><td><code>Checkbox.Indicator</code></td><td><code>{"<span>"}</code></td><td>The holder for the mark. It's only there while the box is ticked or mixed, and it marks its first and last frames so CSS can animate it in and out.</td></tr>
     <tr><td><code>Field.Description</code></td><td><code>{"<p>"}</code></td><td>Help text, linked to the control with <code>aria-describedby</code>.</td></tr>
     <tr><td><code>Field.Error</code></td><td><code>{"<div>"}</code></td><td>The error message, used through <code>FieldError</code>. Linked to the control while it shows.</td></tr>
-    <tr><td><code>Field.Item</code></td><td><code>{"<div>"}</code></td><td>Used instead of <code>Field.Root</code> when the checkbox is an option in a group (section 3).</td></tr>
+    <tr><td><code>Field.Item</code></td><td><code>{"<div>"}</code></td><td>Used instead of <code>Field.Root</code> when the checkbox is an option in a group (see [Inside a group](#inside-a-group-the-context-and-fielditem)).</td></tr>
   </tbody>
 </table>
 
-## 2. What it renders
+## Using it in React
 
-Each demo below is the real Checkbox, with the HTML it has rendered right now underneath. Use it, and the attributes that change are underlined. Inspect leaves out inline `style` attributes, and Base UI's ids look like `base-ui-_r_1_`.
+Import it from the package with `import { Checkbox } from "design-system"`. Its label is its `children`, so the label can be any content: words, or words with a link in them, such as "I accept the terms". A checkbox with no visible label, such as one in a table row, takes an `aria-label` instead. `description` and `error` take content too: the description shows under the label, and the error above the row.
 
-### Unticked, ticked, and mixed
+`checked` and `onCheckedChange` control it from your own state, or `defaultChecked` starts it ticked and lets it keep its own state. `name`, `value`, and `uncheckedValue` say what a form sends. `invalid`, `disabled`, `readOnly`, and `required` set its state, and `indeterminate` shows a dash for "some of these". Inside a [Checkbox group](?path=/docs/components-checkbox-group--how-it-works), it becomes one of the group's options, and `parent` makes it a "select all" box. [Types](#types) lists every prop.
+
+Here are three real checkboxes, the JSX that makes them, and the HTML they have rendered right now. Use them, and the attributes that change are underlined. Inspect leaves out inline `style` attributes, and Base UI's ids look like `base-ui-_r_1_`.
 
 <Unstyled>
   <Inspect hint="Click a box or its label text, or press Tab to reach one and Space to tick it. The mixed box stays mixed, because you control that with the indeterminate prop: clicking it only reports the click.">
@@ -69,7 +71,9 @@ Each demo below is the real Checkbox, with the HTML it has rendered right now un
   </Inspect>
 </Unstyled>
 
-Here is each element, who sets each attribute, and why:
+## What it renders
+
+Each element in the HTML above, who sets each attribute, and why:
 
 <table>
   <thead>
@@ -78,7 +82,7 @@ Here is each element, who sets each attribute, and why:
   <tbody>
     <tr><td><code>{"<div class=\"checkbox\">"}</code></td><td>Base UI's <code>Field.Root</code>, with the class from this code</td><td>The wrapper for the whole field. Base UI adds <code>data-filled</code> while the box is ticked (the field "has a value"). The CSS doesn't use it.</td></tr>
     <tr><td><code>{"<label class=\"checkbox__row\">"}</code></td><td>Base UI's <code>Field.Label</code></td><td>The label wraps the box and the text, so the whole row is the click target. Base UI gives it an <code>id</code>, and a <code>for</code> that points at the hidden input, so the browser treats it as that input's label.</td></tr>
-    <tr><td><code>{"<span class=\"checkbox__box\">"}</code></td><td>Base UI's <code>Checkbox.Root</code></td><td>The checkbox people see, focus, and hear. <code>role="checkbox"</code> says what it is. <code>tabindex="0"</code> puts it in the Tab order. <code>aria-checked</code> is <code>"false"</code>, <code>"true"</code>, or <code>"mixed"</code>. <code>aria-labelledby</code> points at the label's id, which names it. <code>data-unchecked</code>, <code>data-checked</code>, or <code>data-indeterminate</code> repeat the state for CSS, but this CSS styles from <code>aria-checked</code> instead (section 4).</td></tr>
+    <tr><td><code>{"<span class=\"checkbox__box\">"}</code></td><td>Base UI's <code>Checkbox.Root</code></td><td>The checkbox people see, focus, and hear. <code>role="checkbox"</code> says what it is. <code>tabindex="0"</code> puts it in the Tab order. <code>aria-checked</code> is <code>"false"</code>, <code>"true"</code>, or <code>"mixed"</code>. <code>aria-labelledby</code> points at the label's id, which names it. <code>data-unchecked</code>, <code>data-checked</code>, or <code>data-indeterminate</code> repeat the state for CSS, but this CSS styles from <code>aria-checked</code> instead (see [How it looks](#how-it-looks)).</td></tr>
     <tr><td><code>{"<input type=\"checkbox\">"}</code></td><td>Base UI's <code>Checkbox.Root</code></td><td>The form's copy of the checkbox. Base UI keeps its <code>checked</code> in step with the span, so a form submits it like a native checkbox. An inline style hides it from sight, <code>aria-hidden="true"</code> from screen readers, and <code>tabindex="-1"</code> from Tab, so there is only ever one checkbox to see, hear, and reach.</td></tr>
     <tr><td><code>{"<span class=\"checkbox__indicator\">"}</code></td><td>Base UI's <code>Checkbox.Indicator</code></td><td>Holds the mark. Base UI only renders it while the box is ticked or mixed: untick a box and watch it go.</td></tr>
     <tr><td><code>{"<svg class=\"checkbox__mark\">"}</code></td><td>This code (<code>Mark</code>)</td><td>The tick, or the dash when mixed, so the state never depends on color alone. <code>aria-hidden="true"</code> keeps it silent, because <code>aria-checked</code> already says the state. <code>focusable="false"</code> keeps it out of the Tab order in older browsers.</td></tr>
@@ -92,7 +96,7 @@ Here is each element, who sets each attribute, and why:
 
 ### With no visible label
 
-In a table, a row's checkbox often has no visible text. Then there's no `<label>` at all, and `aria-label` names the span directly. Section 4 explains how it still gets a big enough hit area.
+In a table, a row's checkbox often has no visible text. Then there's no `<label>` at all, and `aria-label` names the span directly. [How it looks](#how-it-looks) explains how it still gets a big enough hit area.
 
 <Unstyled>
   <Inspect hint="Click the box. Its name, read by screen readers, is the aria-label.">
@@ -115,16 +119,14 @@ In a table, a row's checkbox often has no visible text. Then there's no `<label>
 This is a small form that checks the box when it's sent, the way `docs/brand/forms.md` asks: validate on submit, then show the problem in words next to the field.
 
 <Unstyled>
-  <Inspect hint={<>Press "Create account" with the box unticked. Then tick it, and untick it again.</>}>
-    <TermsDemo />
-  </Inspect>
+  <TermsDemo />
 </Unstyled>
 
 From the start, `required` gives the box `aria-required="true"` and `data-required`, and the hidden input the native `required`. When the form is sent with the box unticked, the demo sets `invalid` and these appear:
 
 - `data-invalid` on the wrapper, the label, and the box, from `Field.Root`.
 - `aria-invalid="true"` on the box and on the hidden input, so a screen reader announces it as invalid.
-- The error, a `<div class="field-error checkbox__error">` with an id, an icon, and the words.
+- The error, a `<div class="field-error checkbox__error">` with an id, an icon, and the words, drawn by the shared [`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror).
 - That id, added to the box's `aria-describedby`. Base UI only adds it while the error shows, and takes it off when the error goes.
 
 The error's `data-starting-style`, struck through a moment after it appears, is Base UI marking its first frame, so CSS could animate it in. `field-error.css` doesn't animate it.
@@ -142,34 +144,90 @@ The form has `noValidate`. Without it, the browser would check the native `requi
 </Unstyled>
 
 - **Disabled** goes to both `Field.Root` and `Checkbox.Root`. Base UI adds `data-disabled` to the wrapper, the label, the box, and the mark. The box gets `aria-disabled="true"`, and `tabindex="-1"` takes it out of the Tab order. The hidden input gets the native `disabled`, which also means a form doesn't send it.
-- **Read-only** gives the box `aria-readonly="true"` and `data-readonly`. It keeps `tabindex="0"`, so people can still Tab to it and hear its state. Base UI ignores clicks and Space. The hidden input isn't disabled, so a form still sends it. The label gets a "Read only" note with a lock, `aria-hidden`, so you can see it can't be changed before you try (see `ReadOnlyNote` in section 3).
+- **Read-only** gives the box `aria-readonly="true"` and `data-readonly`. It keeps `tabindex="0"`, so people can still Tab to it and hear its state. Base UI ignores clicks and Space. The hidden input isn't disabled, so a form still sends it. The label gets a "Read only" note with a lock, `aria-hidden`, so you can see it can't be changed before you try. The shared [`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote) draws it.
 
-## 3. From props to HTML
+## Types
 
-### The props type
+Every type Checkbox's code uses: the three of its own, two from React, two from Base UI, and a few from TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
 
-A checkbox must have an accessible name: the words a screen reader says for it. The props type makes that a compile error to forget.
+<ArgTypes of={CheckboxStories} />
 
-<Code file="components/Checkbox/Checkbox.tsx" name="Labelled" />
-
-It's a union of two shapes. Either there's label content in `children`, and `aria-label` is optional, or there isn't, and `aria-label` is required. Leave out both and TypeScript refuses to compile.
-
-The label's type is `Exclude<ReactNode, undefined | null | boolean>`. React's `ReactNode` includes `undefined`, `null`, `true`, and `false`, which all render nothing. Typed as plain `ReactNode`, `<Checkbox>{undefined}</Checkbox>` would compile and render a checkbox with no name. `Exclude` takes those four out. Each branch repeats its JSDoc comments, so Storybook's docs table describes both props whichever branch it reads.
+### `CheckboxProps`
 
 <Code file="components/Checkbox/Checkbox.tsx" name="CheckboxProps" />
 
-`OwnProps` lists the props this component declares and documents itself, because Storybook's docs table only reads props declared in this repo, not ones inherited from `node_modules`. Everything else comes from Base UI's `Checkbox.Root.Props`, minus a few:
+Everything `<Checkbox>` takes. The `&` makes it an intersection: the props have to fit all three parts at once. They are `Labelled`, which makes sure the checkbox has a name, `OwnProps`, the props this component documents, and Base UI's own props for its checkbox, `BaseCheckbox.Root.Props`, minus a few:
 
 - `className`, which goes on the wrapper here, not the box.
 - `render` and `nativeButton`, which would swap the span for another element. The label, the CSS, and the hit area all depend on it being this span.
 - `children` and `aria-label`, which `Labelled` types instead.
+- `keyof OwnProps`, every prop name in `OwnProps`, so each of those is typed once, by `OwnProps`.
 
-<details>
-<summary><code>OwnProps</code>, every prop this component documents</summary>
+Whatever is left, such as `onFocus` or `data-testid`, passes through to the box. It's exported, so an app can type a component that passes props on to a checkbox: `import type { CheckboxProps } from "design-system"`.
+
+### `Labelled`
+
+<Code file="components/Checkbox/Checkbox.tsx" name="Labelled" />
+
+A checkbox must have an accessible name: the words a screen reader says for it. This type makes it a compile error to forget one. The `|` makes it a union of two shapes, and the props must fit one of them. Either there's label content in `children`, and `aria-label` is optional, or there isn't (`children?: undefined`), and `aria-label` is required. Leave out both and TypeScript refuses to compile.
+
+The label's type is `Exclude<ReactNode, undefined | null | boolean>`. React's `ReactNode` includes `undefined`, `null`, `true`, and `false`, which all render nothing. Typed as plain `ReactNode`, `<Checkbox>{undefined}</Checkbox>` would compile and render a checkbox with no name. `Exclude` takes those four out. An empty string still gets through, which is what the [`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed) warning is for.
+
+Each branch repeats its JSDoc comments, so Storybook's docs table describes both props whichever branch it reads. Not exported: it only exists to build `CheckboxProps`.
+
+### `OwnProps`
 
 <Code file="components/Checkbox/Checkbox.tsx" name="OwnProps" />
 
-</details>
+The props this component declares and documents itself, because Storybook's docs table only reads props declared in this repo, not ones inherited from `node_modules`. Most are Base UI's own, declared again with this system's comments. `description`, `error`, and `invalid` are Checkbox's: Base UI's checkbox has no words of its own, and gets its invalid state from the field around it. Not exported.
+
+### From React
+
+Checkbox's code imports two types from React (`import type { ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Checkbox uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element such as <code>&lt;a&gt;</code>, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>description</code> and <code>error</code>, and, with <code>Exclude</code>, the label in <code>children</code>.</td></tr>
+    <tr><td><code>Ref&lt;T&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element. <code>T</code> is the element's type.</td><td><code>ref</code>, which reaches the box (any <code>HTMLElement</code>, since it's a <code>&lt;span&gt;</code>), and <code>inputRef</code>, which reaches the hidden <code>HTMLInputElement</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+`Checkbox.tsx` imports Base UI's checkbox as `BaseCheckbox` (`import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox"`), since this component is called `Checkbox` too. Base UI hangs each part's types off the part itself, so `BaseCheckbox.Root.Props` is the props type of its `Checkbox.Root`.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Checkbox uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseCheckbox.Root.Props</code></td><td>Every prop Base UI's checkbox takes, including every attribute a <code>&lt;span&gt;</code> takes.</td><td>The last part of <code>CheckboxProps</code>, with <code>Omit</code>.</td></tr>
+    <tr><td><code>BaseCheckbox.Root.ChangeEventDetails</code></td><td>What Base UI tells a change handler besides the new value: the browser's <code>event</code>, and <code>cancel()</code>, which stops Base UI from making the change.</td><td>The second argument of <code>onCheckedChange</code>.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where Checkbox uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>CheckboxProps</code>, to take some of Base UI's props out.</td></tr>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out. Built into TypeScript.</td><td>The label's type in <code>Labelled</code>: <code>ReactNode</code> without <code>undefined</code>, <code>null</code>, and booleans.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The union of a type's prop names.</td><td><code>keyof OwnProps</code> in <code>CheckboxProps</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Labelled</code>, and the keys <code>CheckboxProps</code> leaves out.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>CheckboxProps</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop in <code>OwnProps</code>, and one prop in each branch of <code>Labelled</code>.</td></tr>
+    <tr><td><code>"aria-label":</code></td><td>A prop whose name is in quotes, because a name with a hyphen in it has to be.</td><td><code>Labelled</code>.</td></tr>
+    <tr><td><code>(checked: boolean, …) =&gt; void</code></td><td>A function type: what the function is called with, and that it returns nothing useful.</td><td><code>onCheckedChange</code> in <code>OwnProps</code>.</td></tr>
+  </tbody>
+</table>
+
+## From props to HTML
 
 ### The component
 
@@ -179,7 +237,7 @@ It runs top to bottom on every render:
 
 1. **Is it in a group?** `useContext(CheckboxGroupContext)` reads the group's context. Outside a group it's `null`.
 2. **Set aside what a group owns.** `checked`, `defaultChecked`, `uncheckedValue`, and `required` are pulled out of `rest` into `groupable`, which is `rest` without them. On its own, the checkbox passes all of `rest` to Base UI. In a group, it passes only `groupable`, because the group's value decides what's ticked.
-3. **Warn about mistakes** that TypeScript can't catch (see "Dev warnings" below).
+3. **Warn about mistakes** that TypeScript can't catch (see [Dev warnings](#dev-warnings)).
 4. **Build the box.** `BaseCheckbox.Root` gets the props spread first, then the ones this code decides. Later props win, so nothing in `rest` can override them. `name` is left off in a group, because the group's field names every option. `readOnly` is on if the checkbox or its group says so.
 5. **Draw the mark.** `Checkbox.Indicator` takes a `render` function, which gets Base UI's `state`. For a "select all" box in a group, the group decides when it's mixed, so the mark reads `state.indeterminate` rather than the prop.
 6. **Wrap it in its label.** With `children`, the box and the text go inside `Field.Label`. Without, the box stands alone. The description comes after.
@@ -206,8 +264,8 @@ The mark is drawn on a 16 by 16 grid. Its stroke is `currentColor`, the text col
     <tr><td><code>invalid</code></td><td><code>aria-invalid="true"</code> on the box and the hidden input, and <code>data-invalid</code> on the wrapper, the label, and the box</td></tr>
     <tr><td><code>error</code></td><td>A <code>FieldError</code> above the row (before the box and its label), shown while <code>invalid</code> is true, and its id in the box's <code>aria-describedby</code></td></tr>
     <tr><td><code>description</code></td><td>A <code>{"<p class=\"checkbox__description\">"}</code>, and its id in the box's <code>aria-describedby</code></td></tr>
-    <tr><td><code>name</code>, <code>value</code>, <code>form</code>, <code>id</code></td><td>Those attributes on the hidden input (section 5)</td></tr>
-    <tr><td><code>uncheckedValue</code></td><td>A second, <code>type="hidden"</code> input, there only while the box is unticked (section 5)</td></tr>
+    <tr><td><code>name</code>, <code>value</code>, <code>form</code>, <code>id</code></td><td>Those attributes on the hidden input (see [Keyboard, screen readers, and forms](#keyboard-screen-readers-and-forms))</td></tr>
+    <tr><td><code>uncheckedValue</code></td><td>A second, <code>type="hidden"</code> input, there only while the box is unticked (see [Keyboard, screen readers, and forms](#keyboard-screen-readers-and-forms))</td></tr>
     <tr><td><code>className</code></td><td>Added to the wrapper's class, next to <code>checkbox</code></td></tr>
     <tr><td><code>ref</code>, <code>inputRef</code></td><td>The box, and the hidden input</td></tr>
     <tr><td>Anything else, such as <code>onFocus</code> or <code>data-testid</code></td><td>Passed through to the box</td></tr>
@@ -226,87 +284,17 @@ Its default is `null`, so a checkbox outside a group reads `null`. Inside a grou
 
 In a group, the group's `Field.Root` is the field: it owns the name, the invalid state, and the error. Base UI links each control to the nearest field around it. If each checkbox also rendered a `Field.Root` of its own, that would be the nearest one, and the checkbox would get its name and validity from there instead of from the group. So in a group it renders `Field.Item`, which is made for this: it gives an option its own label and description, and leaves the field to the group. Props the group owns, such as `name`, `invalid`, and `error`, are ignored there, and a dev warning says so.
 
-### FieldError: the error every form control shows
+### The shared pieces
 
-Every form control in the system (Checkbox, CheckboxGroup, Switch, Radio group, Segmented control, Input, and TextArea) shows its error with this one component, so every error looks and reads the same.
+Checkbox uses the small pieces every form control shares. Each is explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works). What's Checkbox's own about them:
 
-<Code file="internal/FieldError.tsx" name="FieldError" />
-
-<Code file="internal/ErrorIcon.tsx" name="ErrorIcon" />
-
-- **It's Base UI's `Field.Error`**, so Base UI gives it an id and adds that id to the control's `aria-describedby`, but only while it shows. A screen reader reads the error after the control's name and state.
-- **`match` decides when it shows.** Each control passes its `invalid` prop. When `match` is `true`, Base UI always shows the message. Otherwise, Base UI would only show it if its own validation had failed, and these components don't use Base UI's validation. So in practice, `invalid` alone decides. A unit test checks the error is hidden when the checkbox is valid.
-- **An icon and words.** The error is never only a red border. The icon is a warning triangle, Lucide's triangle-alert, drawn in `internal/ErrorIcon.tsx` (shared with ErrorSummary's heading) because Lucide is only a development dependency. It's `aria-hidden`, because the words carry the meaning.
-- **A hidden "Error:".** A control reads its description and its error one after the other, so without it a screen reader user can't tell where the hint ends and the problem starts. Sighted people already have the red, the icon, and the position, so the word is hidden from view but not from screen readers. The space after it is its own text node, between the two `<span>`s: a space inside the prefix would be trimmed when the parts are joined, and read as "Error:Enter".
-- **`className`** is the control's own class for this part, such as `checkbox__error`, added next to `field-error`. The shared CSS draws it, and the control's CSS only places it.
-
-Each control renders it only when there's an `error` to show, with `{error && …}`, so `invalid` with no message marks the box but adds no empty line.
-
-<Code file="internal/field-error.css" name=".field-error" />
-
-<Code file="internal/field-error.css" name=".field-error__icon" />
-
-The prefix has the shared `visually-hidden` class, which Spinner uses too:
-
-<Code file="internal/visually-hidden.css" name=".visually-hidden" />
-
-It's clipped to nothing (`clip-path: inset(50%)`) and taken out of the flow, so it takes no room and no gap. `display: none` or `visibility: hidden` would hide it from screen readers too. It's placed at the start of the error, which is `position: relative`, so it can never stick out past it.
-
-The text is `--text-small`, in `--danger`, one of the status colors components may use because it carries meaning. The line is `--icon-md` tall, and the margin centers the smaller `--icon-sm` icon on that line.
-
-<Code file="internal/field-error.css" name="@media (forced-colors: active)" />
-
-In Windows Contrast themes, the error's color becomes `CanvasText`, the system's ordinary text color. The words and the icon still carry the meaning.
-
-Every control renders the error between its label (and description) and the control, as `docs/brand/forms.md` says: it's read before the control, and a phone keyboard or autofill menu can't cover it. A single checkbox or switch has its label beside it, so its error goes above the whole row, at its start.
-
-### ReadOnlyNote: the "Read only" note
-
-Every form control shows the same note beside its label when it's read-only: a lock and the words "Read only". It's how you can tell a field can't be changed before you try, in words rather than a fainter color, so nothing else about a read-only control changes. The control and its value stay at full contrast.
-
-<Code file="internal/ReadOnlyNote.tsx" name="ReadOnlyNote" />
-
-<Code file="internal/ReadOnlyNote.tsx" name="LockIcon" />
-
-- **It's `aria-hidden`.** A screen reader already announces the control as read only, from `aria-readonly` or the native `readonly`, so hearing the note as well would say it twice. Being hidden also leaves it out of the control's name: the checkbox is still called "Joined in 2024", not "Joined in 2024 Read only". People who use voice control say the name they see first, so the note at the end doesn't get in their way.
-- **It sits inside the label, after the label's text.** A checkbox or switch puts it in its `__label` span. A text field puts it in its `<label>`, and a group in its legend. An option in a read-only group doesn't show one, because the group's label already does, but an option that's read-only on its own in a group that isn't does.
-- **Not when disabled.** A disabled control can't be changed either, and already says so by dimming, so it gets no note.
-- **Not without a visible label.** A control named only by `aria-label`, such as a checkbox in a table row, has nowhere to put it.
-- **The lock** is Lucide's lock, drawn here because Lucide is only a development dependency.
-
-<Code file="internal/read-only-note.css" name=".read-only-note" />
-
-<Code file="internal/read-only-note.css" name=".read-only-note__icon" />
-
-The note is `--text-small` in `--ink-muted`, the muted text color descriptions use, so it reads as a side remark rather than part of the label. `white-space: nowrap` keeps the lock and the words together, so a long label wraps the whole note onto the next line rather than splitting it.
-
-<Code file="internal/read-only-note.css" name="@media (forced-colors: active)" />
-
-In Windows Contrast themes, it's `CanvasText`, the system's ordinary text color.
+- **The error** is [`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror): an icon, a hidden "Error:", and the words, linked to the box while it shows. Checkbox renders it only when there's an `error`, gives it `match={invalid}` so it shows while the box is invalid, and `className="checkbox__error"`. A form control's error goes between its label and the control, but a single checkbox has its label beside the box, not above it, so its error goes above the whole row, at its start.
+- **The "Read only" note** is [`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote), at the end of `.checkbox__label`. It's hidden from screen readers, so the checkbox is still called "Joined in 2024", not "Joined in 2024 Read only". An option in a read-only group doesn't show one, because the group's label already does, but an option that's read-only on its own in a group that isn't does.
+- **The classes** are joined by [`cx`](?path=/docs/components-shared-pieces--how-it-works#cx): `cx("choice", "checkbox", className)` puts your `className` on the wrapper, next to the component's own.
 
 ### Dev warnings
 
-Some mistakes compile fine and still break something. For those, the components print a warning in the browser's console while you develop.
-
-<Code file="internal/warn.ts" name="warn" />
-
-- **Only in development.** A consumer's build tool replaces `process.env.NODE_ENV` with `"production"` in a production build, so the check is always true and the bundler drops the rest. Nothing is printed, and no warning text ships.
-- **Once per message.** `shown` remembers every message printed, so a component that renders 100 times warns once.
-- **One format.** Every message starts `[design-system] Checkbox:`, so you can tell where it came from.
-
-A warning has to earn its place. One is added only when all three hold:
-
-1. **TypeScript can't catch it.** If a type can make the mistake fail to compile, the type does it instead.
-2. **The result is definitely broken**: wrong form data, a control with no accessible name, or a prop that silently does nothing. Never for unusual but valid use, or for style.
-3. **Nothing else would show it.** The page doesn't visibly break, and the accessibility checks in Storybook don't catch it.
-
-<Code file="internal/warn.ts" name="warnIfUnnamed" />
-
-<Code file="internal/warn.ts" name="hasContent" />
-
-`warnIfUnnamed` is the warning every form control and button calls. The props type already requires a label or an `aria-label`, but an empty string passes it, such as a label read from a content system that came back empty. `hasContent` checks whether label content would render anything: not empty, not only spaces, and not only `null`, `undefined`, or booleans. An `aria-labelledby` that points at another element's text counts as a name too.
-
-Checkbox's own warnings, all in the component above:
+Some mistakes compile fine and still break something. For those, Checkbox prints a warning in the browser's console while you develop, with the shared [`warn`](?path=/docs/components-shared-pieces--how-it-works#warn) and [`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed). The shared pieces page explains when the system warns, and why only then. Checkbox's own warnings, all in [the component](#the-component):
 
 <table>
   <thead>
@@ -321,17 +309,56 @@ Checkbox's own warnings, all in the component above:
   </tbody>
 </table>
 
-They only warn about values that would have an effect. `invalid && …` is false for `invalid={false}`, which wouldn't change anything anyway, so it stays quiet. `checked !== undefined` does warn for `checked={false}`, because outside a group that would hold the box unticked.
+They only warn about values that would have an effect. `invalid && …` is false for `invalid={false}`, which wouldn't change anything anyway, so it stays quiet. `hasContent(error)` is false for an empty error, which would show nothing. `checked !== undefined` does warn for `checked={false}`, because outside a group that would hold the box unticked.
 
-The warnings are called during render, not in an effect, so they also show when a page is rendered on a server. In the unit tests, any test that leaves a warning behind fails, so a warning can't creep in unnoticed. A test that expects one takes it with `takeWarnings()` and checks the exact words.
+## Functions
 
-### Joining class names
+Every function Checkbox's code calls: the two in `Checkbox.tsx`, the ones it borrows from `src/internal/`, and React's.
 
-<Code file="internal/cx.ts" name="cx" />
+### In `Checkbox.tsx`
 
-`cx("checkbox", className)` gives `"checkbox"` when you pass no `className`, and `"checkbox mt-4"` when you pass `"mt-4"`. Your class goes on the wrapper, next to the component's own, which is why the `className` prop's JSDoc calls it "the place for layout classes such as margin".
+#### `Checkbox`
 
-## 4. How it looks
+The component itself, walked through top to bottom in [The component](#the-component).
+
+#### `Mark`
+
+The tick, or the dash when the box is mixed, drawn as an SVG. Its code is in [The component](#the-component). Not exported: only the checkbox draws it.
+
+### Inside the component
+
+`Checkbox` declares no named functions inside it. One is written straight into the JSX, with no name: the `render` function given to `Checkbox.Indicator`. Base UI calls it with the props for the indicator's `<span>` and its `state`, and it returns that span with the `Mark` inside, drawn from `state.indeterminate`. That's how a "select all" box shows the dash whenever its group says it's mixed.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Checkbox uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the wrapper's classes, <code>choice</code> and <code>checkbox</code>, with yours.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>The mistakes with a group and with <code>parent</code>, in [Dev warnings](#dev-warnings).</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A checkbox with no label and no <code>aria-label</code>.</td></tr>
+    <tr><td>[`hasContent`](?path=/docs/components-shared-pieces--how-it-works#hascontent)</td><td>Whether an option in a group was given an <code>error</code> it would ignore.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error above the row.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the label.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What Checkbox uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useContext</code></td><td>Reads a context: a value a component further out provides, without passing props through every level. It gives the context's default when nothing provides it.</td><td>Reading <code>CheckboxGroupContext</code>, from <a href="?path=/docs/components-checkbox-group--how-it-works">Checkbox group</a>'s folder, to find out whether the checkbox is in a group (see [Inside a group](#inside-a-group-the-context-and-fielditem)).</td></tr>
+  </tbody>
+</table>
+
+## How it looks
 
 The look is in three files, all inside `@layer components`. Checkbox, Radio, and Switch work the same way, so most of it is shared: `internal/choice.css` has the row, the label, the control's edge and fill, the hit area, every state, the mark's motion, hot dog mode, and forced colors, and `internal/field.css` the description every form control shares. A fix there is a fix to all three. `checkbox.css` has only what's Checkbox's own. Each part carries a shared class next to its own, such as `class="choice__control checkbox__box"` on the box, and the shared files are imported first, so where they and `checkbox.css` set the same thing with equally specific selectors, Checkbox's own rule wins. Radio and Switch's pages point back here for the shared rules.
 
@@ -430,7 +457,7 @@ Disabled dims the box and its label text to 50%, and shows the "not allowed" cur
 
 <Code file="internal/choice.css" name='.choice__control[aria-readonly="true"]' />
 
-Read-only shows the plain cursor and nothing else: the box and its label stay at full strength, because read-only content must stay readable. The cue that it can't be changed is the "Read only" note beside the label (`ReadOnlyNote`, section 3).
+Read-only shows the plain cursor and nothing else: the box and its label stay at full strength, because read-only content must stay readable. The cue that it can't be changed is the "Read only" note beside the label (the shared [`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)).
 
 ### The mark and its motion
 
@@ -475,7 +502,7 @@ Windows Contrast themes (forced colors) replace every color with a few system co
 - The invalid edge goes back to `ButtonText`. The `--danger` rule would otherwise win, and forced colors can turn it into the page color, hiding the box.
 - Disabled goes back to full opacity and shows with `GrayText` instead: a gray edge, a gray fill when ticked, and gray label text. Read-only was never dimmed.
 
-## 5. Keyboard, screen readers, and forms
+## Keyboard, screen readers, and forms
 
 ### Keyboard
 
@@ -507,7 +534,7 @@ The hidden input is a real `<input type="checkbox">`, so a form treats it like a
 - **Unticked**: sends nothing at all, like a native checkbox. A server reads a missing name as "unticked".
 - **Unticked, with an `uncheckedValue`**: sends `name=uncheckedValue`. Base UI adds a second, hidden input while the box is unticked, and removes it when it's ticked.
 - **Disabled**: never sends, ticked or not, because the input is disabled. Read-only boxes do send.
-- **Required and unticked**: the browser's own validation fails, because the hidden input has `required`. Most forms use `noValidate` and show the error with `invalid` and `error` instead, as in section 2.
+- **Required and unticked**: the browser's own validation fails, because the hidden input has `required`. Most forms use `noValidate` and show the error with `invalid` and `error` instead, as in [What it renders](#what-it-renders).
 
 Two props reach the hidden input for layouts that need them. `form` takes the id of a `<form>` elsewhere on the page, so a checkbox outside the form is still sent with it. `id` goes on the hidden input, not the box, so a `<label htmlFor>` elsewhere can tick it, but that label doesn't name it for screen readers. Use `children` or `aria-label` for the name.
 
@@ -555,51 +582,4 @@ Two props reach the hidden input for layouts that need them. `form` takes the id
 
 </details>
 
-<details>
-<summary><code>internal/FieldError.tsx</code></summary>
-
-<Code file="internal/FieldError.tsx" />
-
-</details>
-
-<details>
-<summary><code>internal/ErrorIcon.tsx</code></summary>
-
-<Code file="internal/ErrorIcon.tsx" />
-
-</details>
-
-<details>
-<summary><code>internal/field-error.css</code></summary>
-
-<Code file="internal/field-error.css" />
-
-</details>
-
-<details>
-<summary><code>internal/ReadOnlyNote.tsx</code></summary>
-
-<Code file="internal/ReadOnlyNote.tsx" />
-
-</details>
-
-<details>
-<summary><code>internal/read-only-note.css</code></summary>
-
-<Code file="internal/read-only-note.css" />
-
-</details>
-
-<details>
-<summary><code>internal/warn.ts</code></summary>
-
-<Code file="internal/warn.ts" />
-
-</details>
-
-<details>
-<summary><code>internal/cx.ts</code></summary>
-
-<Code file="internal/cx.ts" />
-
-</details>
+The pieces it shares with every form control are on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works), with their whole files.

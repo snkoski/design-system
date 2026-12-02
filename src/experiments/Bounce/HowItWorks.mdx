@@ -2,10 +2,19 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as BounceStories from "./Bounce.stories";
 import { Code } from "@/how-it-works/Code";
 import { OneFrame, Trace } from "@/experiments/Bounce/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={BounceStories} name="How it works" />
 
 # How Bounce works
+
+Bounce moves what's inside it around a box and bounces it off the edges. It can float or fall like a ball, lose speed at each bounce, and be dragged and thrown.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demos call the real functions too.
+
+<Contents />
+
+## What it's made of
 
 Bounce is three files, each with one job:
 
@@ -20,9 +29,7 @@ Bounce is three files, each with one job:
   </tbody>
 </table>
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demos call the real functions too.
-
-## 1. Where it is and how fast it's going
+## Where it is and how fast it's going
 
 Everything about a moving Bounce is four numbers. `x` and `y` are its position in pixels from the top left corner of its box, and `vx` and `vy` are its velocity: how many pixels it moves per second, across and down. On screens, `y` grows downwards, so a positive `vy` means moving down.
 
@@ -36,7 +43,7 @@ The physics settings travel together:
 
 <Code file="experiments/Bounce/physics.ts" name="Physics" />
 
-## 2. One frame: `step()`
+## One frame: `step()`
 
 The whole physics engine is one function. Each frame, the loop calls it with the time since the last frame, in seconds: about 0.0167 on a 60 Hz screen, or 0.0083 on a 120 Hz one. Everything is measured per second and multiplied by `seconds`, so it moves at the same speed whatever the screen's refresh rate.
 
@@ -44,7 +51,7 @@ The whole physics engine is one function. Each frame, the loop calls it with the
 
 It does five things, in this order:
 
-1. **Friction slows it down.** `slow = Math.exp(-friction * seconds)` is a number just under 1, and both velocities are multiplied by it. Section 3 explains why it's `Math.exp`.
+1. **Friction slows it down.** `slow = Math.exp(-friction * seconds)` is a number just under 1, and both velocities are multiplied by it. [Friction](#friction) explains why it's `Math.exp`.
 2. **Gravity speeds it up downwards.** `vy += gravity * seconds`. Gravity is an acceleration, in pixels per second per second: after one second of falling, `vy` has grown by `gravity`.
 3. **It moves.** `x += vx * seconds` and `y += vy * seconds`. The velocity changes before the position does (this is called semi-implicit Euler), which keeps a ball bouncing at a steady height. Doing it the other way round slowly adds energy, and the bounces creep higher.
 4. **It bounces off any edge it went past.** If it's beyond an edge and still moving towards it, it's put back on the edge and its velocity is flipped and scaled: `vx = -vx * keep`, where `keep` is `bounciness` held between 0 and 1. The "still moving towards it" check (`vx < 0` at the left edge, for example) matters: without it, something that's just bounced but hasn't left the edge yet would flip again on the next frame and get stuck.
@@ -62,7 +69,7 @@ Here's one call to `step()`, worked out with your numbers, for a ball moving str
   <OneFrame />
 </Unstyled>
 
-## 3. Friction
+## Friction
 
 Friction takes away a share of the speed over time, the way air and rolling resistance slow a real ball.
 
@@ -88,7 +95,7 @@ So one second always leaves the same share of the speed:
 
 That's why the prop's description says friction 1 "loses about two thirds of its speed a second". Friction never quite reaches zero on its own: with no gravity, a Bounce with friction drifts slower and slower without stopping.
 
-## 4. Bounciness
+## Bounciness
 
 At each bounce, the speed into the edge is multiplied by `bounciness`: 1 keeps all of it, 0.5 keeps half, and 0 stops it dead against the edge.
 
@@ -108,7 +115,7 @@ Things to try:
 - Gravity 0, bounciness 1, and a starting speed: it travels between the floor and ceiling at a steady speed. Add friction and the speed curve falls away smoothly, bounce or no bounce.
 - Bounciness 0.5: each bounce is a quarter of the height before, and it comes to rest quickly.
 
-## 5. The loop: `mover.ts`
+## The loop: `mover.ts`
 
 `physics.ts` only knows numbers. `mover.ts` connects it to the page. A mover is everything the loop needs to know about one Bounce:
 
@@ -139,9 +146,9 @@ These are the small helpers it uses:
 
 <Code file="experiments/Bounce/mover.ts" name="still" />
 
-`still()` holds a mover still when it's paused, or when the visitor has asked for reduced motion. That's set in CSS, by `--experiment-decoration` (section 7).
+`still()` holds a mover still when it's paused, or when the visitor has asked for reduced motion. That's set in CSS, by `--experiment-decoration` (see [Reduced motion and pausing](#reduced-motion-and-pausing)).
 
-## 6. The component: `Bounce.tsx`
+## The component: `Bounce.tsx`
 
 The component's job is to create a mover, keep it in step with the props, and get out of the way: React never re-renders to move the dot. The loop writes the transform directly.
 
@@ -172,7 +179,7 @@ With `grabbable`, pressing on it sets `held`, so the loop leaves it alone, and t
 
 Only the last moments count, so if you hold it still before letting go, it drops instead of flying off. `CLICK_SLOP` is how far a press can wander and still count as a click rather than a drag.
 
-## 7. Reduced motion and pausing
+## Reduced motion and pausing
 
 Anything that moves for more than five seconds needs a way to pause it (WCAG 2.2.2), so Bounce has a `paused` prop. People who've asked their system for reduced motion get a still Bounce automatically: `decoration.css` sets `--experiment-decoration` to 0 for them, and `still()` in the loop reads it.
 

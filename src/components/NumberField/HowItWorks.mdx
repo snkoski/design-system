@@ -1,15 +1,18 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as NumberFieldStories from "./NumberField.stories";
 import { NumberField } from "@/components/NumberField/NumberField";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
 import { ScoreForm } from "@/how-it-works/components/NumberField";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={NumberFieldStories} name="How it works" />
 
 # How Number field works
 
 A number field is a text field for amounts and quantities. Its value is a number, or `null` when it's empty. It reads what people type as they type it ("$1,234.5" is 1234.5), formats it when they leave the field ("$1,234.50"), and steps it with the arrow keys and two buttons, called steppers, at the end of the field. Around that, it's a text field like [Input](?path=/docs/components-input--how-it-works): the same label, help text, error, edge, states, and themes. This page covers what's different, and links to the Input page for the rest. Every code block is read from the source files when the page loads, so it's always the code that ships, and every demo is the real component.
+
+<Contents />
 
 ## What it's made of
 
@@ -29,15 +32,21 @@ A number field is a text field for amounts and quantities. Its value is a number
 
 [Base UI](https://base-ui.com), the unstyled library underneath, does the work: reading and formatting the number, the keyboard, the steppers, and the form. It comes in two sets of parts. `Field.Root`, `Field.Label`, `Field.Description`, and `Field.Error` (through `FieldError`) link the label, help text, and error to the input, as in every form control. `NumberField.Root`, `NumberField.Group`, `NumberField.Input`, `NumberField.Decrement`, and `NumberField.Increment` are the number field itself.
 
-## What it renders
+## Using it in React
 
-Here's a real number field in a real form. It's required, steps by 5 from 0 to 100, and checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again each time it changes.
+Import it from the package, `import { NumberField } from "design-system"`, and give it a `label`. `min` and `max` are where the steppers and arrow keys stop, and `step` is how far each press moves. `format` says how the number is shown, such as currency or a percentage, as `Intl.NumberFormat` options. `description` adds help text, and `invalid` with `error` shows a problem in words. `name` is what the form sends it as. Leave the number to the field, starting from `defaultValue`, or hold it yourself with `value` and `onValueChange`, which is called with a number, or `null` when the field is empty.
+
+`label`, `description`, and `error` take anything React can render, not only words, such as a link or other inline elements. The steppers' icons are the component's own, and `steppers={false}` leaves them out.
+
+Here's a real number field in a real form, the JSX that makes it, and the HTML it has rendered right now. It's required, steps by 5 from 0 to 100, and checks itself the way [Forms](?path=/docs/foundations-forms--docs) says: when the form is submitted, then, after a failed submit, again each time it changes. It has an `id` so the form can move focus to it after a failed submit.
 
 <Unstyled>
-  <Inspect hint="Select Save score while it's empty. Then type 150, and watch the error change. Then press the Decrease button, which goes to 100, and save it.">
-    <ScoreForm />
-  </Inspect>
+  <ScoreForm />
 </Unstyled>
+
+## What it renders
+
+Each element in the HTML above, who puts it there, and why:
 
 <table>
   <thead>
@@ -52,34 +61,121 @@ Here's a real number field in a real form. It's required, steps by 5 from 0 to 1
     <tr><td><code>&lt;input type="text" class="number-field__control" aria-roledescription="Number field" inputmode autocomplete="off"&gt;</code></td><td>Base UI's <code>NumberField.Input</code></td><td>The field you type in. It's a text input, not <code>type="number"</code>, so it can show "$1,234.50", and the scroll wheel can't change it. <code>aria-roledescription</code> tells screen readers it's a number field. <code>inputmode</code> asks a phone for its number keyboard: <code>numeric</code>, or on iOS, whose number keyboard has no minus or decimal key, <code>decimal</code> when <code>min</code> is 0 or more and <code>text</code> otherwise.</td></tr>
     <tr><td><code>&lt;button class="number-field__step" aria-label="Decrease" tabindex="-1" aria-controls&gt;</code> and its Increase twin</td><td>Base UI's <code>NumberField.Decrement</code> and <code>Increment</code></td><td>The steppers. Out of the Tab order, because the arrow keys do the same from the input. Not hidden from screen readers, so someone using one on a touch screen can find and press them. <code>aria-controls</code> says which input they change. At a limit, the one that can't go further gets <code>disabled</code> and <code>data-disabled</code>.</td></tr>
     <tr><td><code>&lt;svg class="number-field__icon" aria-hidden="true"&gt;</code></td><td>Us</td><td>A minus and a plus. Decorative: the buttons' names are already "Decrease" and "Increase".</td></tr>
-    <tr><td><code>&lt;input type="number" name step="any" aria-hidden="true"&gt;</code></td><td>Base UI's <code>NumberField.Root</code></td><td>Hidden. This is the one the form submits: the plain number, "85000", not "$85,000". Its <code>step</code> is ours (see below).</td></tr>
+    <tr><td><code>&lt;input type="number" name step="any" aria-hidden="true"&gt;</code></td><td>Base UI's <code>NumberField.Root</code></td><td>Hidden. This is the one the form submits: the plain number, "85000", not "$85,000". Its <code>step</code> is ours (see [The component](#the-component)).</td></tr>
   </tbody>
 </table>
 
 The typed text doesn't show in the HTML: like any text field's, it lives in the input's `value` property.
 
-## From props to HTML
+## Types
 
-### The props
+Every type NumberField's code uses: the four of its own, three from React, three from Base UI, and a few of TypeScript's own. First, every prop with its type and default, read from the code and its comments when the page loads:
 
-<Code file="components/NumberField/NumberField.tsx" name="Labelled" />
+<ArgTypes of={NumberFieldStories} />
 
-The same union as Input's: a `label`, or an `aria-label`, or the code doesn't compile.
-
-<Code file="components/NumberField/NumberField.tsx" name="OwnProps" />
-
-The value is a number. `onValueChange` gets a number on every keystroke that reads as one, on each step, and when the field is formatted on leaving it, and `null` when the field is emptied. `onValueCommitted` waits until a change is finished.
-
-`smallStep` and `largeStep` change Base UI's defaults. Base UI's Alt step is 0.1 and its Shift step is 10, whatever `step` is: so Alt+Up turned 15 guests into 15.1, and in a salary field that steps by 1,000, Shift+Up added only 10. Here Alt steps by `step` and Shift by ten of them.
+### `NumberFieldProps`
 
 <Code file="components/NumberField/NumberField.tsx" name="NumberFieldProps" />
 
-The rest of the props are the input's, from Base UI's `NumberField.Input`, minus some that would break a number field:
+Everything `<NumberField>` takes. The `&` makes it an intersection: a value has to fit every part at once. So it's the label pair from `Labelled`, our props from `OwnProps`, and the rest of the input's props, from Base UI's `NumberField.Input`. `Omit` takes out some that would break a number field:
 
 - `type` and `inputMode`, because the input must stay a text input, and Base UI picks the keyboard.
 - `pattern`, `maxLength`, and `minLength`, because they'd check the formatted text: "$1,000" fails `pattern="[0-9]*"`, and the browser would stop the form. `min`, `max`, and `step` are the number's limits.
 - `list` and `multiple`, which mean nothing for a number, and `size`, because ours is `md` or `lg`.
 - `className`, which goes on the wrapper, as on every form control, and `children` and `render`.
+- `aria-label` and `keyof OwnProps`, every prop `OwnProps` declares, so each of those is typed in one place: `Labelled` or `OwnProps`.
+
+It's exported, so an app can type a component that passes props on to a number field: `import type { NumberFieldProps } from "design-system"`.
+
+### `Labelled`
+
+<Code file="components/NumberField/NumberField.tsx" name="Labelled" />
+
+The same union as Input's: a `label`, or an `aria-label`, or the code doesn't compile. [How Input works](?path=/docs/components-input--how-it-works#labelled) explains it. Not exported: it only exists to build `NumberFieldProps`.
+
+### `OwnProps`
+
+<Code file="components/NumberField/NumberField.tsx" name="OwnProps" />
+
+The props are declared here, with our comments, so Storybook's props table above can show them. It doesn't read types inherited from `node_modules`.
+
+The value is a number: `number | null` is a union, a number or `null`. `onValueChange` gets a number on every keystroke that reads as one, on each step, and when the field is formatted on leaving it, and `null` when the field is emptied. `onValueCommitted` waits until a change is finished.
+
+`smallStep` and `largeStep` change Base UI's defaults. Base UI's Alt step is 0.1 and its Shift step is 10, whatever `step` is: so Alt+Up turned 15 guests into 15.1, and in a salary field that steps by 1,000, Shift+Up added only 10. Here Alt steps by `step` and Shift by ten of them.
+
+`format` and `locale` use JavaScript's own number formatting types, `Intl.NumberFormatOptions` and `Intl.LocalesArgument`, so they take what `Intl.NumberFormat` takes. Not exported.
+
+### `NumberFieldSize`
+
+<Code file="components/NumberField/NumberField.tsx" name="NumberFieldSize" />
+
+The same two sizes as Input's, so a number field lines up with an input beside it. It becomes `data-size` on the wrapper. Exported: `import type { NumberFieldSize } from "design-system"`.
+
+### From React
+
+NumberField's code imports three types from React (`import type { InputHTMLAttributes, ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where NumberField uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code> (less the values that render nothing), <code>description</code>, and <code>error</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLInputElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the visible <code>&lt;input&gt;</code>.</td></tr>
+    <tr><td><code>InputHTMLAttributes&lt;HTMLInputElement&gt;</code></td><td>Every attribute an HTML <code>&lt;input&gt;</code> takes, as React props.</td><td>The type of <code>autoComplete</code>, in <code>OwnProps</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+`NumberField.tsx` imports Base UI's `NumberField` as `BaseNumberField`, since our component has the same name. Base UI keeps each part's types under the part's name, so `BaseNumberField.Input.Props` is a type inside `BaseNumberField.Input`.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where NumberField uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseNumberField.Input.Props</code></td><td>Every prop Base UI's number input takes: an <code>&lt;input&gt;</code>'s attributes, and <code>className</code>, <code>style</code>, and <code>render</code>, which can be functions of its state.</td><td>The last part of <code>NumberFieldProps</code>, with some props taken out by <code>Omit</code>.</td></tr>
+    <tr><td><code>BaseNumberField.Root.ChangeEventDetails</code></td><td>The second thing <code>onValueChange</code> is called with: a <code>reason</code>, such as <code>"input-change"</code>, <code>"keyboard"</code>, or <code>"increment-press"</code>, the browser's <code>event</code> behind it, and <code>cancel()</code>, which stops Base UI handling the change.</td><td>The type of <code>onValueChange</code>, in <code>OwnProps</code>.</td></tr>
+    <tr><td><code>BaseNumberField.Root.CommitEventDetails</code></td><td>The second thing <code>onValueCommitted</code> is called with: a <code>reason</code>, such as <code>"input-blur"</code>, and the browser's <code>event</code>.</td><td>The type of <code>onValueCommitted</code>, in <code>OwnProps</code>.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where NumberField uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out. Built into TypeScript.</td><td><code>Labelled</code>, to take <code>undefined</code>, <code>null</code>, and booleans out of <code>ReactNode</code>.</td></tr>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>NumberFieldProps</code>, to take props out of Base UI's.</td></tr>
+    <tr><td><code>Record&lt;Keys, Type&gt;</code></td><td>An object whose props are named by <code>Keys</code>, each of type <code>Type</code>. Built into TypeScript.</td><td><code>withoutDropped</code>, which treats the props as <code>Record&lt;string, unknown&gt;</code>, any names with any values, so it can delete some by name.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of a type's props, as a union.</td><td><code>keyof OwnProps</code>, in <code>NumberFieldProps</code>.</td></tr>
+    <tr><td><code>Type["prop"]</code></td><td>The type of one prop of another type.</td><td><code>autoComplete</code>, in <code>OwnProps</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Labelled</code>, <code>NumberFieldSize</code>, and <code>number | null</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>NumberFieldProps</code>.</td></tr>
+    <tr><td><code>"md"</code></td><td>A literal type: that exact value and no other.</td><td><code>NumberFieldSize</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop in <code>OwnProps</code>, and one in each branch of <code>Labelled</code>.</td></tr>
+    <tr><td><code>Intl.NumberFormatOptions</code>, <code>Intl.LocalesArgument</code></td><td>The types of JavaScript's built-in number formatting, which come with TypeScript.</td><td><code>format</code> and <code>locale</code>, in <code>OwnProps</code>.</td></tr>
+    <tr><td><code>as const</code></td><td>Makes TypeScript read an array as exactly these values, in this order, never changed.</td><td><code>dropped</code>.</td></tr>
+    <tr><td><code>&lt;T extends object&gt;</code></td><td>A type parameter: the function works for any type <code>T</code> that's an object, and its return type follows the one it's given.</td><td><code>withoutDropped</code>, so the props keep their type.</td></tr>
+    <tr><td><code>value as Type</code></td><td>A cast: tells TypeScript to treat a value as another type. It changes what's checked, not what runs.</td><td><code>withoutDropped</code>.</td></tr>
+  </tbody>
+</table>
+
+## The component
+
+<Code file="components/NumberField/NumberField.tsx" name="NumberField" />
+
+Reading it top to bottom:
+
+1. **Pulling props apart.** The dropped props go first, by `withoutDropped`: see [Props it drops](#props-it-drops). Then the component's own props are taken out, with `size = "md"`, `step = 1`, `smallStep` defaulting to `step`, and `largeStep` to ten of them. Base UI rounds each stepped value, so a step of 0.07 takes Shift+Up to exactly 0.7.
+2. **Warnings.** `warnIfUnnamed` catches an empty label, as in every form control. If `min` is greater than `max`, no number can be within both: Base UI would quietly turn every step, and every typed number on leaving the field, into `min`. Nothing on the page would look wrong, so this prints a development warning saying to swap them.
+3. **`step` is only how far a press moves.** Base UI copies `step` onto the hidden input the form submits, as the browser's own `step`. With `min={0} step={1000}`, the browser would then refuse 85,500 and stop the form. So after every render, a layout effect sets the hidden input's `step` back to `"any"`. React only writes the attribute again when `step` changes, and the effect runs after that too. The steppers still move 85,500 to 86,500.
+4. **The steppers** are left out when `steppers` is `false`, and always when the field is read-only, since they couldn't be used. `data-steppers` goes with them.
+5. **The wrapper, label, description, and error**, as in Input. `name` and `disabled` go to both `Field.Root` and `NumberField.Root`, so the label dims and the hidden input is named.
+6. **The field.** `NumberField.Root` gets the number props. `form` goes to the hidden input (through the root) and to the visible one, so pressing Enter in a field outside its form submits that form. Every other prop goes to `NumberField.Input`, where Base UI merges a page's `aria-describedby` with the field's own description and error.
 
 ### Props it drops
 
@@ -91,26 +187,68 @@ TypeScript refuses all of these, but JavaScript can still pass them. Each would 
 
 - `allowWheelScrub` stays off: scrolling the page past a focused field must never change the number.
 - `allowOutOfRange` stays on: a number typed outside `min` and `max` is kept as typed, so the page can say what's wrong, rather than being changed when you leave the field. The steppers and arrow keys still stop at the limits.
-- `inputRef` is the component's own (below).
+- `inputRef` is the component's own: it reaches the hidden input, whose `step` the component sets back to `"any"`.
 
-### The component
-
-<Code file="components/NumberField/NumberField.tsx" name="NumberField" />
-
-Reading it top to bottom:
-
-1. **Pulling props apart.** The dropped props go first. Then the component's own props are taken out, with `size = "md"`, `step = 1`, `smallStep` defaulting to `step`, and `largeStep` to ten of them. Base UI rounds each stepped value, so a step of 0.07 takes Shift+Up to exactly 0.7.
-2. **Warnings.** `warnIfUnnamed` catches an empty label, as in every form control. If `min` is greater than `max`, no number can be within both: Base UI would quietly turn every step, and every typed number on leaving the field, into `min`. Nothing on the page would look wrong, so this prints a development warning saying to swap them.
-3. **`step` is only how far a press moves.** Base UI copies `step` onto the hidden input the form submits, as the browser's own `step`. With `min={0} step={1000}`, the browser would then refuse 85,500 and stop the form. So after every render, a layout effect sets the hidden input's `step` back to `"any"`. React only writes the attribute again when `step` changes, and the effect runs after that too. The steppers still move 85,500 to 86,500.
-4. **The steppers** are left out when `steppers` is `false`, and always when the field is read-only, since they couldn't be used. `data-steppers` goes with them.
-5. **The wrapper, label, description, and error**, as in Input. `name` and `disabled` go to both `Field.Root` and `NumberField.Root`, so the label dims and the hidden input is named.
-6. **The field.** `NumberField.Root` gets the number props. `form` goes to the hidden input (through the root) and to the visible one, so pressing Enter in a field outside its form submits that form. Every other prop goes to `NumberField.Input`, where Base UI merges a page's `aria-describedby` with the field's own description and error.
+`withoutDropped` copies the props rather than deleting from the object React passed in, which must never be changed. `<T extends object>` makes it return the same type it's given, so the props keep their types.
 
 ### The icons
 
 <Code file="components/NumberField/NumberField.tsx" name="PlusIcon" />
 
 Lucide's plus and minus, drawn inline, as the error's and read-only note's icons are, so the package doesn't depend on an icon library. Their line width comes from the CSS.
+
+## Functions
+
+Every function NumberField's code calls, one at a time: the ones in `NumberField.tsx`, the ones it shares with every component, and React's. Where the page already explains one, its entry links there.
+
+### In `NumberField.tsx`
+
+#### `NumberField`
+
+The component itself, walked through top to bottom in [The component](#the-component).
+
+#### `withoutDropped`
+
+A copy of the props without the ones in `dropped`. The component calls it first, on all its props, so none of them can reach Base UI. Its code is in [Props it drops](#props-it-drops).
+
+#### `MinusIcon`
+
+<Code file="components/NumberField/NumberField.tsx" name="MinusIcon" />
+
+The Decrease stepper's icon, drawn as Lucide's minus. It's `aria-hidden`, since the button is already named "Decrease" by Base UI. It carries the shared `inset-button__icon` class next to its own, which sets its size and line width and dims it at a limit, as for every inset button's icon.
+
+#### `PlusIcon`
+
+The Increase stepper's icon, the same with a second line. Its code is in [The icons](#the-icons).
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What NumberField uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the wrapper's classes, <code>text-field</code> and <code>number-field</code>, with yours.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>A <code>min</code> greater than <code>max</code>.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A field whose label renders nothing, with no <code>aria-label</code> or <code>aria-labelledby</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error between the description and the field.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the label, when the field is read-only and not disabled.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What NumberField uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td><code>hiddenRef</code>, the hidden input the form submits, which Base UI fills through <code>inputRef</code>.</td></tr>
+    <tr><td><code>useLayoutEffect</code></td><td>Runs code after React has changed the page, before the browser draws it.</td><td>Setting the hidden input's <code>step</code> back to <code>"any"</code> after every render.</td></tr>
+  </tbody>
+</table>
 
 ## How it looks
 

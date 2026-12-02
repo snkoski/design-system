@@ -11,22 +11,24 @@ import "@/how-it-works/components/segmented-control.css";
 /* Live demos for SegmentedControl's "How it works" page, built from the real components. The state switch, form
    readout, and pointer stage are RadioGroup's (./RadioGroup.tsx). */
 
-/** Two short options, for the demos with a framed stage, so they fit side by side on a phone without wrapping */
-const twoViews = (
-  <>
-    <Segment value="list">List</Segment>
-    <Segment value="grid">Grid</Segment>
-  </>
-);
+/** Two short options, for the demos with a framed stage, so they fit side by side on a phone without wrapping. A list
+    rather than a fragment, so the JSX an Inspect shows lists the Segments straight inside the control. */
+const twoViews = [
+  <Segment key="list" value="list">
+    List
+  </Segment>,
+  <Segment key="grid" value="grid">
+    Grid
+  </Segment>,
+];
 
 /** Three short options, for the demos with more room */
-const views = (
-  <>
-    <Segment value="list">List</Segment>
-    <Segment value="grid">Grid</Segment>
-    <Segment value="map">Map</Segment>
-  </>
-);
+const views = [
+  ...twoViews,
+  <Segment key="map" value="map">
+    Map
+  </Segment>,
+];
 
 /** A control in each state, with its live HTML. Invalid shows the error until an option is chosen. */
 export function SegmentedControlStates() {

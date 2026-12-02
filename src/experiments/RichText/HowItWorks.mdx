@@ -2,12 +2,19 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as Stories from "./RichText.stories";
 import { Code } from "@/how-it-works/Code";
 import { LinkCheck, Positions, RoundTrip } from "@/experiments/RichText/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={Stories} name="How it works" />
 
 # How Rich text works
 
 Rich text is a text field where formatting shows as you type: bold, italic, underline, strikethrough, inline code, links, quotes, lists, and code blocks. Its value is Markdown, the plain-text format where `**bold**` means bold and `- ` starts a list item. You see formatting; the form gets Markdown.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demos call the real functions too. Some of what runs, such as Bold's own rules, lives in Tiptap's packages; the page says where, and explains it, but can't show it.
+
+<Contents />
+
+## What it's made of
 
 It's built from four outside pieces. You'll meet each one below:
 
@@ -29,9 +36,7 @@ The experiment's own code is three files, each with one job:
   </tbody>
 </table>
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demos call the real functions too. Some of what runs, such as Bold's own rules, lives in Tiptap's packages; the page says where, and explains it, but can't show it.
-
-## 1. What the editor holds
+## What the editor holds
 
 The editor doesn't hold Markdown, and it doesn't hold HTML. It holds a **document**: a tree of nodes. Block nodes are lines and containers (`doc`, `paragraph`, `blockquote`, `bulletList`, `listItem`, `codeBlock`). Inside them are text nodes. Formatting on text is a **mark**: a label on a run of text, such as `bold`, `italic`, or `link` (which also carries its address).
 
@@ -46,13 +51,13 @@ doc
 
 And a list item is a paragraph inside a `listItem` inside a `bulletList`. Marks are flat, not nested: bold italic text is one text node with two marks.
 
-The document and the selection together are the editor's **state**. Nothing changes the state directly. Every change, whether a typed letter, a toolbar button, or loading a new value, is a **transaction**: a description of the change (insert this, delete that, add this mark there) that ProseMirror applies to the old state to make a new one. The undo history is a list of transactions, which is how undo knows what to take back. Section 4 listens for transactions to keep the toolbar up to date.
+The document and the selection together are the editor's **state**. Nothing changes the state directly. Every change, whether a typed letter, a toolbar button, or loading a new value, is a **transaction**: a description of the change (insert this, delete that, add this mark there) that ProseMirror applies to the old state to make a new one. The undo history is a list of transactions, which is how undo knows what to take back. The toolbar listens for transactions to keep itself up to date (see [Formatting with the toolbar](#formatting-with-the-toolbar)).
 
 ### Positions
 
 A selection is two numbers, `from` and `to`. ProseMirror counts through the document: each character is one position, and so is each step into or out of a node. In `Hi **Ada**`, position 0 is before the paragraph, 1 is just inside it, before the `H`, and the text runs to 7, after `Ada`. Leaving the paragraph makes 8, which is the end if that's all there is. With nothing selected, `from` and `to` are the same: that's the caret.
 
-This is an editor with the field's real extensions. Click in it, select some text, or press a button to see the positions, the path from the document down to the caret, and which formats are on there. The buttons run the real toolbar's commands (section 4).
+This is an editor with the field's real extensions. Click in it, select some text, or press a button to see the positions, the path from the document down to the caret, and which formats are on there. The buttons run the real toolbar's commands (see [Formatting with the toolbar](#formatting-with-the-toolbar)).
 
 <Unstyled>
   <Positions />
@@ -65,21 +70,21 @@ Things to try:
 - Select "Ad" and toggle bold: the text splits into "Ad" without bold and "a" with it, but the positions don't move. Marks take no positions.
 - Toggle quote with the caret in "Hi": a `blockquote` wraps the paragraph. Its letters move up by one, since there's one more step in before them, and everything after the quote moves up by two.
 
-## 2. The setup: `richTextExtensions()`
+## The setup: `richTextExtensions()`
 
 Everything the editor can do comes from this list. The field and its tests both use it, so the tests check exactly what the field runs.
 
 <Code file="experiments/RichText/markdown.ts" name="richTextExtensions" />
 
 - **StarterKit** is Tiptap's bundle of the usual extensions: paragraphs, bold, italic, strikethrough, inline code, quotes, lists, code blocks, line breaks, and undo. Some are switched off. Headings and horizontal rules aren't offered in a message field. Underline, links, and list items are switched off so this file can add its own versions of them. `trailingNode` would add an empty line after a final quote or list, which would make the field a line taller than its text.
-- **UnderlineTag**, **SafeLink**, **ListItemNoTab**, and the three `...As...` extensions change how things are read and written. They're in sections 5 and 6.
-- **PasteMarkdown** reads pasted text as Markdown (section 6), and **MarkedSelection** keeps text looking selected while the link editor is open (section 5).
+- **UnderlineTag**, **SafeLink**, **ListItemNoTab**, and the three `...As...` extensions change how things are read and written. They're in [Links](#links) and [Markdown in and out](#markdown-in-and-out).
+- **PasteMarkdown** reads pasted text as Markdown (see [Markdown in and out](#markdown-in-and-out)), and **MarkedSelection** keeps text looking selected while the link editor is open (see [Links](#links)).
 - **Markdown** is `@tiptap/markdown`. It gives the editor `editor.markdown`, which reads and writes Markdown.
 - **Placeholder** and the **link shortcut** are only added when they're used.
 
 `RichText.tsx` creates the editor once, with `useEditor`, passing `contentType: "markdown"` so its starting content is read as Markdown. `immediatelyRender: false` makes Tiptap wait until the component is in the browser, so a page rendered on a server draws the same thing first. The extensions are made once, in a `useMemo` with no dependencies. Anything they need from the latest props, such as the placeholder text or `onValueChange`, they read from a ref (`latest`), so a new prop never rebuilds the editor and loses what you typed.
 
-## 3. Typing
+## Typing
 
 When you type, the browser changes the `contenteditable` element, and ProseMirror notices. It reads what changed, turns it into a transaction, and redraws only the parts of the page that changed. React doesn't redraw the text: the component's render never touches the document.
 
@@ -109,7 +114,7 @@ Underline has no rule: standard Markdown has no underline, so there's nothing to
 
 ### Keys
 
-Each StarterKit extension also brings its keyboard shortcuts. Tiptap writes them with `Mod`, which means Cmd on a Mac and Ctrl everywhere else: `Mod-b` is bold, `Mod-Shift-8` a bulleted list. The toolbar's tooltips show the same shortcuts (section 4).
+Each StarterKit extension also brings its keyboard shortcuts. Tiptap writes them with `Mod`, which means Cmd on a Mac and Ctrl everywhere else: `Mod-b` is bold, `Mod-Shift-8` a bulleted list. The toolbar's tooltips show the same shortcuts (see [Formatting with the toolbar](#formatting-with-the-toolbar)).
 
 Two shortcuts belong to this file. Mod-K opens the link editor, but only while the field can be edited:
 
@@ -123,13 +128,13 @@ Enter never submits a form the field sits in. The editable area is a `div`, not 
 
 ### After every change
 
-Tiptap calls the editor's `onUpdate` after every transaction that changes the document (not when only the caret moves). `RichText` writes the document out with `toMarkdown()`, keeps that in state for the form, and calls `onValueChange` if it's different from what it last reported. Section 7 explains why it checks.
+Tiptap calls the editor's `onUpdate` after every transaction that changes the document (not when only the caret moves). `RichText` writes the document out with `toMarkdown()`, keeps that in state for the form, and calls `onValueChange` if it's different from what it last reported. [The value](#the-value) explains why it checks.
 
 <Code file="experiments/RichText/markdown.ts" name="toMarkdown" />
 
 `toMarkdown()` fixes two things about Tiptap's own `getMarkdown()`. A field with no text at all is always `""`, even when it holds an empty list item or quote. And there's never trailing whitespace: `getMarkdown()` can end with blank lines after a list or code block, and a value of `"- one\n- two\n\n"` would make "is it empty?" and "has it changed?" checks wrong.
 
-## 4. Formatting with the toolbar
+## Formatting with the toolbar
 
 Each toolbar button is described once, as a `Tool`:
 
@@ -176,7 +181,7 @@ Bold, italic, and the other marks use Tiptap's `editor.isActive("bold")`. The bl
 Each button is three Base UI parts on one element, combined with Base UI's `render` prop, which merges one component's behavior into another's element:
 
 - `Toggle` makes it a toggle button, with `aria-pressed` saying whether it's on.
-- `Toolbar.Button` makes it part of the toolbar's keyboard navigation (section 8).
+- `Toolbar.Button` makes it part of the toolbar's keyboard navigation (see [Accessibility](#accessibility)).
 - `Tooltip.Trigger` shows its name and shortcut when you hover or focus it.
 
 <Code file="experiments/RichText/RichText.tsx" name="ToolButton" />
@@ -189,7 +194,7 @@ So `["Shift", "S"]` becomes `Control+Shift+S` and `Ctrl+Shift+S` on Windows, and
 
 <Code file="experiments/RichText/RichText.tsx" name="useIsMac" />
 
-## 5. Links
+## Links
 
 The link button, or Mod-K, sets `linkOpen`, which opens a Base UI popover under the button. The popover moves focus into it when it opens and back to the field when it closes. When nothing is selected, it asks for the link's text as well as its address.
 
@@ -261,7 +266,7 @@ Links reach the editor three ways: typed in the link editor, pasted, or loaded a
 - `parseMarkdown` checks links loaded from Markdown, because Tiptap's Markdown reader skips `isAllowedUri`. A link that fails keeps its text and loses the mark: `[click](javascript:alert(1))` loads as "click".
 - `openOnClick: false` means clicking a link while editing puts the caret in it rather than following it. A read-only field isn't editable, so the browser follows its links itself, in a new tab (`target: "_blank"`).
 
-## 6. Markdown in and out
+## Markdown in and out
 
 ### Reading Markdown
 
@@ -324,7 +329,7 @@ When you paste, the browser hands over the clipboard as plain text, HTML, or bot
 
 `Slice.maxOpen` lets the pasted content join the line you paste into, rather than always starting a new paragraph.
 
-## 7. The value
+## The value
 
 The field works both ways React fields do: uncontrolled, where you give it a `defaultValue` and it keeps its own content, and controlled, where you pass `value` and update it from `onValueChange`. In both cases the editor's document is the real content, and Markdown is how it goes in and out.
 
@@ -344,7 +349,7 @@ When the parent passes something new, such as `""` after sending a message, it's
 
 When `disabled` or `readOnly` changes, an effect calls `editor.setEditable()`, so the editor isn't rebuilt.
 
-## 8. Accessibility
+## Accessibility
 
 ### Its name, description, and error
 
@@ -360,7 +365,7 @@ The label is a `span`, not a `<label>`, because a `<label>` only works for form 
 
 - **The toolbar is one Tab stop.** Tab reaches it before the field, on its first button. The arrow keys move between buttons, wrapping at the ends, and Tab moves on to the field. Base UI's `Toolbar` handles this (it's called a **roving tab stop**). The toolbar is named "Formatting", its groups are named "Text style", "Insert", and "Blocks", and `aria-controls` says which field it formats.
 - **Shortcuts work in the field**, so you don't have to go back to the toolbar. Each button's `aria-keyshortcuts` tells screen readers its shortcut, and its tooltip shows it.
-- **Tab leaves the field**, even in a list (`ListItemNoTab`, section 3). Enter adds a line.
+- **Tab leaves the field**, even in a list (`ListItemNoTab`, in [Typing](#typing)). Enter adds a line.
 - **Read-only** has a "Read only" note beside the label, as every form control does (the shared `ReadOnlyNote`, hidden from screen readers), and no toolbar, since none of it could be used. Nothing dims, so links and inline code keep their contrast. It stays in the tab order (`tabindex="0"`), so you can reach, read, and copy its text and follow its links. It's still submitted.
 - **Disabled** is skipped by Tab, toolbar and field alike, and isn't submitted.
 

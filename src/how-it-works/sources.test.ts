@@ -109,6 +109,76 @@ describe("declaration", () => {
   });
 });
 
+const component = `export function Picker({ value }: Props) {
+  const ref = useRef(null);
+  const total = useMemo(() => value.length, [value]);
+
+  // Says what changed
+  const change = (next: string) => {
+    if (next !== value) {
+      onChange({ next });
+    }
+  };
+
+  const tidy = () => setText(value);
+
+  useEffect(() => {
+    /** Puts the value back */
+    const onReset = (event: Event) => {
+      setText(value);
+    };
+    form.addEventListener("reset", onReset);
+  }, []);
+
+  function measure() {
+    return ref.current;
+  }
+
+  return <input ref={ref} />;
+}
+
+const change = "top-level, not the one inside";
+`;
+
+describe("declaration, inside another", () => {
+  it("returns a function declared inside a component, with its comment and without its indent", () => {
+    expect(declaration(component, "Picker > change")).toBe(
+      "// Says what changed\nconst change = (next: string) => {\n  if (next !== value) {\n    onChange({ next });\n  }\n};",
+    );
+  });
+
+  it("returns a one-line function, ending at its own line", () => {
+    expect(declaration(component, "Picker > tidy")).toBe("const tidy = () => setText(value);");
+  });
+
+  it("returns a function inside a call inside the component, such as an effect, with a block comment", () => {
+    expect(declaration(component, "Picker > onReset")).toBe(
+      "/** Puts the value back */\nconst onReset = (event: Event) => {\n  setText(value);\n};",
+    );
+  });
+
+  it("returns a function statement, and a constant from a hook call that spans one line", () => {
+    expect(declaration(component, "Picker > measure")).toBe("function measure() {\n  return ref.current;\n}");
+    expect(declaration(component, "Picker > total")).toBe("const total = useMemo(() => value.length, [value]);");
+  });
+
+  it("looks only inside the named declaration, not at a top-level one with the same name", () => {
+    expect(declaration(component, "Picker > change")).not.toContain("top-level");
+    expect(declaration(component, "change")).toBe('const change = "top-level, not the one inside";');
+  });
+
+  it("follows a longer path one step at a time", () => {
+    const text = "function A() {\n  function b() {\n    const c = 1;\n    return c;\n  }\n  const d = 2;\n}";
+    expect(declaration(text, "A > b > c")).toBe("const c = 1;");
+    expect(declaration(text, "A > b")).toBe("function b() {\n  const c = 1;\n  return c;\n}");
+    expect(() => declaration(text, "A > b > d")).toThrow("no declaration named d inside function b()");
+  });
+
+  it("says which name it couldn't find, and inside what", () => {
+    expect(() => declaration(component, "Picker > missing")).toThrow("no declaration named missing inside export function Picker");
+  });
+});
+
 const css = `@layer components {
   .switch {
     display: grid;
@@ -233,6 +303,25 @@ describe("How it works pages", () => {
     const code = snippet(block.path, block.name);
     expect(code.length).toBeGreaterThan(0);
     if (!block.name) return;
+    if (block.name.includes(">")) {
+      // A declaration inside another, without its indent: put the indent back and it's in the file, whole
+      const lines = file(block.path).split("\n");
+      const firstCode = code.split("\n").find((line) => !/^\s*(\/\/|\/\*|\*)/.test(line))!;
+      const at = lines.findIndex((line) => line.trimStart() === firstCode && line.length > firstCode.length);
+      expect(at).toBeGreaterThan(0);
+      const indent = lines[at]!.slice(0, lines[at]!.length - firstCode.length);
+      const indented = code
+        .split("\n")
+        .map((line) => (line === "" ? "" : indent + line))
+        .join("\n");
+      const end = file(block.path).indexOf(indented);
+      expect(end).toBeGreaterThan(0);
+      // It isn't cut short: the line after it is blank, or no further in
+      const next = file(block.path).slice(end + indented.length).split("\n")[1] ?? "";
+      expect(next.trim() === "" || next.length - next.trimStart().length <= indent.length).toBe(true);
+      expect(code.split("\n").filter((line) => /^(async\s+)?(function|const|let)\s/.test(line))).toHaveLength(1);
+      return;
+    }
     // It isn't cut short: the line after it in the file is blank, the end, or a new statement at the left edge
     const rest = file(block.path).slice(file(block.path).indexOf(code) + code.length);
     expect(rest.split("\n")[1] ?? "").toMatch(/^($|[^\s.|&?:)\]}])/);

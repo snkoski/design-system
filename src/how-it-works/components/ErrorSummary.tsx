@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { ErrorSummary } from "@/components/ErrorSummary";
@@ -20,7 +20,11 @@ export function Sending() {
   const [contact, setContact] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [items, setItems] = useState<ErrorSummaryItem[]>([]);
-  const summary = useRef<ErrorSummaryHandle>(null);
+  const summary = useRef<ErrorSummaryHandle | null>(null);
+  // A callback ref rather than the ref object itself, so the JSX on the page shows ref={…}, not the handle's contents
+  const setSummary = useCallback((handle: ErrorSummaryHandle | null) => {
+    summary.current = handle;
+  }, []);
 
   const check = () => {
     const found: ErrorSummaryItem[] = [];
@@ -41,7 +45,7 @@ export function Sending() {
   return (
     <Inspect hint='Press "Save details" with nothing filled in. Fill in one field, and the summary stays as it was until you send again. With one error left, no summary shows and focus goes to that field.'>
       <form noValidate onSubmit={handleSubmit} className="grid max-w-96 gap-6">
-        <ErrorSummary ref={summary} items={items} />
+        <ErrorSummary ref={setSummary} items={items} />
         <Input label="Full name" id="demo-name" value={name} onValueChange={setName} invalid={!!errorFor("demo-name")} error={errorFor("demo-name")} />
         <Input
           label="Email"

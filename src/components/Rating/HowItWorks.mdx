@@ -1,14 +1,21 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as RatingStories from "./Rating.stories";
 import { Rating } from "@/components/Rating/Rating";
 import { Code } from "@/how-it-works/Code";
 import { Inspect } from "@/how-it-works/Inspect";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={RatingStories} name="How it works" />
 
 # How Rating works
 
 A rating is a row of stars where someone gives one score, such as their interest in a job. Underneath, it's a radio group: each star is a radio, the group submits one number, and the keyboard is a radio group's. Read [RadioGroup's How it works page](?path=/docs/components-radio-group--how-it-works) first. This one covers what's different: the stars are made from a number, the stars up to the chosen one fill in, a Clear button empties it again, and hovering previews a choice.
+
+Every code block on this page is read from the files when the page loads, so it's always the code that runs.
+
+<Contents />
+
+## What it's made of
 
 It's made of these files:
 
@@ -19,24 +26,33 @@ It's made of these files:
   <tbody>
     <tr><td><code>Rating.tsx</code></td><td>The component: a field, a fieldset with the label, description, and error, and a row holding the stars' radio group and the Clear button. It draws the stars itself from <code>max</code>.</td></tr>
     <tr><td><code>rating.css</code></td><td>The look: the stars' squares, outline and fill, every state, the preview, Clear's square, hot dog mode, and forced colors.</td></tr>
-    <tr><td><code>src/internal/ratingColor.ts</code></td><td>The <code>color</code> prop, turned into <code>data-color</code> or an inline color, shared with RatingSlider (section 6).</td></tr>
-    <tr><td><code>src/internal/useResettableValue.ts</code></td><td>The value the stars show, kept in step with a form reset. RadioGroup and SegmentedControl use it too (section 4).</td></tr>
+    <tr><td><code>src/internal/star.ts</code></td><td>The star's path, shared with RatingSlider, so the two draw the same star.</td></tr>
+    <tr><td><code>src/internal/ratingColor.ts</code></td><td>The <code>color</code> prop, turned into <code>data-color</code> or an inline color, shared with RatingSlider (see [The color](#the-color)).</td></tr>
+    <tr><td><code>src/internal/useResettableValue.ts</code></td><td>The value the stars show, kept in step with a form reset. RadioGroup and SegmentedControl use it too (see [Following a form reset](#following-a-form-reset)).</td></tr>
+    <tr><td><code>src/internal/useMergedRef.ts</code></td><td>One ref for the component's own use and yours (see [Functions](#functions)).</td></tr>
+    <tr><td><code>src/internal/cx.ts</code>, <code>warn.ts</code>, <code>FieldError.tsx</code>, and <code>ReadOnlyNote.tsx</code></td><td>The pieces every form control shares: joining class names, the development warnings, the error, and the "Read only" note. [The shared pieces page](?path=/docs/components-shared-pieces--how-it-works) explains them.</td></tr>
     <tr><td><code>src/internal/choice-group.css</code>, <code>field.css</code>, and <code>inset-button.css</code></td><td>The wrapper, the group, the label, and the description, shared with the other groups, and Clear's look, shared with FileInput's Remove button. Part of the published stylesheet.</td></tr>
-    <tr><td><code>index.ts</code></td><td>Exports the component and its props type from the package.</td></tr>
+    <tr><td><code>index.ts</code></td><td>Exports the component, its props type, and the <code>RatingColor</code> type from the package.</td></tr>
   </tbody>
 </table>
 
-The Base UI parts: `Field.Root`, `Fieldset.Root`, `Fieldset.Legend`, `Field.Description`, `Field.Error` (through the shared `FieldError`), `RadioGroup`, and for each star `Field.Item` and `Radio.Root`, plus `Button` for Clear. Every code block on this page is read from the files when the page loads, so it's always the code that runs.
+The Base UI parts: `Field.Root`, `Fieldset.Root`, `Fieldset.Legend`, `Field.Description`, `Field.Error` (through the shared `FieldError`), `RadioGroup`, and for each star `Field.Item` and `Radio.Root`, plus `Button` for Clear.
 
-## 1. What it renders
+## Using it in React
 
-The demo is the real component, with the HTML it has rendered underneath. The HTML updates as you use it, and an attribute that just changed is underlined.
+Import it from the package: `import { Rating } from "design-system"`. Give it a `label` (or an `aria-label`), a `name` for the form, and the number of stars chosen at the start as `defaultValue`, or as `value` with `onValueChange` to control it. `max` sets how many stars there are (5 unless you say), and `color` the filled stars' color. `label`, `description`, and `error` take any React content, not only text. It takes no children: it draws its own stars and Clear button.
+
+Here's a real rating, the JSX that makes it, and the HTML it has rendered right now. The HTML updates as you use it, and an attribute that just changed is underlined.
 
 <Unstyled>
   <Inspect hint="Choose a star, use the arrow keys, then press Clear.">
     <Rating label="Interest" name="interest" defaultValue={3} />
   </Inspect>
 </Unstyled>
+
+## What it renders
+
+Each part of the HTML above, and why it's there:
 
 <table>
   <thead>
@@ -53,7 +69,92 @@ The demo is the real component, with the HTML it has rendered underneath. The HT
   </tbody>
 </table>
 
-## 2. The component
+## Types
+
+Every type Rating's code uses: the three of its own, one from `src/internal`, and the ones it borrows from React, Base UI, and TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
+
+<ArgTypes of={RatingStories} />
+
+### `RatingProps`
+
+<Code file="components/Rating/Rating.tsx" name="RatingProps" />
+
+Everything `<Rating>` takes. The `&` makes it an intersection: a value has to fit every part at once. So it's the name rule in `Labelled`, the documented props in `OwnProps`, and the rest of Base UI's RadioGroup props, minus `className`, `render`, `aria-label`, `inputRef`, and `children`: Rating draws its own stars, so it takes no children. `keyof OwnProps` is the names of every prop in `OwnProps`, so `Omit` takes those out of Base UI's props too, and only the documented versions are left.
+
+It's exported, so an app can type a component that passes props on to a rating: `import type { RatingProps } from "design-system"`.
+
+### `Labelled`
+
+<Code file="components/Rating/Rating.tsx" name="Labelled" />
+
+An **accessible name** is what a screen reader says a control is called. The `|` makes this a union: the props fit one branch or the other. In the first there's a `label`, and `aria-label` may come with it. In the second there's no `label`, and `aria-label` is required. So a rating with neither doesn't compile. `Exclude` takes `undefined`, `null`, and booleans, the values that render nothing, out of the label's `ReactNode`, so `label={undefined}` doesn't count as a label. Not exported: it only exists to build `RatingProps`.
+
+### `OwnProps`
+
+<Code file="components/Rating/Rating.tsx" name="OwnProps" />
+
+The props Rating documents itself, each with the comment the props table above shows. The `?` after a name makes the prop optional.
+
+- `value` is `number | null`, since `null` is how a controlled rating says no star is chosen.
+- `onValueChange` gets a number, or `null` from Clear. A star's change passes Base UI's details as a second argument; a clear has none, which is why `eventDetails` has a `?` too.
+- There's no `size`: a star is a choice control's size (`--choice`, 24px), like a checkbox's box.
+- `id` lands on the stars' radio group, not the fieldset around it, so a link such as an error summary's reaches the stars.
+
+Not exported.
+
+### From `src/internal`
+
+#### `RatingColor`
+
+<Code file="internal/ratingColor.ts" name="RatingColor" />
+
+What `color` takes: `"gold"`, `"brand"`, or any other string, read as a CSS color. `string & {}` is still any string, but TypeScript doesn't swallow `"gold"` and `"brand"` into it, as it would with a plain `string`, so an editor still suggests the two keywords. Rating and RatingSlider share it, and the package exports it: `import type { RatingColor } from "design-system"`. [The color](#the-color) shows what each value does.
+
+### From React
+
+The code imports two types from React (`import type { ReactNode, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Rating uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code>, <code>description</code>, and <code>error</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLDivElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets to the element, or a function React calls with the element.</td><td><code>ref</code>, which reaches the stars' radio group.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Rating uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseRadioGroup.Props&lt;number | null&gt;</code></td><td>Every prop Base UI's RadioGroup takes, with its value typed as a number or <code>null</code>.</td><td>The rest of <code>RatingProps</code>, which reach the stars' radio group through <code>...rest</code>.</td></tr>
+    <tr><td><code>BaseRadioGroup.ChangeEventDetails</code></td><td>What Base UI says about a change: the browser event behind it, <code>cancel()</code> to stop it, and <code>isCanceled</code>.</td><td><code>onValueChange</code>'s second argument, and <code>handleValueChange</code>'s.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where Rating uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>RatingProps</code>, to take Base UI's versions of props out.</td></tr>
+    <tr><td><code>Exclude&lt;Union, Members&gt;</code></td><td><code>Union</code> with the types in <code>Members</code> taken out. Built into TypeScript.</td><td><code>label</code> in <code>Labelled</code>.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>A union of the names of <code>Type</code>'s props.</td><td><code>keyof OwnProps</code>, in <code>RatingProps</code>.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>Labelled</code>, <code>RatingColor</code>, and <code>value</code>'s <code>number | null</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>RatingProps</code>, and <code>string &amp; {"{}"}</code> in <code>RatingColor</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, or an optional argument, which can be left out.</td><td>Most props, and <code>onValueChange</code>'s <code>eventDetails</code>.</td></tr>
+    <tr><td><code>(value: number | null, eventDetails?) =&gt; void</code></td><td>A function type: what a function prop is called with, and that it returns nothing.</td><td><code>onValueChange</code>.</td></tr>
+    <tr><td><code>&lt;BaseRadioGroup&lt;number | null&gt;</code></td><td>A type argument given to a component in JSX: here, the type of the value it holds.</td><td>The stars' radio group, so it holds numbers and can be given <code>null</code> for none.</td></tr>
+  </tbody>
+</table>
+
+## The component
 
 <Code file="components/Rating/Rating.tsx" name="Rating" />
 
@@ -66,27 +167,116 @@ In order, it:
 - Shows Clear while there's a value and the rating isn't required, read-only, or disabled. Pressing it calls `onValueChange(null)`.
 - Moves focus back to the stars when Clear disappears while it has focus, whether it was pressed or the page took it away. React sends no blur for an element it removes, so a ref set on focus still says Clear had it.
 
-The star is Lucide's, twice: a filled shape underneath and the outline on top, so the outline (bold in hot dog) covers the fill's edge.
+The star is Lucide's, twice: a filled shape underneath and the outline on top, so the outline (bold in hot dog) covers the fill's edge. Both draw [`starPath`](#starpath), shared with RatingSlider, so the two draw the same star.
 
 <Code file="components/Rating/Rating.tsx" name="StarIcon" />
 
-The path is shared with RatingSlider, so the two draw the same star:
+## Functions
+
+Every function Rating's code calls, one at a time: the ones in `Rating.tsx`, the ones declared inside the component, the ones it borrows from `src/internal/`, and React's. Where the page already explains one, its entry links there.
+
+### In `Rating.tsx`
+
+#### `Rating`
+
+The component itself, walked through top to bottom in [The component](#the-component).
+
+#### `StarIcon`
+
+One star's drawing, a fill under an outline. Its code is in [The component](#the-component).
+
+#### `ClearIcon`
+
+<Code file="components/Rating/Rating.tsx" name="ClearIcon" />
+
+Clear's icon, drawn as Lucide's X. It's `aria-hidden`, since the button is named in words, "Clear rating" followed by the rating's name. `inset-button__icon` gives it the shared inset button's icon size, and its line width comes from the CSS.
+
+### Inside the component
+
+These are declared inside `Rating`, so they can read its props and state, and they're made again on every render, like any function declared in a component. Two more are written straight into the JSX, with no name, on Clear: `onFocus` and `onBlur` set the `clearHadFocus` flag that moves focus back to the stars when Clear goes.
+
+#### `isStar`
+
+<Code file="components/Rating/Rating.tsx" name="Rating > isStar" />
+
+Whether a number is one of the stars: a whole number from 1 to the number of stars. The component calls it on the shown value, and warns when it isn't one.
+
+#### `handleValueChange`
+
+<Code file="components/Rating/Rating.tsx" name="Rating > handleValueChange" />
+
+Base UI's RadioGroup calls it when a star is chosen. `null` is how Rating tells Base UI that nothing is chosen, and a chosen star is never `null`, so it skips that. Otherwise it calls your `onValueChange` with the number and Base UI's details, and, when the rating is uncontrolled and the change wasn't cancelled, keeps the number itself.
+
+#### `clear`
+
+<Code file="components/Rating/Rating.tsx" name="Rating > clear" />
+
+Clear's click. An uncontrolled rating empties itself, and either way your `onValueChange` hears `null`, with no details, since no radio changed.
+
+### From `src/internal`
+
+The functions and values Rating imports from `src/internal/`, apart from the ones every component shares (below). None is exported from the package.
+
+#### `starPath`
 
 <Code file="internal/star.ts" name="starPath" />
 
-## 3. The props
+Not a function: Lucide's star as one SVG path, the `d` attribute of a `<path>`, in a 24 by 24 view box. Rating and RatingSlider both draw it, so their stars match. Rating draws it twice in each star, as the fill and the outline.
 
-<Code file="components/Rating/Rating.tsx" name="OwnProps" />
+#### `ratingColor`
 
-`onValueChange` gets a number, or `null` from Clear. A star's change passes Base UI's details as a second argument; a clear has none. There's no `size`: a star is a choice control's size (`--choice`, 24px), like a checkbox's box. `id` lands on the stars' radio group, not the fieldset around it, so a link such as an error summary's reaches the stars.
+Turns the `color` prop into the wrapper's `data-color`, and an inline `--rating-color` for a color that isn't a keyword. Rating puts both on its `Field.Root`, the outer wrapper. Its code is in [The color](#the-color).
 
-## 4. Following a form reset
+#### `useResettableValue`
+
+The value the stars show, kept in step with a form reset. Its code is in [Following a form reset](#following-a-form-reset).
+
+#### `useMergedRef`
+
+<Code file="internal/useMergedRef.ts" name="useMergedRef" />
+
+Rating needs the stars' radio group itself, to find the form and to move focus back to the stars, and the page may pass a `ref` to it too. This gives React one ref that fills both. React calls it with the element, and runs the cleanup it returns when the element goes, which empties both the way React would have.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Rating uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins <code>choice-group</code> and <code>rating</code> with your class on the wrapper.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>A <code>max</code> that isn't a whole number of 1 or more, and a value or <code>defaultValue</code> that isn't one of the stars.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A rating with no label and no <code>aria-label</code>.</td></tr>
+    <tr><td>[`FieldError`](?path=/docs/components-shared-pieces--how-it-works#fielderror)</td><td>The error between the description and the stars.</td></tr>
+    <tr><td>[`ReadOnlyNote`](?path=/docs/components-shared-pieces--how-it-works#readonlynote)</td><td>The "Read only" note in the legend.</td></tr>
+  </tbody>
+</table>
+
+`ratingColor` also uses `warn`, for a `color` the browser can't use.
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What Rating uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td>The stars' radio group, <code>mounted</code>, and <code>clearHadFocus</code>.</td></tr>
+    <tr><td><code>useEffect</code></td><td>Runs code after React has drawn the component, and its cleanup before it runs again or the component goes.</td><td>Setting <code>mounted</code> after the first render, so a warning can tell a bad <code>defaultValue</code> from a value that went bad later.</td></tr>
+    <tr><td><code>useLayoutEffect</code></td><td>Like <code>useEffect</code>, but runs before the browser paints.</td><td>Moving focus to the stars when Clear disappears while it had focus.</td></tr>
+    <tr><td><code>useId</code></td><td>An id that's unique on the page, and the same on the server and in the browser.</td><td>The ids of Clear's hidden "Clear rating," and the label's words, which Clear's <code>aria-labelledby</code> points at.</td></tr>
+  </tbody>
+</table>
+
+## Following a form reset
 
 <Code file="internal/useResettableValue.ts" name="useResettableValue" />
 
 A form reset puts each hidden radio back as it was when the page loaded, but Base UI's state doesn't follow it: the stars kept showing the last choice while the form sent the first. So the hook listens for the form's `reset` event, waits for the browser to finish, puts an uncontrolled rating back to `defaultValue` (a controlled one keeps `value`), and sets the hidden radios to match what's shown. It reports no change: nobody chose anything. Building Rating found the same problem in RadioGroup and SegmentedControl, which use this hook too.
 
-## 5. The CSS
+## The CSS
 
 The squares touch: each is `choice-row` (32px with a mouse, 44px on touch), at least `target-min`, so they need no gap. The square is the hit area and what the focus ring goes around; the drawing inside takes no clicks.
 
@@ -94,7 +284,7 @@ The squares touch: each is `choice-row` (32px with a mouse, 44px on touch), at l
 
 <Code file="components/Rating/rating.css" name=".rating__icon" />
 
-The outline is `border-strong` when empty and `--rating-color` when filled (gold unless `color` says otherwise; section 6). The fill is a mark, like a radio's dot: it fades in over `duration-base` and out faster.
+The outline is `border-strong` when empty and `--rating-color` when filled (gold unless `color` says otherwise; see [The color](#the-color)). The fill is a mark, like a radio's dot: it fades in over `duration-base` and out faster.
 
 <Code file="components/Rating/rating.css" name=".rating__fill" />
 
@@ -124,7 +314,7 @@ In forced colors, empty stars are `ButtonText`, filled ones `Highlight`, and a d
 
 <Code file="components/Rating/rating.css" name="@media (forced-colors: active)" />
 
-## 6. The color
+## The color
 
 The `color` prop is turned into what the wrapper renders by a helper Rating and RatingSlider share. A keyword (`"gold"`, the default, or `"brand"`, ignoring case and spaces) becomes `data-color`. Anything else is a CSS color, set inline as `--rating-color` and used as given in every theme, with `data-color="custom"`. In the browser it asks `CSS.supports` whether the value is a color, and warns in development if not; the CSS-wide keywords such as `inherit` warn too, since on a variable they reset it rather than color anything, and so does `transparent`, which hides the stars.
 
@@ -135,3 +325,26 @@ The component's CSS sets `--rating-color` on the wrapper from the matching token
 <Code file="components/Rating/rating.css" name=".rating" />
 
 <Code file="components/Rating/rating.css" name='.rating[data-color="brand"]' />
+
+## The whole files
+
+<details>
+<summary><code>Rating.tsx</code></summary>
+
+<Code file="components/Rating/Rating.tsx" />
+
+</details>
+
+<details>
+<summary><code>rating.css</code></summary>
+
+<Code file="components/Rating/rating.css" />
+
+</details>
+
+<details>
+<summary><code>index.ts</code></summary>
+
+<Code file="components/Rating/index.ts" />
+
+</details>

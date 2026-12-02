@@ -2,12 +2,21 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as CustomCursorStories from "./CustomCursor.stories";
 import { Code } from "@/how-it-works/Code";
 import { MakeCursor } from "@/experiments/CustomCursor/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={CustomCursorStories} name="How it works" />
 
 # How Custom cursor works
 
-Custom cursor changes what the mouse pointer looks like, over part of the page or all of it. It doesn't draw a picture that follows the mouse around. It makes an image and hands it to the browser's own CSS `cursor` property, so the browser keeps drawing the cursor itself. Three files, each with one job:
+Custom cursor changes what the mouse pointer looks like, over part of the page or all of it. It doesn't draw a picture that follows the mouse around. It makes an image and hands it to the browser's own CSS `cursor` property, so the browser keeps drawing the cursor itself.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demo calls the real functions too.
+
+<Contents />
+
+## What it's made of
+
+It's three files, each with one job:
 
 <table>
   <thead>
@@ -20,9 +29,7 @@ Custom cursor changes what the mouse pointer looks like, over part of the page o
   </tbody>
 </table>
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demo calls the real functions too.
-
-## 1. Why the real cursor
+## Why the real cursor
 
 The other way to make a custom cursor is to hide the real one and move an element to wherever the mouse is, on every pointer move. That element is always a frame behind: the page hears about the move, then updates the element, then draws it. The real cursor is drawn by the operating system as the mouse moves, so it never lags.
 
@@ -34,7 +41,7 @@ The CSS `cursor` property takes an image, the hotspot, and a fallback, as in `cu
 
 The rest of this page is how Custom cursor builds that line.
 
-## 2. Size and hotspot
+## Size and hotspot
 
 <Code file="experiments/CustomCursor/cursorImage.ts" name="MAX_SIZE" />
 
@@ -46,7 +53,7 @@ Browsers ignore a cursor image bigger than 128 pixels, and show the fallback ins
 
 `hotspotFor()` turns the `hotspot` prop into pixels. `center` is half the size, rounded down: 16, 16 for the default 32 px cursor. `top-left` is 0, 0. Exact pixels are rounded and held inside the image, from 0 to `size − 1`: on a 32 px cursor, `{ x: 500, y: -3 }` becomes 31, 0.
 
-## 3. Making the image
+## Making the image
 
 There are three kinds of cursor, and each takes a different path to an image.
 
@@ -81,7 +88,7 @@ An icon such as `<Star />` is a React element, not an image. Custom cursor rende
 - **The color written in.** Icons draw in `currentColor`, the text color around them. An image is drawn on its own, with nothing around it, so `currentColor` would fall back to black. Setting `color` on the copy fixes it.
 - **`XMLSerializer`** turns the copy back into text, and adds the `xmlns` attribute an SVG file needs. `encodeURIComponent` makes it safe to put in an address.
 
-## 4. Sharp on high-density screens
+## Sharp on high-density screens
 
 A high-density screen, such as a Retina display, has 2 or more device pixels for each CSS pixel. A 32 × 32 pixel image stretched over 64 × 64 device pixels looks soft. So an emoji is drawn twice, at scale 1 and scale 2, and `cursorValue()` offers both:
 
@@ -97,7 +104,7 @@ This calls the real `clampSize()`, `hotspotFor()`, `drawText()`, and `cursorValu
   <MakeCursor />
 </Unstyled>
 
-## 5. The component
+## The component
 
 <Code file="experiments/CustomCursor/CustomCursor.tsx" name="CustomCursor" />
 
@@ -116,7 +123,7 @@ The value goes into state, and `onCursorChange` reports it. The Picker story use
 
 ### Over its children
 
-With `scope="children"`, the default, the component's own `<div>` gets the value in `--custom-cursor`, and `data-custom-cursor` set to `keep` or `replace`. The CSS (section 6) does the rest.
+With `scope="children"`, the default, the component's own `<div>` gets the value in `--custom-cursor`, and `data-custom-cursor` set to `keep` or `replace`. [The CSS](#the-css) does the rest.
 
 ### Over the whole page
 
@@ -134,7 +141,7 @@ The third `useLayoutEffect` adds this cursor to the end of the list and shows th
 
 A cursor whose value changes is taken out and added again, so it moves to the end of the list and shows.
 
-## 6. The CSS
+## The CSS
 
 <Code file="experiments/CustomCursor/custom-cursor.css" />
 

@@ -1,0 +1,205 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Code } from "@/how-it-works/Code";
+import { Contents } from "@/how-it-works/Contents";
+
+<Meta title="Components/Shared pieces" name="How it works" />
+
+# How the shared pieces work
+
+Most components use the same four small pieces: `cx`, which joins class names, the development warnings, `FieldError`, the error every form control shows, and `ReadOnlyNote`, the "Read only" note beside a label. They live in `src/internal/`, the folder of code components share that the package doesn't export. Each is explained once, here, and every component's page links to it.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs.
+
+<Contents />
+
+## What it's made of
+
+<table>
+  <thead>
+    <tr><th>File</th><th>Its job</th><th>Used by</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>cx.ts</code></td><td><code>cx</code>, which joins class names.</td><td>Every component.</td></tr>
+    <tr><td><code>warn.ts</code></td><td>The development warnings: <code>warn</code>, <code>warnIfUnnamed</code>, and <code>hasContent</code>, plus <code>resetWarnings</code> for the tests.</td><td>Almost every component.</td></tr>
+    <tr><td><code>FieldError.tsx</code>, <code>ErrorIcon.tsx</code>, and <code>field-error.css</code></td><td>The error message under a form control's label: an icon and words.</td><td>Every form control.</td></tr>
+    <tr><td><code>ReadOnlyNote.tsx</code> and <code>read-only-note.css</code></td><td>The "Read only" note, with a lock, beside a read-only control's label.</td><td>Every form control that can be read-only.</td></tr>
+    <tr><td><code>visually-hidden.css</code></td><td>The <code>.visually-hidden</code> class, for text only screen readers read, such as the error's "Error:".</td><td>FieldError, Spinner, and others.</td></tr>
+  </tbody>
+</table>
+
+The other files in `src/internal/` are each used by a few components, and explained on their pages: the dates and the calendar on [DatePicker's](?path=/docs/components-date-picker--how-it-works), for example.
+
+## Joining class names
+
+### `cx`
+
+<Code file="internal/cx.ts" name="cx" />
+
+`cx("checkbox", className)` gives `"checkbox"` when you pass no `className`, and `"checkbox mt-4"` when you pass `"mt-4"`. Empty parts (`false`, `null`, `undefined`, and `""`) are skipped, so a part that may be missing adds nothing. DatePicker's field, for example, is `cx("text-field", "date-picker", className)`: the shared text field's class, its own, and yours, if you passed one. Your class goes on the component's outer element, next to its own, which is why every `className` prop's comment calls it the place for layout classes such as margin.
+
+## Development warnings
+
+Some mistakes compile fine and still break something. For those, the components print a warning in the browser's console while you develop.
+
+### `warn`
+
+<Code file="internal/warn.ts" name="warn" />
+
+- **Only in development.** A consumer's build tool replaces `process.env.NODE_ENV` with `"production"` in a production build, so the check is always true and the bundler drops the rest. Nothing is printed, and no warning text ships.
+- **Once per message.** `shown` remembers every message printed, so a component that renders 100 times warns once.
+- **One format.** Every message starts `[design-system] Checkbox:`, with the component's name, so you can tell where it came from.
+
+A warning has to earn its place. One is added only when all three hold:
+
+1. **TypeScript can't catch it.** If a type can make the mistake fail to compile, the type does it instead.
+2. **The result is definitely broken**: wrong form data, a control with no accessible name, or a prop that silently does nothing. Never for unusual but valid use, or for style.
+3. **Nothing else would show it.** The page doesn't visibly break, and the accessibility checks in Storybook don't catch it.
+
+The warnings are called during render, not in an effect, so they also show when a page is rendered on a server. In the unit tests, any test that leaves a warning behind fails, so a warning can't creep in unnoticed. A test that expects one takes it with `takeWarnings()` and checks the exact words. Each component's page lists its own warnings.
+
+### `warnIfUnnamed`
+
+<Code file="internal/warn.ts" name="warnIfUnnamed" />
+
+The warning every form control and button calls. Its props type already requires a label or an `aria-label`, but an empty string passes it, such as a label read from a content system that came back empty. A name from `aria-labelledby`, which points at another element's text, counts too. `fix` is the component's own advice, such as "Give it a label or an aria-label."
+
+### `hasContent`
+
+<Code file="internal/warn.ts" name="hasContent" />
+
+Whether a label, title, or any part would render something: not empty, not only spaces, and not only `null`, `undefined`, or booleans. An array counts if anything in it does. A number counts, `0` included, and so does any element, since it can't tell what an element will render. `warnIfUnnamed` uses it, and so do components that render a part only when it has something in it, such as Card.
+
+### `resetWarnings`
+
+<Code file="internal/warn.ts" name="resetWarnings" />
+
+Only for the tests: it forgets which messages were shown, so every test can see a warning fire again.
+
+## The error message
+
+Every form control shows its error with one component, so every error looks and reads the same.
+
+### `FieldError`
+
+<Code file="internal/FieldError.tsx" name="FieldError" />
+
+- **It's Base UI's `Field.Error`**, so Base UI gives it an id and adds that id to the control's `aria-describedby`, but only while it shows. A screen reader reads the error after the control's name and state.
+- **`match` decides when it shows.** Each control passes its `invalid` prop. When `match` is `true`, Base UI always shows the message. Otherwise, Base UI would only show it if its own validation had failed, and these components don't use Base UI's validation. So in practice, `invalid` alone decides.
+- **An icon and words.** The error is never only a red border. The icon is `ErrorIcon`, below, and it's `aria-hidden`, because the words carry the meaning.
+- **A hidden "Error:".** A control reads its description and its error one after the other, so without it a screen reader user can't tell where the hint ends and the problem starts. Sighted people already have the red, the icon, and the position, so the word is hidden from view but not from screen readers. The space after it is its own text node, between the two `<span>`s: a space inside the prefix would be trimmed when the parts are joined, and read as "Error:Enter".
+- **`className`** is the control's own class for this part, such as `checkbox__error`, added next to `field-error`. The shared CSS draws it, and the control's CSS only places it.
+
+Each control renders it only when there's an `error` to show, with `{error && …}`, so `invalid` with no message marks the control but adds no empty line. It goes between the label (and description) and the control, as `docs/brand/forms.md` says: it's read before the control, and a phone keyboard or autofill menu can't cover it.
+
+### `ErrorIcon`
+
+<Code file="internal/ErrorIcon.tsx" name="ErrorIcon" />
+
+A warning triangle, drawn as Lucide's triangle-alert, shared with ErrorSummary's heading. It's drawn here rather than imported, because Lucide is only a development dependency of the package. `focusable="false"` keeps old browsers from giving an SVG a Tab stop.
+
+### Its CSS
+
+<Code file="internal/field-error.css" name=".field-error" />
+
+<Code file="internal/field-error.css" name=".field-error__icon" />
+
+The text is `--text-small`, in `--danger`, one of the status colors components may use because it carries meaning. The line is `--icon-md` tall, and the margin centers the smaller `--icon-sm` icon on that line.
+
+The prefix has the shared `visually-hidden` class:
+
+<Code file="internal/visually-hidden.css" name=".visually-hidden" />
+
+It's clipped to nothing (`clip-path: inset(50%)`) and taken out of the flow, so it takes no room. `display: none` or `visibility: hidden` would hide it from screen readers too.
+
+<Code file="internal/field-error.css" name="@media (forced-colors: active)" />
+
+In Windows Contrast themes, the error's color becomes `CanvasText`, the system's ordinary text color. The words and the icon still carry the meaning.
+
+## The "Read only" note
+
+Every form control shows the same note beside its label when it's read-only: a lock and the words "Read only". It's how you can tell a field can't be changed before you try, in words rather than a fainter color, so the control and its value stay at full contrast.
+
+### `ReadOnlyNote`
+
+<Code file="internal/ReadOnlyNote.tsx" name="ReadOnlyNote" />
+
+- **It's `aria-hidden`.** A screen reader already announces the control as read only, from `aria-readonly` or the native `readonly`, so hearing the note as well would say it twice. Being hidden also leaves it out of the control's name. People who use voice control say the name they see first, so the note at the end doesn't get in their way.
+- **It sits inside the label, after the label's text.** A checkbox or switch puts it in its label's text, a text field in its `<label>`, and a group in its legend. An option in a read-only group doesn't show one, because the group's label already does.
+- **Not when disabled.** A disabled control can't be changed either, and already says so by dimming, so it gets no note.
+- **Not without a visible label.** A control named only by `aria-label`, such as a checkbox in a table row, has nowhere to put it.
+
+### `LockIcon`
+
+<Code file="internal/ReadOnlyNote.tsx" name="LockIcon" />
+
+Lucide's lock, drawn here because Lucide is only a development dependency. Not exported from the file: only the note uses it.
+
+### Its CSS
+
+<Code file="internal/read-only-note.css" name=".read-only-note" />
+
+<Code file="internal/read-only-note.css" name=".read-only-note__icon" />
+
+The note is `--text-small` in `--ink-muted`, the muted text color descriptions use, so it reads as a side remark rather than part of the label. `white-space: nowrap` keeps the lock and the words together, so a long label wraps the whole note onto the next line rather than splitting it.
+
+<Code file="internal/read-only-note.css" name="@media (forced-colors: active)" />
+
+In Windows Contrast themes, it's `CanvasText`, the system's ordinary text color.
+
+## The whole files
+
+<details>
+<summary><code>cx.ts</code></summary>
+
+<Code file="internal/cx.ts" />
+
+</details>
+
+<details>
+<summary><code>warn.ts</code></summary>
+
+<Code file="internal/warn.ts" />
+
+</details>
+
+<details>
+<summary><code>FieldError.tsx</code></summary>
+
+<Code file="internal/FieldError.tsx" />
+
+</details>
+
+<details>
+<summary><code>ErrorIcon.tsx</code></summary>
+
+<Code file="internal/ErrorIcon.tsx" />
+
+</details>
+
+<details>
+<summary><code>field-error.css</code></summary>
+
+<Code file="internal/field-error.css" />
+
+</details>
+
+<details>
+<summary><code>ReadOnlyNote.tsx</code></summary>
+
+<Code file="internal/ReadOnlyNote.tsx" />
+
+</details>
+
+<details>
+<summary><code>read-only-note.css</code></summary>
+
+<Code file="internal/read-only-note.css" />
+
+</details>
+
+<details>
+<summary><code>visually-hidden.css</code></summary>
+
+<Code file="internal/visually-hidden.css" />
+
+</details>

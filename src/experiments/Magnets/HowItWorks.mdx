@@ -2,12 +2,19 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as MagnetsStories from "./Magnets.stories";
 import { Code } from "@/how-it-works/Code";
 import { Pull, Touch } from "@/experiments/Magnets/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={MagnetsStories} name="How it works" />
 
 # How Magnets works
 
 A Magnet is a Bounce with a charge. Everything about moving (speed, bouncing off the walls, friction, dragging, and throwing) is Bounce's, and [Bounce's How it works page](?path=/docs/experiments-bounce--how-it-works) explains it. This page covers what Magnets adds: the push and pull between magnets, and how they touch instead of passing through each other.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demos call the real `forces()` and `separate()`.
+
+<Contents />
+
+## What it's made of
 
 <table>
   <thead>
@@ -20,9 +27,7 @@ A Magnet is a Bounce with a charge. Everything about moving (speed, bouncing off
   </tbody>
 </table>
 
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demos call the real `forces()` and `separate()`.
-
-## 1. A Bounce with a charge
+## A Bounce with a charge
 
 `Magnet` takes every Bounce prop, plus `charge`. It renders a Bounce and adds two things: a `data-charge` attribute, for styling, and an entry in `charges`.
 
@@ -34,7 +39,7 @@ Every code block on this page is read from those files when the page loads, so i
 
 The charge is set in a `useLayoutEffect` that depends on `[charge]`, so a new charge takes effect on the next frame, without restarting the magnet. That's how the FlipCharge story flips a ball from + to − mid-flight.
 
-## 2. Joining Bounce's loop
+## Joining Bounce's loop
 
 Bounce's loop has a way for other experiments to act between movers: an `Interaction`. It can have two parts, and the loop calls each once a frame, for each box:
 
@@ -63,7 +68,7 @@ A plain Bounce has no entry in `charges`, so it gets a charge of 0, and both fun
 
 ### Where it fits in a frame
 
-Bounce's `tick()` (section 5 of [Bounce's page](?path=/docs/experiments-bounce--how-it-works)) runs one frame. With an interaction, it does this:
+Bounce's `tick()` (see [The loop: `mover.ts`](?path=/docs/experiments-bounce--how-it-works#the-loop-moverts) on Bounce's page) runs one frame. With an interaction, it does this:
 
 1. **Read.** Measure every mover, and group them by the box they're in (their `offsetParent`). Only magnets in the same box affect each other.
 2. **Push.** Call `forces()` for each box, and add up the accelerations.
@@ -73,7 +78,7 @@ Bounce's `tick()` (section 5 of [Bounce's page](?path=/docs/experiments-bounce--
 
 So a magnet's pull never moves anything directly. It changes speeds, and `step()` turns speeds into movement.
 
-## 3. Push and pull: `forces()`
+## Push and pull: `forces()`
 
 <Code file="experiments/Magnets/forces.ts" name="forces" />
 
@@ -109,7 +114,7 @@ Divide by the square of a tiny distance and you get a huge number: two magnets 1
 
 <Code file="experiments/Magnets/forces.ts" name="touching" />
 
-For two round magnets, that's their two radii added together: (40 + 40 + 40 + 40) ÷ 4 = 40 px for two 40 px balls. Closer than that, the force stops growing, at 6,000,000 ÷ 40² = 3,750 px/s² for charges of 1. Keeping them from overlapping is `separate()`'s job (section 4).
+For two round magnets, that's their two radii added together: (40 + 40 + 40 + 40) ÷ 4 = 40 px for two 40 px balls. Closer than that, the force stops growing, at 6,000,000 ÷ 40² = 3,750 px/s² for charges of 1. Keeping them from overlapping is `separate()`'s job (see [Touching: `separate()`](#touching-separate)).
 
 ### No mass
 
@@ -129,7 +134,7 @@ Things to try:
 - Halve the distance from 200 to 100: the force goes up four times, from 150 to 600.
 - Drag the distance below the size: the force stops growing, because they'd overlap.
 
-## 4. Touching: `separate()`
+## Touching: `separate()`
 
 The pull grows as two magnets close in, so they arrive fast. In one frame they can move from just apart to well inside each other. On its own, `forces()` would let them fly straight through and out the other side. `separate()` runs after everything has moved, and fixes any overlap.
 
@@ -153,16 +158,16 @@ Some worked numbers, for two 40 px magnets 30 px apart: the overlap is 10 px, so
 
 `separate()` deals with each pair in turn and changes the magnets as it goes, so pushing one pair apart can push one of them into a third. In a clump, a frame doesn't always sort everything out, but the next frame starts from the better positions, and it settles within a few frames.
 
-## 5. Why the stories use friction
+## Why the stories use friction
 
-Friction (section 3 of [Bounce's page](?path=/docs/experiments-bounce--how-it-works)) takes a share of every magnet's speed every second. Without it, magnets never settle:
+Friction (see [Friction](?path=/docs/experiments-bounce--how-it-works#friction) on Bounce's page) takes a share of every magnet's speed every second. Without it, magnets never settle:
 
 - **Opposites** speed up as they fall together. `separate()` stops them moving into each other, but any speed sideways stays, so pairs and clumps keep rolling round each other.
 - **Like charges** push apart, bounce off the walls with all their speed, and come back, forever.
 
 With friction, all that speed drains away, and they come to rest where the pushes and pulls on each one cancel out. In the PersonalSpace story, that's along the walls: every ball is pushed away from all the others, and the walls are as far as they can get. Charge spreads over the outside of a piece of metal for the same reason.
 
-## 6. Paused and held magnets
+## Paused and held magnets
 
 A paused or held magnet, or any magnet under reduced motion, is `fixed`. The loop doesn't move it, but it's still a member, with its charge:
 
@@ -171,7 +176,7 @@ A paused or held magnet, or any magnet under reduced motion, is `fixed`. The loo
 
 That's how the FixedMagnet story works: the big magnet is paused, and dragging it holds it, so it never moves by itself, but everything follows it.
 
-## 7. How the work grows
+## How the work grows
 
 Both functions look at every pair, so the work grows with the square of the number of magnets: 12 magnets make 66 pairs, and 150 make 11,175, each looked at twice a frame. The arithmetic per pair is small, so a hundred or so is fine, but a few thousand would not be. A physics engine with that many things splits the space into a grid and only compares neighbors.
 

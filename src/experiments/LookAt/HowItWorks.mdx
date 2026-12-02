@@ -2,10 +2,21 @@ import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as LookAtStories from "./LookAt.stories";
 import { Code } from "@/how-it-works/Code";
 import { Aim, ShortWay } from "@/experiments/LookAt/explain";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={LookAtStories} name="How it works" />
 
 # How Look at works
+
+Look at turns its content to face the mouse, or away from it. Each one aims from its own center, so in a grid of them, every one points its own way.
+
+As in Proximity, JavaScript works out one number, `--look-angle`, and CSS decides what to do with it. JavaScript never sets a `transform` itself.
+
+Every code block on this page is read from the source files when the page loads, so it's always the code that runs. The demos call the real functions too.
+
+<Contents />
+
+## What it's made of
 
 Look at is three files, each with one job, and borrows a fourth that experiments share:
 
@@ -21,11 +32,7 @@ Look at is three files, each with one job, and borrows a fourth that experiments
   </tbody>
 </table>
 
-As in Proximity, JavaScript works out one number, `--look-angle`, and CSS decides what to do with it. JavaScript never sets a `transform` itself.
-
-Every code block on this page is read from those files when the page loads, so it's always the code that runs. The demos call the real functions too.
-
-## 1. Which way to face: `targetAngle()`
+## Which way to face: `targetAngle()`
 
 Everything starts with one question: which way is the pointer from the middle of this element?
 
@@ -64,7 +71,7 @@ When the pointer is exactly on the center, there's no direction to face, and it 
   <Aim />
 </Unstyled>
 
-## 2. The short way round: `nearest()`
+## The short way round: `nearest()`
 
 `atan2` gives angles from −180° to 180°, so `targetAngle()` gives angles from −90° to 270°. Somewhere they have to jump, and it's when the pointer passes the left of the element. Just below the left, the target is 269°. Just above it, it's −89°. Both face almost the same way, but they're 358 apart as numbers.
 
@@ -91,7 +98,7 @@ Both arrows ease every turn, as the CSS does. Circle the pointer and the first o
   <ShortWay />
 </Unstyled>
 
-## 3. Aiming every LookAt: `aim()`
+## Aiming every LookAt: `aim()`
 
 A watcher is everything the tracker needs to know about one LookAt. It keeps its last `angle`, because `nearest()` needs it to find the next one.
 
@@ -106,7 +113,7 @@ A watcher is everything the tracker needs to know about one LookAt. It keeps its
 - **Its own center.** Each LookAt aims from where it is, so in a grid every one points its own way, and with the pointer in the middle they all point in toward it.
 - **Only the custom property.** It sets `--look-angle`, such as `135deg`, and leaves the rest to the CSS.
 
-## 4. One listener for every LookAt
+## One listener for every LookAt
 
 `watch()` adds a watcher to the set, and the first one in adds the listeners on `window`. It returns the function that takes the watcher back out, and the last one out removes the listeners again. A page with 792 bars has one `pointermove` listener, not 792.
 
@@ -118,7 +125,7 @@ The pointer standing still doesn't mean the angles can't change: scrolling or re
 
 <Code file="experiments/LookAt/tracker.ts" name="onLayoutChange" />
 
-## 5. The turning: `look-at.css`
+## The turning: `look-at.css`
 
 <Code file="experiments/LookAt/look-at.css" />
 
@@ -128,7 +135,7 @@ The pointer standing still doesn't mean the angles can't change: scrolling or re
 
 <Code file="experiments/decoration.css" />
 
-## 6. The component: `LookAt.tsx`
+## The component: `LookAt.tsx`
 
 <Code file="experiments/LookAt/LookAt.tsx" name="LookAt" />
 

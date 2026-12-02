@@ -1,7 +1,8 @@
-import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import * as ErrorSummaryStories from "./ErrorSummary.stories";
 import { Code } from "@/how-it-works/Code";
 import { Sending } from "@/how-it-works/components/ErrorSummary";
+import { Contents } from "@/how-it-works/Contents";
 
 <Meta of={ErrorSummaryStories} name="How it works" />
 
@@ -9,7 +10,9 @@ import { Sending } from "@/how-it-works/components/ErrorSummary";
 
 An error summary lists a form's problems at its top after a submit fails with two or more errors, each as a link to its field, and takes focus so keyboard and screen reader users hear what went wrong. This page walks through the real code underneath it: what it renders, how and when it moves focus, what a link does, and how the CSS draws it. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
 
-## 1. What it's made of
+<Contents />
+
+## What it's made of
 
 [Base UI](https://base-ui.com), the library most components are built on, has no error summary, and nothing in it fits: it isn't a control, a popup, or a field. So it's plain HTML (a box, a heading, and a list of links) and a little React. The one thing it does that HTML can't is move focus, which no ARIA pattern covers, so it does that itself. It follows GOV.UK's error summary.
 
@@ -28,13 +31,19 @@ An error summary lists a form's problems at its top after a submit fails with tw
   </tbody>
 </table>
 
-## 2. What it renders
+## Using it in React
 
-Here's a real form. Send it and watch the HTML under it.
+Import `ErrorSummary` from the package and put it at the top of the form: `import { ErrorSummary } from "design-system"`. Its one required prop, `items`, is the errors from the last submit, in the order of their fields: each has the field's `id` and the words of its error. `heading` and `headingLevel` set the heading's words and level, and `ref` gives the page a `focus()` to call on every failed submit. No prop takes another component: each message is a link's text, so it's a plain string. The fields it points at are the page's own, any form control with an `id`, such as the Input and RadioGroup here.
+
+Here's a real form with a summary at its top, the JSX that makes it, and the HTML it has rendered right now. Nothing shows until the form is sent.
 
 <Unstyled>
   <Sending />
 </Unstyled>
+
+## What it renders
+
+Each element the summary adds to the HTML above, and why it's there:
 
 <table>
   <thead>
@@ -51,28 +60,92 @@ Here's a real form. Send it and watch the HTML under it.
 
 With one item it renders nothing, and that field takes focus instead: a summary of one problem only repeats the error next to the field. With none, nothing.
 
-## 3. The props
+## Types
 
-<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummaryItem" />
+Every type ErrorSummary's code uses: the five of its own, four from React, and a few from TypeScript itself. First, every prop with its type and default, read from the code and its comments when the page loads:
+
+<ArgTypes of={ErrorSummaryStories} />
+
+### `ErrorSummaryProps`
 
 <Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummaryProps" />
 
-`message` is a string, not any React content: it's a link's text, and a link can't hold another link or a button. Props that would break the summary (`role`, `tabIndex`, a name, a live region, `aria-hidden`, and `autoFocus`) are left out of the type, and dropped if passed anyway, since TypeScript doesn't check hyphenated attributes like `aria-label`.
+Everything `<ErrorSummary>` takes. It starts from `HTMLAttributes<HTMLDivElement>`, every attribute a `<div>` takes, so `id`, `data-*`, and the rest reach the box. `Omit` takes out the ones that would break the summary: `role`, `tabIndex`, a name (`aria-label`, `aria-labelledby`), a live region (`aria-live`, `aria-atomic`), `aria-hidden`, and `autoFocus`. `children` goes too, since the summary renders its own, and `className` is declared again with its own comment, so the props table above lists and describes it. The `&` adds the summary's own props.
 
-## 4. Moving focus
+`items` is a `ReadonlyArray`: an array the summary only reads, never changes. The page can pass any array, including one it has marked read-only itself. `ref` doesn't reach an element: it gets an `ErrorSummaryHandle`, below. It's exported, so an app can type a component that passes props on to a summary: `import type { ErrorSummaryProps } from "design-system"`.
 
-Focus moves in two cases: when the summary appears, and when the page asks after a later failed submit.
+### `ErrorSummaryItem`
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummaryItem" />
+
+One error. `message` is a string, not any React content: it's a link's text, and a link can't hold another link or a button. Neither has a `?`, so both are required. It's exported, so the page can type the errors it keeps in state: `useState<ErrorSummaryItem[]>([])`, as the demo above does.
+
+### `ErrorSummaryHandle`
 
 <Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummaryHandle" />
 
+What `ref` gives the page: an object with one method, `focus()`, and nothing else, so the page can't reach the summary's elements through it. `focus(): void` is a method that takes nothing and returns nothing. [Moving focus](#moving-focus) explains what it does. It's exported, so the page can type its ref: `useRef<ErrorSummaryHandle>(null)`.
+
+### `ErrorSummaryHeadingLevel`
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummaryHeadingLevel" />
+
+The levels `headingLevel` takes: a union of number literals, so it's exactly `2`, `3`, `4`, `5`, or `6`, and anything else, `1` or `"2"`, doesn't compile. There's no `1`, since a page has one `<h1>`, its own title. The component turns it into the heading's tag with `` `h${headingLevel}` ``, so leaving it out gives an `<h2>`. Exported.
+
+### `Stray`
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="Stray" />
+
+The props left out of `ErrorSummaryProps`, which could still be passed anyway: from plain JavaScript, or as hyphenated attributes like `aria-label`, which TypeScript doesn't check against a props type. The component pulls them out of `rest` and drops them. `rest as typeof rest & Stray` tells TypeScript that `rest` may have them, so it can name them. Each is `unknown`, a type for a value TypeScript knows nothing about, since nothing is done with them. Not exported.
+
+### From React
+
+ErrorSummary's code imports four types from React (`import type { FocusEvent, HTMLAttributes, MouseEvent, Ref } from "react"`). They're part of React's own types, so an app already has them.
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where ErrorSummary uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HTMLAttributes&lt;HTMLDivElement&gt;</code></td><td>Every attribute a <code>&lt;div&gt;</code> takes, as React props: <code>id</code>, <code>style</code>, <code>{"aria-*"}</code>, <code>{"data-*"}</code>, and event handlers such as <code>onFocus</code>.</td><td>The start of <code>ErrorSummaryProps</code>. Whatever the summary doesn't use itself goes on to the box (<code>...attributes</code> in the component).</td></tr>
+    <tr><td><code>Ref&lt;ErrorSummaryHandle&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, whose <code>current</code> React sets, or a function React calls with the value.</td><td><code>ref</code>, which gets the handle rather than an element.</td></tr>
+    <tr><td><code>FocusEvent&lt;HTMLDivElement&gt;</code></td><td>The event React passes to <code>onFocus</code> and <code>onBlur</code>. Its <code>relatedTarget</code> is the element focus is moving to, on a blur.</td><td><code>handleFocus</code> and <code>handleBlur</code>, which track whether focus is inside the box.</td></tr>
+    <tr><td><code>MouseEvent&lt;HTMLAnchorElement&gt;</code></td><td>The event React passes to <code>onClick</code>: which button was pressed, and whether Cmd, Ctrl, Shift, or Alt was held.</td><td><code>handleLinkClick</code>, which leaves a click with a modifier key to the browser.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where ErrorSummary uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out. Built into TypeScript.</td><td><code>ErrorSummaryProps</code>, to take the attributes that would break the summary out of the HTML attributes.</td></tr>
+    <tr><td><code>ReadonlyArray&lt;Type&gt;</code></td><td>An array that can be read but not changed: no <code>push</code>, no setting an item. Built into TypeScript.</td><td><code>items</code>, and <code>moveFocus</code>'s argument.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td><code>ErrorSummaryHeadingLevel</code>, and the list of keys <code>Omit</code> takes out.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>ErrorSummaryProps</code>, and <code>typeof rest &amp; Stray</code>.</td></tr>
+    <tr><td><code>2</code></td><td>A literal type: that exact value and no other.</td><td><code>ErrorSummaryHeadingLevel</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop but <code>items</code>, and everything in <code>Stray</code>.</td></tr>
+    <tr><td><code>unknown</code></td><td>A type for a value TypeScript knows nothing about: it can be passed around, but not used until it's checked.</td><td>Each prop in <code>Stray</code>.</td></tr>
+    <tr><td><code>typeof value</code></td><td>In a type, the type of a value that's already declared.</td><td><code>typeof rest</code>: whatever is left of the props after the ones the component names.</td></tr>
+    <tr><td><code>value as Type</code></td><td>A type assertion: tells TypeScript to treat a value as that type. It changes nothing when the code runs.</td><td><code>rest as typeof rest &amp; Stray</code>.</td></tr>
+    <tr><td><code>as const</code></td><td>Keeps a value's exact type, rather than widening it.</td><td><code>{"`h${headingLevel}` as const"}</code>, so TypeScript knows the heading is <code>"h2"</code> to <code>"h6"</code>, not any string, and JSX can render it as a tag.</td></tr>
+  </tbody>
+</table>
+
+## Moving focus
+
+Focus moves in two cases: when the summary appears, and when the page asks after a later failed submit with [`ErrorSummaryHandle`](#errorsummaryhandle)'s `focus()`.
+
 - **The page asks with `focus()`**, in the same handler that sets the new items. `focus()` doesn't move focus straight away: the new items haven't rendered yet. It adds one to a counter in the summary's own state. React renders state set in the same handler (or the same continuation after an `await`) together, so the page's new items arrive in that same render, and an effect keyed to the counter moves focus with them: to the heading with two or more items, to the field with one, or nowhere with none.
-- **Appearing**, when the items stop being empty, files the same request. It can't move focus at once either: a field rendered together with the summary may not have its `id` yet. Base UI gives a field its `id` one render after its first, and RatingSlider in a layout effect, so the request's render, which comes after theirs, is the first that can find it. Any other change to the items moves nothing by itself, so a page that rebuilds them as someone types can't pull focus away. `focusOnAppear={false}` turns appearing off, for docs and demos like this page's.
+- **Appearing**, when the items stop being empty, files the same request. It can't move focus at once either: a field rendered together with the summary may not have its `id` yet. Base UI gives a field its `id` one render after its first, and RatingSlider in a layout effect, so the request's render, which comes after theirs, is the first that can find it. Any other change to the items moves nothing by itself, so a page that rebuilds them as someone types can't pull focus away. `focusOnAppear={false}` turns appearing off, for a summary shown without a submit, such as in docs. (This page's demo doesn't need it: its summary only appears once you send the form.)
 
 <Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummary" />
 
 One more case: when the summary disappears while focus is inside it (two errors down to one, with no `focus()` call, as when a server re-checks the form), the one field left takes focus, so focus doesn't drop to the page. It works the way Rating hands focus back to its stars when Clear disappears: `onFocus` and `onBlur` on the box keep a flag, and React sends no blur for an element it removes, so the flag still says "had focus" when the layout effect checks it.
 
-## 5. What a link does
+## What a link does
 
 A browser's own jump to `#email` puts the field at the very top of the window, which hides its label, its description, and its error, all of which sit above it. So a plain click, or Enter, on a link calls `focusField` instead. A click with Cmd, Ctrl, Shift, or Alt (a new tab, a new window) stays the browser's. If nothing on the page has the item's `id`, a development warning says so and the browser's jump goes ahead.
 
@@ -91,7 +164,91 @@ A text field's `id` is on its input, which takes focus as it is. A Checkbox's or
 
 A disabled field is scrolled to but not focused: it can't be fixed, so it shouldn't have an error.
 
-## 6. The CSS
+## Functions
+
+Every function ErrorSummary's code calls: the ones in `ErrorSummary.tsx`, the ones declared inside the component, the ones it borrows from `src/internal/`, and React's. Where the page already explains one, its entry links there.
+
+### In `ErrorSummary.tsx`
+
+#### `ErrorSummary`
+
+The component itself, in [Moving focus](#moving-focus).
+
+#### `focusItem`
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="focusItem" />
+
+Focuses the field one item is about: it finds the element with the item's `id` and hands it to `focusField`. If nothing on the page has that `id`, it does nothing. The component calls it when there's one item, and when the summary disappears with focus inside it.
+
+### Inside the component
+
+These are declared inside `ErrorSummary`, so they can read its props and refs. Two more are written straight into the code, with no name: the one `useImperativeHandle` builds the handle with, whose `focus` adds one to the request counter, and each link's `onClick`, which calls `handleLinkClick` with the link's item's `id`.
+
+#### `moveFocus`
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummary > moveFocus" />
+
+Where focus goes for a set of items: with two or more, `scrollThenFocus` scrolls the whole box into view and focuses the heading; with one, `focusItem` focuses that field; with none, nothing moves. The effect keyed to the request counter calls it with that render's items.
+
+#### `handleFocus`
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummary > handleFocus" />
+
+#### `handleBlur`
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummary > handleBlur" />
+
+The box's `onFocus` and `onBlur`, which keep the flag that says focus is inside it. Focus events bubble in React, so focusing the heading or a link inside sets it. A blur only clears it when focus leaves the box (`relatedTarget`, where focus is going, is outside it), not when it moves from one link to the next. Each also calls the page's own handler, if it passed one.
+
+#### `handleLinkClick`
+
+<Code file="components/ErrorSummary/ErrorSummary.tsx" name="ErrorSummary > handleLinkClick" />
+
+A click on a link, or Enter on it, which browsers send as a click. [What a link does](#what-a-link-does) explains it: a click the page already handled, or one with another mouse button or a modifier key, is left alone; an `id` nothing has warns, and the browser's jump goes ahead; anything else goes to `focusField`.
+
+### From `src/internal`
+
+Both are in `focusField.ts`. ErrorSummary is the only component that uses them so far, and neither is exported from the package.
+
+#### `focusField`
+
+Scrolls a field's label, description, and error into view and focuses its control. Its code is in [What a link does](#what-a-link-does).
+
+#### `scrollThenFocus`
+
+Scrolls one element to the top of the view, then focuses another without scrolling again. `focusField` uses it for a field, and `moveFocus` for the summary's box and heading. Its code is in [What a link does](#what-a-link-does).
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What ErrorSummary uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the box's class, <code>error-summary</code>, with yours.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>An item with no message or no <code>id</code>, an empty heading, and a link whose <code>id</code> nothing on the page has.</td></tr>
+    <tr><td>[`ErrorIcon`](?path=/docs/components-shared-pieces--how-it-works#erroricon)</td><td>The warning triangle in the heading, the same one every form control's error shows.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What ErrorSummary uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useState</code></td><td>A value the component remembers between renders, and a function that changes it and draws the component again.</td><td>The focus request counter.</td></tr>
+    <tr><td><code>useRef</code></td><td>A box that keeps a value between renders without drawing again when it changes, often an element.</td><td>The box and the heading, and three flags: whether it had items, whether it showed, and whether focus is inside it.</td></tr>
+    <tr><td><code>useImperativeHandle</code></td><td>Sets what a parent's <code>ref</code> gets, in place of an element.</td><td>The handle with <code>focus()</code>.</td></tr>
+    <tr><td><code>useEffect</code></td><td>Runs code after React has drawn the component.</td><td>Moving focus when a request comes in, and filing a request when the summary appears.</td></tr>
+    <tr><td><code>useLayoutEffect</code></td><td>Like <code>useEffect</code>, but runs before the browser paints the change.</td><td>Handing focus to the one field left when the summary disappears with focus inside it.</td></tr>
+  </tbody>
+</table>
+
+## The CSS
 
 <Code file="components/ErrorSummary/error-summary.css" name=".error-summary" />
 
