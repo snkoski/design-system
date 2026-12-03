@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { expect, fn, waitFor } from "storybook/test";
@@ -29,9 +29,25 @@ function pointing(icon: Element) {
 
 const SALARY = "The range is $120,000 to $140,000 a year, set by the hiring team before the role was posted.";
 
+/**
+ * Centers the story side to side but keeps it at the top of the canvas, so opening a panel grows the page downward and
+ * the buttons stay put. AllThemes fills the screen, so it's left as it is.
+ */
+const topCentered: Decorator = (Story, { parameters }) =>
+  parameters.layout === "fullscreen" ? (
+    <Story />
+  ) : (
+    <div className="flex justify-center pt-8">
+      <Story />
+    </div>
+  );
+
 const meta = {
   title: "Components/Collapsible",
   component: Collapsible,
+  // Padded rather than centered, which would grow an opening panel upward too: topCentered centers it side to side
+  parameters: { layout: "padded" },
+  decorators: [topCentered],
   args: {
     label: "Show salary details",
     children: SALARY,

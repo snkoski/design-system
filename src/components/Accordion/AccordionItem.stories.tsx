@@ -17,10 +17,25 @@ const inAccordion: Decorator = (Story, { parameters }) =>
 
 const REMOTE = "Yes, from anywhere in North or South America, with a week together each quarter.";
 
+/**
+ * Centers the story side to side but keeps it at the top of the canvas, so opening a panel grows the page downward and
+ * the buttons stay put. AllThemes fills the screen, so it's left as it is.
+ */
+const topCentered: Decorator = (Story, { parameters }) =>
+  parameters.layout === "fullscreen" ? (
+    <Story />
+  ) : (
+    <div className="flex justify-center pt-8">
+      <Story />
+    </div>
+  );
+
 const meta = {
   title: "Components/Accordion item",
   component: AccordionItem,
-  decorators: [inAccordion],
+  // Padded rather than centered, which would grow an opening panel upward too: topCentered centers it side to side
+  parameters: { layout: "padded" },
+  decorators: [inAccordion, topCentered],
   args: {
     title: "Is the role remote?",
     children: REMOTE,
