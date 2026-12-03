@@ -231,6 +231,11 @@
       "id": "cards",
       "name": "Cards",
       "group": "components"
+    },
+    {
+      "id": "disclosures",
+      "name": "Collapsible sections and accordions",
+      "group": "components"
     }
   ],
   "systems": [
@@ -3128,6 +3133,103 @@
       "topics": [
         "cards"
       ]
+    },
+    {
+      "title": "Disclosure controls",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/disclosure-controls",
+      "system": "apple",
+      "topics": [
+        "disclosures"
+      ],
+      "note": "A disclosure triangle points in from the leading edge when closed and down when open; label it with what it reveals."
+    },
+    {
+      "title": "Details",
+      "url": "https://primer.style/product/components/details/",
+      "system": "primer",
+      "topics": [
+        "disclosures"
+      ],
+      "note": "Native details and summary; use sparingly, never for critical instructions."
+    },
+    {
+      "title": "Progressive disclosure",
+      "url": "https://primer.style/product/ui-patterns/progressive-disclosure/",
+      "system": "primer",
+      "topics": [
+        "disclosures"
+      ]
+    },
+    {
+      "title": "Accordion usage",
+      "url": "https://carbondesignsystem.com/components/accordion/usage/",
+      "system": "carbon",
+      "topics": [
+        "disclosures"
+      ],
+      "note": "Several open at once, a chevron at the end, and not for content people will read in full."
+    },
+    {
+      "title": "Accordion accessibility",
+      "url": "https://carbondesignsystem.com/components/accordion/accessibility/",
+      "system": "carbon",
+      "topics": [
+        "disclosures"
+      ]
+    },
+    {
+      "title": "Accordion",
+      "url": "https://fluent2.microsoft.design/components/web/react/core/accordion/usage",
+      "system": "fluent",
+      "topics": [
+        "disclosures"
+      ],
+      "note": "Never put information required for the current task inside an accordion."
+    },
+    {
+      "title": "Collapsible (archived docs source)",
+      "url": "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/utilities/collapsible.mdx",
+      "system": "polaris",
+      "topics": [
+        "disclosures"
+      ],
+      "note": "For lower-priority information, never errors."
+    },
+    {
+      "title": "Accordion",
+      "url": "https://design-system.service.gov.uk/components/accordion/",
+      "system": "govuk",
+      "topics": [
+        "disclosures"
+      ],
+      "note": "Only with evidence it helps; never for content all users need. Closed sections stay findable with find-in-page."
+    },
+    {
+      "title": "Details",
+      "url": "https://design-system.service.gov.uk/components/details/",
+      "system": "govuk",
+      "topics": [
+        "disclosures"
+      ],
+      "note": "For one or two short, less important pieces of content."
+    },
+    {
+      "title": "Accordion",
+      "url": "https://designsystem.digital.gov/components/accordion/",
+      "system": "uswds",
+      "topics": [
+        "disclosures"
+      ],
+      "note": "One open by default; make the whole header selectable."
+    },
+    {
+      "title": "Accordion pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/",
+      "topics": [
+        "disclosures",
+        "aria-patterns"
+      ],
+      "note": "A button alone in a heading; Tab, Enter, and Space. The optional arrow keys were removed in 2026."
     }
   ]
 }

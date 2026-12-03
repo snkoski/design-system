@@ -1,0 +1,111 @@
+/* What Collapsible and Accordion draw the same way: a button with a chevron, and a panel under it that opens and
+   closes. Each component's own CSS keeps what's different (the trigger's height and width, the panel's height
+   variable, the content box) and comes after this file, so at equal specificity it wins. */
+@layer components {
+  /* The button. The browser's own button look is reset, for pages with no CSS reset. Its padding counts its 1px
+     transparent edge, so edge and padding together are a whole space token. */
+  .disclosure__trigger {
+    display: flex;
+    align-items: flex-start; /* a label that wraps keeps the chevron on its first line */
+    gap: var(--space-2);
+    box-sizing: border-box;
+    margin: 0;
+    padding-inline: calc(var(--space-2) - var(--border-thin));
+    border: var(--border-thin) solid transparent; /* an outline in forced colors, where fills disappear */
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: var(--leading-control);
+    text-align: start;
+    appearance: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .disclosure__trigger:hover {
+    background-color: var(--surface-hover);
+  }
+
+  .disclosure__trigger:active {
+    background-color: var(--track-hover);
+  }
+
+  .disclosure__trigger:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* The chevron: a box one line tall, so the icon centers on the first line of the words. It points to the inline end
+     while closed and turns to point down when open. Opening turns it over --duration-base; closing, an exit, over
+     --duration-fast with --ease-in. The turn shows the state, like a switch's thumb, so reduced motion keeps it. */
+  .disclosure__icon {
+    flex: none;
+    inline-size: var(--icon-md);
+    block-size: 1lh;
+    stroke-width: var(--icon-stroke);
+    transform: rotate(0deg);
+    transition: transform var(--duration-fast) var(--ease-in);
+  }
+  .disclosure__trigger[aria-expanded="true"] > .disclosure__icon {
+    transform: rotate(90deg);
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* Right to left, the chevron is mirrored to point left while closed, and turns the other way to point down. Both
+     ends list the same functions, so it turns smoothly rather than flipping. */
+  .disclosure__icon:dir(rtl) {
+    transform: rotate(0deg) scaleX(-1);
+  }
+  .disclosure__trigger[aria-expanded="true"] > .disclosure__icon:dir(rtl) {
+    transform: rotate(-90deg) scaleX(-1);
+  }
+
+  .disclosure__label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The panel. Its height opens and closes from Base UI's measured height (each component names the variable), an
+     exception to "never animate height", for now (docs/revisit.md). It clips while it moves, with a margin so a focus
+     ring near the content's edge isn't cut off, and while it shows it's a flow root, so the content's margins stay inside
+     the height that moves. Closing is an exit: faster, with --ease-in. Base UI skips the transition for find-in-page. */
+  .disclosure__panel {
+    overflow: clip;
+    overflow-clip-margin: calc(var(--focus-width) + var(--focus-offset));
+    transition: height var(--duration-base) var(--ease-out);
+  }
+  .disclosure__panel[data-starting-style],
+  .disclosure__panel[data-ending-style] {
+    height: 0;
+  }
+  .disclosure__panel[data-ending-style] {
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-in);
+  }
+
+  /* The flow root only while the panel shows. A closed panel is hidden="until-found", which the browser hides while
+     keeping it searchable; a browser that doesn't know until-found, and the server HTML before JavaScript runs, have a
+     plain hidden instead. Either way the browser's own rule for [hidden] must win, so no display is set on it. */
+  .disclosure__panel:not([hidden]) {
+    display: flow-root;
+  }
+
+  /* Windows Contrast themes: fills are replaced, so the button shows as an outlined box in the button text color, and
+     its edge, words, and chevron turn the highlight color on hover and press. */
+  @media (forced-colors: active) {
+    .disclosure__trigger {
+      border-color: ButtonText;
+      color: ButtonText;
+    }
+    .disclosure__trigger:hover,
+    .disclosure__trigger:active {
+      border-color: Highlight;
+      color: Highlight;
+    }
+  }
+}

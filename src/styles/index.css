@@ -7,6 +7,7 @@
 @import "@/internal/field.css";
 @import "@/internal/text-field.css";
 @import "@/internal/inset-button.css";
+@import "@/internal/disclosure.css";
 @import "@/internal/calendar.css";
 @import "@/internal/choice.css";
 @import "@/internal/choice-group.css";
@@ -39,3 +40,4 @@
 @import "@/components/Progress/progress.css";
 @import "@/components/ErrorSummary/error-summary.css";
 @import "@/components/Card/card.css";
+@import "@/components/Collapsible/collapsible.css";
