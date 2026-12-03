@@ -63,6 +63,7 @@ Design system links appear twice on purpose: once by system, to see everything o
   - [Ratings](#ratings)
   - [Error summaries](#error-summaries)
   - [Cards](#cards)
+  - [Collapsible sections and accordions](#collapsible-sections-and-accordions)
 
 ## Choosing and building colors
 
@@ -121,6 +122,7 @@ How each kind of component should work with a keyboard and screen reader. Read t
 - [Meter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/meter/)
 - [Rating radio group example](https://www.w3.org/WAI/ARIA/apg/patterns/radio/examples/radio-rating/)
 - [Rating slider example](https://www.w3.org/WAI/ARIA/apg/patterns/slider/examples/slider-rating/)
+- [Accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/): A button alone in a heading; Tab, Enter, and Space. The optional arrow keys were removed in 2026.
 
 ## Design systems, by system
 
@@ -158,6 +160,7 @@ Everything we read from each system, grouped by topic.
 - **Chips:** [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) (switches, plus checkboxes and radio buttons in its macOS section)
 - **Ratings:** [Rating indicators](https://developer.apple.com/design/human-interface-guidelines/rating-indicators)
 - **Cards:** [Boxes](https://developer.apple.com/design/human-interface-guidelines/boxes)
+- **Collapsible sections and accordions:** [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls) (A disclosure triangle points in from the leading edge when closed and down when open; label it with what it reveals)
 
 ### Material Design 3 (Google)
 
@@ -215,6 +218,7 @@ Everything we read from each system, grouped by topic.
 - **Tags:** [Token](https://primer.style/product/components/token/)
 - **Error summaries:** [Forms](https://primer.style/product/ui-patterns/forms/) and [Banner accessibility](https://primer.style/product/components/banner/accessibility/) (moving focus to an error banner after a form is checked)
 - **Cards:** [Card](https://primer.style/product/components/card/)
+- **Collapsible sections and accordions:** [Details](https://primer.style/product/components/details/) (native details and summary; use sparingly, never for critical instructions) and [Progressive disclosure](https://primer.style/product/ui-patterns/progressive-disclosure/)
 
 ### Atlassian Design System
 
@@ -277,6 +281,7 @@ Everything we read from each system, grouped by topic.
 - **Chips:** [Tag](https://carbondesignsystem.com/components/tag/usage/) (twelve colors, under 20 characters, and long text cut off with a tooltip) and [Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
 - **Tags:** [Tag](https://carbondesignsystem.com/components/tag/usage/) (twelve colors, under 20 characters, and long text cut off with a tooltip) and [Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
 - **Cards:** [Tile](https://carbondesignsystem.com/components/tile/usage/)
+- **Collapsible sections and accordions:** [Accordion usage](https://carbondesignsystem.com/components/accordion/usage/) (several open at once, a chevron at the end, and not for content people will read in full) and [Accordion accessibility](https://carbondesignsystem.com/components/accordion/accessibility/)
 
 ### Microsoft Fluent 2
 
@@ -310,6 +315,7 @@ Everything we read from each system, grouped by topic.
 - **Ratings:** [Rating](https://fluent2.microsoft.design/components/web/react/core/rating/usage)
 - **Error summaries:** [MessageBar usage](https://fluent2.microsoft.design/components/web/react/core/messagebar/usage) (focus moves to an error bar at the top of the form; it doesn't list each field)
 - **Cards:** [Card](https://fluent2.microsoft.design/components/web/react/core/card/usage)
+- **Collapsible sections and accordions:** [Accordion](https://fluent2.microsoft.design/components/web/react/core/accordion/usage) (never put information required for the current task inside an accordion)
 
 ### Shopify Polaris
 
@@ -340,6 +346,7 @@ Everything we read from each system, grouped by topic.
 - **Tags:** [Tag (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/selection-and-input/tag.mdx) (A remove button named for its tag; the app moves focus to the next element after a removal)
 - **Error summaries:** [Banner (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/feedback-indicators/banner.mdx) (A critical banner at the top of a long or complex form, focused on submit)
 - **Cards:** [Card (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/layout-and-structure/card.mdx)
+- **Collapsible sections and accordions:** [Collapsible (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/utilities/collapsible.mdx) (for lower-priority information, never errors)
 
 ### GOV.UK Design System
 
@@ -365,6 +372,7 @@ Everything we read from each system, grouped by topic.
 - **Tags:** [Tag](https://design-system.service.gov.uk/components/tag/) (never a link or button; made lighter because tags were mistaken for buttons)
 - **Error summaries:** [Error summary](https://design-system.service.gov.uk/components/error-summary/) and [Recover from validation errors](https://design-system.service.gov.uk/patterns/validation/) (show the error summary and move focus to it; add "Error: " to the page title)
 - **Cards:** [Summary list (summary cards)](https://design-system.service.gov.uk/components/summary-list/)
+- **Collapsible sections and accordions:** [Accordion](https://design-system.service.gov.uk/components/accordion/) (only with evidence it helps; never for content all users need. Closed sections stay findable with find-in-page) and [Details](https://design-system.service.gov.uk/components/details/) (for one or two short, less important pieces of content)
 
 ### U.S. Web Design System
 
@@ -392,6 +400,7 @@ Everything we read from each system, grouped by topic.
 - **Chips:** [Checkbox](https://designsystem.digital.gov/components/checkbox/) and [Tag](https://designsystem.digital.gov/components/tag/) (static, and announced with a live region when loaded after the page)
 - **Tags:** [Tag](https://designsystem.digital.gov/components/tag/) (static, and announced with a live region when loaded after the page)
 - **Cards:** [Card](https://designsystem.digital.gov/components/card/)
+- **Collapsible sections and accordions:** [Accordion](https://designsystem.digital.gov/components/accordion/) (one open by default; make the whole header selectable)
 
 ## Design systems, by topic
 
@@ -748,3 +757,13 @@ Each system's page for the same kind of component. The names differ: Atlassian's
 - **Shopify Polaris:** [Card (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/layout-and-structure/card.mdx)
 - **GOV.UK Design System:** [Summary list (summary cards)](https://design-system.service.gov.uk/components/summary-list/)
 - **U.S. Web Design System:** [Card](https://designsystem.digital.gov/components/card/)
+
+### Collapsible sections and accordions
+
+- **Apple Human Interface Guidelines:** [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls) (A disclosure triangle points in from the leading edge when closed and down when open; label it with what it reveals)
+- **GitHub Primer:** [Details](https://primer.style/product/components/details/) (native details and summary; use sparingly, never for critical instructions) and [Progressive disclosure](https://primer.style/product/ui-patterns/progressive-disclosure/)
+- **IBM Carbon:** [Accordion usage](https://carbondesignsystem.com/components/accordion/usage/) (several open at once, a chevron at the end, and not for content people will read in full) and [Accordion accessibility](https://carbondesignsystem.com/components/accordion/accessibility/)
+- **Microsoft Fluent 2:** [Accordion](https://fluent2.microsoft.design/components/web/react/core/accordion/usage) (never put information required for the current task inside an accordion)
+- **Shopify Polaris:** [Collapsible (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/utilities/collapsible.mdx) (for lower-priority information, never errors)
+- **GOV.UK Design System:** [Accordion](https://design-system.service.gov.uk/components/accordion/) (only with evidence it helps; never for content all users need. Closed sections stay findable with find-in-page) and [Details](https://design-system.service.gov.uk/components/details/) (for one or two short, less important pieces of content)
+- **U.S. Web Design System:** [Accordion](https://designsystem.digital.gov/components/accordion/) (one open by default; make the whole header selectable)
