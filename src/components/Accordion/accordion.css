@@ -1,0 +1,58 @@
+/* Accordion and AccordionItem: what's their own beside the shared disclosure.css. Full-width rows between hairlines,
+   each title a real heading. No box around the whole accordion: put it in a Card for that. Where it sits is the
+   layout's job: use Tailwind in the markup. */
+@layer components {
+  /* The lines: one above the first section and one below each. A page's Tailwind class can override either. */
+  .accordion {
+    min-inline-size: 0;
+    border-block-start: var(--border-thin) solid var(--border);
+  }
+
+  .accordion__item {
+    border-block-end: var(--border-thin) solid var(--border);
+  }
+
+  /* The heading only holds the button: the browser's heading margin, size, and weight are reset, so every level looks
+     the same, for pages with no CSS reset. */
+  .accordion__heading {
+    margin: 0;
+    font: inherit;
+  }
+
+  /* The whole row is the button. With a mouse it's 40px tall: a 24px line and space-2 above and below (edge included).
+     On touch the padding grows to make it target-min (44px), so the words stay centered in the taller box. */
+  .accordion__trigger {
+    inline-size: 100%;
+    padding-block: max(
+      calc(var(--space-2) - var(--border-thin)),
+      calc((var(--target-min) - 1lh) / 2 - var(--border-thin))
+    );
+  }
+
+  .accordion__panel {
+    height: var(--accordion-panel-height, auto);
+  }
+
+  /* The content lines up with the title's words, after the chevron, with space-4 before the next line. The trigger's
+     own padding is the space above. */
+  .accordion__content {
+    padding-inline-start: calc(var(--space-2) + var(--icon-md) + var(--space-2));
+    padding-inline-end: var(--space-2);
+    padding-block-end: var(--space-4);
+  }
+
+  /* Hot dog mode: the lines become the theme's bold ink. Nothing presses. */
+  [data-theme="hotdog"] .accordion {
+    border-block-start: var(--border-thick) solid var(--ink);
+  }
+  [data-theme="hotdog"] .accordion__item {
+    border-block-end: var(--border-thick) solid var(--ink);
+  }
+
+  @media (forced-colors: active) {
+    .accordion,
+    .accordion__item {
+      border-color: CanvasText;
+    }
+  }
+}
