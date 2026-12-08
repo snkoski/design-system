@@ -99,7 +99,8 @@ export function TagList({ children, emptyFocusRef, className, ref, ...rest }: Ta
     list.focus();
   }, []);
 
-  // Subscribed in a layout effect, so a play function's first key press in a built Storybook isn't missed
+  // Subscribed in a layout effect, so the list is listening from the moment it's on the page. A passive effect runs a
+  // moment later, and a tag removed before then would drop focus to <body>.
   useLayoutEffect(() => {
     const list = own.current;
     if (!list) return;
