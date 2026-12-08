@@ -34,9 +34,9 @@ When people pick from a set of options, how many there are and whether they need
 ## ChipGroup
 
 - **Chips are checkboxes**, drawn as pills that wrap into rows. Screen readers announce each one as a checkbox, each is a Tab stop, and Space chooses it. Each chosen chip submits its value with the form.
-- **Use them for many short options**: about six to thirty, each one to three words, like skills, tags, or filters. For a few options, or labels that need a second line or a description, use a `CheckboxGroup`.
+- **Use them for many short options**: about six to thirty, each one to three words, like skills or filters. For a few options, or labels that need a second line or a description, use a `CheckboxGroup`.
 - **Keep labels short.** A label that wraps still works, but a row of short chips is what makes them quick to scan.
 - **Order them** the way people expect. Use alphabetical order only when there's no natural one, as for a list of skills.
 - **When at least one is needed**, say "(required)" in the group's label, check the value when the form is sent, and set `invalid` and `error`.
 - **Not for actions.** A chip chooses something; a button does something. Don't use a chip to open a dialog, run a search, or delete anything.
-- **Not for values people add and remove**, like the recipients of an email. That's a tag (not built yet).
+- **Not for values people add and remove**, like the recipients of an email. That's a tag (see **Choosing a tag**).

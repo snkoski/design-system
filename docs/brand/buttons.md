@@ -25,7 +25,7 @@ Pick a variant by how much attention the action deserves, not by how it looks. M
 ## Size
 
 - `md` is the default and the right choice almost everywhere.
-- `sm` is for dense places: toolbars, table rows, and tags. It still gets a full `target-min` hit area.
+- `sm` is for dense places: toolbars and table rows. It still gets a full `target-min` hit area.
 - `lg` is for a hero call to action, once per page at most.
 
 ## Shape

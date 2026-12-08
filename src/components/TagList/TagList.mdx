@@ -1,0 +1,7 @@
+import { Markdown, Meta } from "@storybook/addon-docs/blocks";
+import * as TagListStories from "./TagList.stories";
+import text from "@docs/brand/tags.md?raw";
+
+<Meta of={TagListStories} name="Choosing a tag" />
+
+<Markdown>{text}</Markdown>
