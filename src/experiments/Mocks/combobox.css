@@ -1,0 +1,126 @@
+/* Combobox's draft looks. The field is drawn with the real text field and Input classes (text-field, input__box,
+   text-field__control, input__control) and its buttons with inset-button, as NumberField's and DatePicker's are; the
+   open list is list-popup.css, shared with Menu and Select. */
+
+/* Room at the end of the input for one or two square buttons */
+.mock-combobox__input[data-buttons="1"] {
+  padding-inline-end: var(--control-md);
+}
+
+.mock-combobox__input[data-buttons="2"] {
+  padding-inline-end: calc(2 * var(--control-md));
+}
+
+/* The buttons sit over the end of the field, each as tall as it and square */
+.mock-combobox__button {
+  position: absolute;
+  inset-block-start: 0;
+  width: var(--control-md);
+  height: var(--control-md);
+}
+
+.mock-combobox__button[data-slot="trigger"] {
+  inset-inline-end: 0;
+}
+
+.mock-combobox__button[data-slot="clear"] {
+  inset-inline-end: var(--control-md);
+}
+
+/* Options B and C: the chosen items sit in the field, before the words being typed. The field is a box drawn with
+   the text field's edge, and the input inside it has none. */
+.mock-combobox__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-md);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-1) var(--control-md);
+  cursor: text;
+}
+
+.mock-combobox__chips-input {
+  flex: 1 1 4rem;
+  min-width: 4rem;
+  height: calc(var(--control-md) - 2 * var(--space-1) - 2 * var(--border-thick));
+  margin: 0;
+  padding: 0 var(--space-2);
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+
+.mock-combobox__chips-input:focus-visible {
+  outline: none; /* focus ring moved to: the field around it, .mock-combobox__chips:has(:focus-visible) */
+}
+
+.mock-combobox__chips:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* A chosen item: Tag's gray pill, with a round × at its end */
+.mock-combobox__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-2) var(--space-1);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--track);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: var(--leading-control);
+}
+
+.mock-combobox__chip-remove {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1lh;
+  height: 1lh;
+  margin: 0;
+  padding: 0;
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-full);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mock-combobox__chip-remove::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--target-min);
+  height: var(--target-min);
+  transform: translate(-50%, -50%);
+}
+
+.mock-combobox__chip-remove:hover {
+  background: var(--track-hover);
+}
+
+.mock-combobox__chip-remove:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.mock-combobox__chip-remove svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  stroke-width: var(--icon-stroke-bold);
+}
+
+[data-theme="hotdog"] .mock-combobox__chip {
+  border: var(--border-thick) solid var(--ink);
+}
+
+/* Option D: a phone */
+.mock-combobox-phone {
+  width: 20rem;
+  max-width: 100%;
+}

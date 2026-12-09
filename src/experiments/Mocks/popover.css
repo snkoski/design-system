@@ -1,0 +1,140 @@
+/* Draft looks for Popover: the box is DatePicker's popup look. Nothing here is a component. */
+
+/* The trigger with its popover under it, in the page flow */
+.mock-popover-stage {
+  --mock-popover-arrow: var(--space-4);
+  --mock-popover-edge: var(--border-thin);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 16rem;
+}
+
+[data-theme="hotdog"] .mock-popover-stage {
+  --mock-popover-edge: var(--border-thick);
+}
+
+/* Option C: a phone-width page, with the trigger at the end of a bar */
+.mock-popover-stage[data-phone] {
+  box-sizing: border-box;
+  width: 20rem;
+  max-width: 100%;
+  padding: var(--space-4);
+  border: var(--border-thin) dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.mock-popover-stage[data-align="end"] {
+  align-items: flex-end;
+}
+
+.mock-popover-stage__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-self: stretch;
+}
+
+.mock-popover-stage__heading {
+  font-size: var(--text-heading-sm);
+  font-weight: 600;
+}
+
+.mock-popover {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-width: 14rem;
+  max-width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: var(--mock-popover-edge, var(--border-thin)) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+}
+
+[data-theme="hotdog"] .mock-popover {
+  border-color: var(--ink);
+}
+
+/* Option C: as wide as the screen allows, less a small gap on each side */
+.mock-popover-stage[data-phone] .mock-popover {
+  width: 100%;
+}
+
+/* Option B: room for the arrow between the trigger and the box */
+.mock-popover-stage:has(.mock-popover[data-arrow]) {
+  gap: calc(var(--space-2) + var(--mock-popover-arrow) / 2);
+}
+
+/* A square turned 45 degrees, half over the box's top edge, pointing at the middle of the Filter trigger (3.5rem in
+   from its start). Its fill covers the box's edge where they meet. No shadow: a hard shadow belongs to the box. */
+.mock-popover__arrow {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--mock-popover-edge) - var(--mock-popover-arrow) / 2);
+  inset-inline-start: calc(var(--space-12) + var(--space-2) - var(--mock-popover-arrow) / 2);
+  width: var(--mock-popover-arrow);
+  height: var(--mock-popover-arrow);
+  border-block-start: var(--mock-popover-edge) solid var(--border);
+  border-inline-start: var(--mock-popover-edge) solid var(--border);
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+[data-theme="hotdog"] .mock-popover__arrow {
+  border-color: var(--ink);
+}
+
+.mock-popover__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.mock-popover__title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.mock-popover__close {
+  flex: none;
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+.mock-popover__options {
+  display: grid;
+}
+
+/* Option D: a phone, where the filters come up from the bottom as a sheet */
+.mock-dialog-stage.mock-popover-sheet-stage {
+  width: 20rem;
+  max-width: 100%;
+  min-height: 28rem;
+  padding: 0;
+  border: var(--border-thin) solid var(--border-strong);
+}
+
+.mock-popover.mock-popover-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  min-width: 0;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  border: none;
+  border-block-start: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-lg);
+}
+
+[data-theme="hotdog"] .mock-popover.mock-popover-sheet {
+  border-block-start: var(--border-thick) solid var(--ink);
+}

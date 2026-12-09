@@ -1,0 +1,408 @@
+/* Draft looks for AppShell. Nothing here is a component. */
+
+/* One option per row, so the desktop page is as wide as it can be, with the phone beside it */
+.mock-app-shell-wide .compare-options {
+  grid-template-columns: 100%;
+}
+
+.mock-app-shell-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+  width: 100%;
+}
+
+/* ---------- The frame: a small page ---------- */
+
+.mock-app-shell {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border: var(--border-thin) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.mock-app-shell[data-screen="desktop"] {
+  flex: 1 1 36rem;
+  height: 28rem;
+  grid-template-columns: 13rem 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "top top"
+    "nav main";
+}
+
+.mock-app-shell[data-layout="sidebar"] {
+  grid-template-areas:
+    "nav top"
+    "nav main";
+}
+
+.mock-app-shell[data-layout="rail"] {
+  grid-template-columns: auto 1fr;
+}
+
+.mock-app-shell[data-screen="phone"] {
+  flex: none;
+  width: 20rem;
+  max-width: 100%;
+  height: 34rem;
+  grid-template-columns: 100%;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "top"
+    "main";
+}
+
+/* ---------- Top bar ---------- */
+
+.mock-app-shell__top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-lg);
+  padding-inline: var(--space-3);
+  border-block-end: var(--border-thin) solid var(--border);
+  background: var(--surface);
+}
+
+.mock-app-shell__name {
+  margin-inline-end: auto;
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.mock-app-shell__spacer {
+  flex: 1 1 auto;
+}
+
+/* A stand-in for the bar's contents behind an open drawer */
+.mock-app-shell__ghost {
+  width: 40%;
+  height: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--track);
+}
+
+/* ---------- Side navigation ---------- */
+
+.mock-app-shell__nav {
+  grid-area: nav;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-3);
+  overflow: hidden;
+  border-inline-end: var(--border-thin) solid var(--border);
+  background: var(--surface);
+}
+
+.mock-app-shell__nav[data-rail] {
+  padding: var(--space-2);
+}
+
+.mock-app-shell__nav-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-sm);
+  padding-inline-start: var(--space-2);
+}
+
+.mock-app-shell__list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mock-app-shell__sub {
+  margin-block-start: var(--space-1);
+  padding-inline-start: var(--space-6);
+}
+
+.mock-app-shell__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-sm);
+  padding-inline: var(--space-2);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mock-app-shell__link:hover {
+  background: var(--surface-hover);
+}
+
+.mock-app-shell__link:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.mock-app-shell__link > svg {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.mock-app-shell__nav[data-rail] .mock-app-shell__link {
+  justify-content: center;
+  width: var(--control-md);
+  min-height: var(--control-md);
+  padding: 0;
+}
+
+.mock-app-shell__chevron {
+  margin-inline-start: auto;
+}
+
+/* Current page, option A and C: bold, on a fill, with a bar at the start edge */
+[data-current="fill"] .mock-app-shell__link[aria-current="page"] {
+  border-inline-start: var(--border-thick) solid var(--ink);
+  background: var(--surface-hover);
+  font-weight: 600;
+}
+
+/* Current page, option B: bold and underlined, as building.md's example */
+[data-current="underline"] .mock-app-shell__link[aria-current="page"] {
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+/* ---------- The account ---------- */
+
+.mock-app-shell__foot {
+  margin-block-start: auto;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-thin) solid var(--border);
+}
+
+.mock-app-shell__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mock-app-shell__user:hover {
+  background: var(--surface-hover);
+}
+
+.mock-app-shell__user:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.mock-app-shell__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-full);
+  background: var(--track);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.mock-app-shell__who {
+  display: grid;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.mock-app-shell__email {
+  overflow-wrap: anywhere;
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+/* ---------- Main area ---------- */
+
+.mock-app-shell__main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-5);
+  overflow: hidden;
+}
+
+[data-screen="phone"] .mock-app-shell__main {
+  padding: var(--space-4);
+}
+
+.mock-app-shell__blocks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+.mock-app-shell__blocks > span {
+  height: 4rem;
+  border-radius: var(--radius-sm);
+  background: var(--track);
+}
+
+.mock-app-shell__blocks > [data-title] {
+  grid-column: 1 / -1;
+  width: 40%;
+  height: var(--space-8);
+}
+
+.mock-app-shell__blocks > [data-wide] {
+  grid-column: 1 / -1;
+  height: 8rem;
+}
+
+[data-screen="phone"] .mock-app-shell__blocks {
+  grid-template-columns: 100%;
+}
+
+[data-screen="phone"] .mock-app-shell__blocks > [data-title] {
+  width: 60%;
+}
+
+.mock-app-shell__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-block-start: auto;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-thin) solid var(--border);
+  color: var(--ink-muted);
+}
+
+.mock-app-shell__footer a {
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* ---------- Phone: the navigation open, as a plain panel ---------- */
+
+.mock-app-shell__drawer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 16rem;
+  padding: var(--space-3);
+  border-inline-end: var(--border-thin) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.mock-app-shell__drawer .mock-app-shell__nav-head .mock-app-shell__name {
+  margin-inline-end: auto;
+}
+
+/* Option C: the navigation fills the screen */
+.mock-app-shell__drawer[data-full] {
+  inset-inline-end: 0;
+  width: auto;
+  border: none;
+  box-shadow: none;
+}
+
+/* ---------- Option D: the app's own CSS, not the component's ---------- */
+
+/* The app sets surface-tint on its wrapper. The bar and navigation draw no fill of their own, and the page sits on
+   the tint as an inset panel. */
+.mock-app-shell[data-brand] {
+  background: var(--surface-tint);
+}
+
+.mock-app-shell[data-brand] .mock-app-shell__top,
+.mock-app-shell[data-brand] .mock-app-shell__nav {
+  border: none;
+  background: transparent;
+}
+
+.mock-app-shell[data-brand] .mock-app-shell__main {
+  margin: 0 var(--space-2) var(--space-2) 0;
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.mock-app-shell[data-brand][data-screen="phone"] .mock-app-shell__main {
+  margin: 0 var(--space-2) var(--space-2);
+}
+
+[data-theme="hotdog"] .mock-app-shell[data-brand] .mock-app-shell__main {
+  border: var(--border-thick) solid var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The skip link, drawn as it shows when it has focus: the first thing in the page */
+.mock-app-shell__skip {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 1;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-thin) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration-line: underline;
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---------- Hot dog ---------- */
+
+[data-theme="hotdog"] .mock-app-shell__top {
+  border-block-end: var(--border-thick) solid var(--ink);
+}
+
+[data-theme="hotdog"] .mock-app-shell__nav {
+  border-inline-end: var(--border-thick) solid var(--ink);
+}
+
+[data-theme="hotdog"] .mock-app-shell__foot {
+  border-block-start: var(--border-thick) solid var(--ink);
+}
+
+[data-theme="hotdog"] .mock-app-shell__drawer:not([data-full]) {
+  border-inline-end: var(--border-thick) solid var(--ink);
+}
+
+/* Option B: the bar over the page gets the hard shadow */
+[data-theme="hotdog"] .mock-app-shell[data-layout="sidebar"] .mock-app-shell__top {
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow-sm);
+}
