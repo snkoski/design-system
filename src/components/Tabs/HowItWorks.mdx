@@ -1,0 +1,419 @@
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import * as TabListStories from "./TabList.stories";
+import * as TabPanelStories from "./TabPanel.stories";
+import * as TabStories from "./Tab.stories";
+import * as TabsStories from "./Tabs.stories";
+import { Code } from "@/how-it-works/Code";
+import { Parts } from "@/how-it-works/components/Tabs";
+import { Contents } from "@/how-it-works/Contents";
+
+<Meta of={TabsStories} name="How it works" />
+
+# How Tabs works
+
+Tabs is a row of tabs above their panels: choosing a tab shows its panel in the same place and hides the others. This page walks through the real code underneath it: what the four parts render, how their props reach Base UI, how the tab row is drawn, and the two things Tabs does that Base UI doesn't: a warning when `defaultValue` matches no tab, and one call per click. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+
+<Contents />
+
+## What it's made of
+
+[Base UI](https://base-ui.com), the library most components are built on, has Tabs, and this is it, styled. Base UI keeps which tab is selected, does each tab's `aria-selected` and `aria-controls` and each panel's `aria-labelledby`, makes the row one Tab stop with the arrow keys moving between tabs, and hides the panels whose tab isn't selected.
+
+<table>
+  <thead>
+    <tr><th>File</th><th>Its job</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Tabs.tsx</code></td><td>The whole: it holds which tab is selected, reports changes, and warns when <code>defaultValue</code> matches no tab.</td></tr>
+    <tr><td><code>TabList.tsx</code></td><td>The row of tabs, named for screen readers, where the arrow keys show each tab's panel as they reach it.</td></tr>
+    <tr><td><code>Tab.tsx</code></td><td>One tab: a button with its label.</td></tr>
+    <tr><td><code>TabPanel.tsx</code></td><td>One panel, kept in the page while hidden.</td></tr>
+    <tr><td><code>tabs.css</code></td><td>The row, its line, the tabs and their underline, the states, hot dog, and forced colors.</td></tr>
+    <tr><td><code>src/internal/warn.ts</code>, <code>useMergedRef.ts</code>, and <code>cx.ts</code></td><td>Development warnings, one ref for the root that also reaches yours, and a helper that joins class names. Not exported.</td></tr>
+    <tr><td><code>index.ts</code></td><td>What the package exports: <code>Tabs</code>, <code>TabList</code>, <code>Tab</code>, and <code>TabPanel</code>, and their props types.</td></tr>
+    <tr><td>The test and stories files</td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr><th>Base UI part</th><th>Renders</th><th>What it provides</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Tabs.Root</code></td><td><code>{"<div>"}</code></td><td>Which tab is selected, controlled by <code>value</code> or starting from <code>defaultValue</code>, and a new one picked by itself when the selected tab is removed or disabled.</td></tr>
+    <tr><td><code>Tabs.List</code></td><td><code>{"<div role=\"tablist\">"}</code></td><td>One Tab stop for the row, on the selected tab; Left, Right, Home, and End; and, with <code>activateOnFocus</code>, selecting each tab the arrows reach.</td></tr>
+    <tr><td><code>Tabs.Tab</code></td><td><code>{"<button type=\"button\" role=\"tab\">"}</code></td><td><code>aria-selected</code>, <code>aria-controls</code>, and <code>aria-disabled</code> for a disabled tab, which stays focusable.</td></tr>
+    <tr><td><code>Tabs.Panel</code></td><td><code>{"<div role=\"tabpanel\">"}</code></td><td>Named by its tab, a Tab stop while shown, and, with <code>keepMounted</code>, kept in the page while hidden, with <code>hidden</code> and <code>inert</code>.</td></tr>
+  </tbody>
+</table>
+
+## Using it in React
+
+Import the four parts from the package: `import { Tabs, TabList, Tab, TabPanel } from "design-system"`. `Tabs` holds a `TabList` with a `Tab` for each section, and a `TabPanel` for each, matched by `value`. The tab list needs a name for screen readers: an `aria-label`, or an `aria-labelledby` pointing at a heading. Start on a tab with `defaultValue`, or control it with `value` and `onValueChange`. A tab's label is its children, and can hold a Badge with a count; `disabled` stops it being chosen. Each part's `className`, `ref`, and other props go on its own element.
+
+The parts can sit anywhere inside `Tabs`: a button at the end of the row goes in a wrapper beside the `TabList`, and the panels can go inside a Card.
+
+Here's real tabs, the JSX that makes them, and the HTML they've rendered right now. They're controlled, so the selected tab shows in the JSX.
+
+<Unstyled>
+  <Parts />
+</Unstyled>
+
+## What it renders
+
+Each element in the HTML above, and why it's there:
+
+<table>
+  <thead>
+    <tr><th>Element</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>{"<div class=\"tabs\">"}</code></td><td>The whole: a plain container. <code>Tabs</code>' <code>className</code>, <code>ref</code>, and other props land here.</td></tr>
+    <tr><td><code>{"<div role=\"tablist\" class=\"tabs__list\">"}</code></td><td>The row, named by its <code>aria-label</code>, so screen readers announce "Application, tab list". It draws the line under the tabs. <code>TabList</code>'s props land here.</td></tr>
+    <tr><td><code>{"<button role=\"tab\" class=\"tabs__tab\">"}</code></td><td>A tab. <code>aria-selected</code> says whether it's the selected one; <code>aria-controls</code> points at its panel; <code>tabindex="0"</code> on the selected tab makes it the row's one Tab stop. A disabled tab has <code>aria-disabled="true"</code>, not the <code>disabled</code> attribute, so the arrow keys can still reach it. <code>Tab</code>'s props land here.</td></tr>
+    <tr><td><code>{"<span class=\"tabs__label\">"}</code></td><td>The label's words and anything beside them, such as a Badge. They name the tab.</td></tr>
+    <tr><td><code>{"<div role=\"tabpanel\" class=\"tabs__panel\">"}</code></td><td>A panel, named by its tab through <code>aria-labelledby</code>. The shown panel has <code>tabindex="0"</code>, so Tab reaches it after the tabs even when nothing inside can take focus. The others stay in the page with <code>hidden</code>, which hides them, and <code>inert</code>, which keeps everything in them out of reach. <code>TabPanel</code>'s props land here.</td></tr>
+  </tbody>
+</table>
+
+## Types
+
+Every type the four parts' code uses: the eleven of their own, one from Base UI, three from React, and the TypeScript syntax that builds them. First, every prop of each part, read from the code and its comments when the page loads. Tabs:
+
+<ArgTypes of={TabsStories} />
+
+The tab list:
+
+<ArgTypes of={TabListStories} />
+
+A tab:
+
+<ArgTypes of={TabStories} />
+
+A panel:
+
+<ArgTypes of={TabPanelStories} />
+
+### `TabsProps`
+
+<Code file="components/Tabs/Tabs.tsx" name="TabsProps" />
+
+Everything `<Tabs>` takes. It starts from `HTMLAttributes<HTMLDivElement>`, every attribute a `<div>` takes, since everything goes to the outer `<div>`. `Omit` takes out the props `OwnProps` declares again (`keyof OwnProps`), `role`, which would change what the container is (it's dropped at runtime too), and `defaultChecked`, which means nothing here. It's exported: `import type { TabsProps } from "design-system"`.
+
+### `OwnProps` in `Tabs.tsx`
+
+<Code file="components/Tabs/Tabs.tsx" name="OwnProps" />
+
+The props `Tabs` declares itself. `value` and `defaultValue` are strings, never `null`: a page never needs to ask for no tab. Tabs can still end up with nothing selected, when a controlled `value` matches no tab or every tab is removed or disabled. `onValueChange` gets a string too; Base UI's `null` is dropped. Not exported.
+
+### `Named`
+
+<Code file="components/Tabs/TabList.tsx" name="Named" />
+
+A union of two shapes: `aria-label` required, or `aria-labelledby` required. A tab list with neither doesn't compile; one with both does, and `aria-labelledby` wins, as in any HTML. Not exported; the same shape as TagList's.
+
+### `OwnProps` in `TabList.tsx`
+
+<Code file="components/Tabs/TabList.tsx" name="OwnProps" />
+
+The row's own props. Not exported.
+
+### `ListLeftOut`
+
+<Code file="components/Tabs/TabList.tsx" name="ListLeftOut" />
+
+The attributes the row leaves out: its name, which `Named` declares, `role`, `aria-orientation`, which would tell screen readers it's vertical and so the wrong keys, and `tabIndex`, which would add a second Tab stop. A union of string literals. Not exported.
+
+### `TabListProps`
+
+<Code file="components/Tabs/TabList.tsx" name="TabListProps" />
+
+Everything `<TabList>` takes: `Named`, `OwnProps`, and every `<div>` attribute less `ListLeftOut`, joined with `&`. It's exported.
+
+### `TabLeftOut`
+
+<Code file="components/Tabs/Tab.tsx" name="TabLeftOut" />
+
+The button attributes a tab leaves out: ones that would name it other than by its label, contradict what Base UI says about it, hide it or take it out of the Tab order, focus it on load, or replace its label. It's exported from the file, for `TabProps`, but not from the package.
+
+### `OwnProps` in `Tab.tsx`
+
+<Code file="components/Tabs/Tab.tsx" name="OwnProps" />
+
+The tab's own props. Its label, `children`, is `Exclude<ReactNode, undefined | null | boolean>`, so a tab with no label doesn't compile; a blank string still does, which the development warning catches. Not exported.
+
+### `TabProps`
+
+<Code file="components/Tabs/Tab.tsx" name="TabProps" />
+
+Everything `<Tab>` takes: every attribute of a button (`HTMLAttributes<HTMLButtonElement>`, which has no `type` or `value`), less `OwnProps`' names and `TabLeftOut`. It's exported.
+
+### `OwnProps` in `TabPanel.tsx`
+
+<Code file="components/Tabs/TabPanel.tsx" name="OwnProps" />
+
+The panel's own props. The `className` comment warns against setting `display`, which would show the panel while hidden. Not exported.
+
+### `PanelLeftOut`
+
+<Code file="components/Tabs/TabPanel.tsx" name="PanelLeftOut" />
+
+The attributes the panel leaves out: its name is its tab's, it's hidden and shown by its tab, it's a Tab stop only while shown, and its `id` is the one its tab points at. A page's `id` would replace it on the panel, but the tab's `aria-controls` would keep pointing at Base UI's. Not exported.
+
+### `TabPanelProps`
+
+<Code file="components/Tabs/TabPanel.tsx" name="TabPanelProps" />
+
+Everything `<TabPanel>` takes. It's exported.
+
+### From Base UI
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseTabs.Root.ChangeEventDetails</code></td><td>What Base UI says about a change: its <code>reason</code>, the browser <code>event</code>, the <code>trigger</code> (the tab), and <code>cancel()</code> to stop it.</td><td><code>onValueChange</code>'s second argument, and the click check in <code>Tabs</code>.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+The four parts' code imports three types from React (`import type { HTMLAttributes, ReactNode, Ref } from "react"`).
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where they use it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HTMLAttributes&lt;HTMLDivElement&gt;</code> and <code>HTMLAttributes&lt;HTMLButtonElement&gt;</code></td><td>Every attribute an HTML element takes, as React props.</td><td>The start of <code>TabsProps</code>, <code>TabListProps</code>, and <code>TabPanelProps</code> (each a <code>{"<div>"}</code>), and <code>TabProps</code> (a button). <code>Tab</code>'s <code>withoutLeftOut</code> uses it for what it was passed.</td></tr>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render, including <code>null</code>, <code>undefined</code>, and booleans, which render nothing.</td><td>Every part's <code>children</code>; a tab's, less the values that render nothing.</td></tr>
+    <tr><td><code>Ref&lt;HTMLDivElement&gt;</code> and <code>Ref&lt;HTMLButtonElement&gt;</code></td><td>What a <code>ref</code> prop accepts.</td><td>Each part's <code>ref</code>: the root, the row, and the panel are <code>{"<div>"}</code>s, the tab a button.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where they use it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out.</td><td>All four props types.</td></tr>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out.</td><td>A tab's label.</td></tr>
+    <tr><td><code>Partial&lt;Type&gt;</code> and <code>Record&lt;Keys, Type&gt;</code></td><td>An object type with every prop optional, and one with a prop for each of <code>Keys</code>.</td><td><code>TabPanel</code>'s cast of what it was passed, so it can take off the left-out props.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of <code>Type</code>'s props, as a union of strings.</td><td><code>keyof OwnProps</code> in each props type.</td></tr>
+    <tr><td><code>A | B</code> and literal types</td><td>A union: one of several shapes or exact values.</td><td><code>Named</code>, <code>ListLeftOut</code>, <code>TabLeftOut</code>, and <code>PanelLeftOut</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits both at once.</td><td><code>TabsProps</code>, <code>TabListProps</code>, <code>TabProps</code>, and <code>TabPanelProps</code>.</td></tr>
+    <tr><td><code>value as Type</code></td><td>A cast: tells TypeScript to treat a value as a type it can't work out.</td><td>Each part's props, so it can take off ones the type already leaves out.</td></tr>
+  </tbody>
+</table>
+
+## Tabs
+
+<Code file="components/Tabs/Tabs.tsx" name="Tabs" />
+
+- **Selected by default.** With no `value` or `defaultValue`, Base UI selects the first tab that isn't disabled. It decides in an effect, once its tabs have registered, and reports that with `onValueChange` and the reason `"initial"`.
+- **Every change, with its reason.** `onValueChange` passes each change on with Base UI's `eventDetails`: `"none"` for a person's choice, and, when Tabs isn't controlled, `"initial"`, `"missing"` (the selected tab was removed, or `defaultValue` matched none), and `"disabled"` (the selected tab became disabled). A page that wants only a person's choices checks for `"none"`.
+- **Never `null`.** Base UI sends `null` when no tab is left to pick. It's dropped, as SegmentedControl drops it. Base UI doesn't pick a tab again after that, so nothing is selected until a person picks one.
+- **One call per click.** Since the arrow keys select as they move (`activateOnFocus`), a click focuses the tab, which reports the change, and the click reports it again. A page that takes the change never hears the second, but one that turns it down (an "unsaved changes" check) would hear every click twice. So `focusChange` remembers a change its focus reported, and a click with the same tab and value is dropped. A new press of a key or pointer forgets it, so a later click on a tab the page turned down asks again.
+- **The warning.** Base UI drops a `defaultValue` whose tab isn't there when it first decides, and shows the first tab, which the page can't see happening. Tabs warns when a `"missing"` change comes before any of its own tabs has ever been selected: a later removal of a selected tab is also `"missing"`, but by then one has been. The layout effect looks only at tabs whose nearest `.tabs` is this root, so a Tabs nested in a hidden panel, which is kept in the page, doesn't count. It runs only in development.
+- **`role`** is taken off the props, in case it's passed anyway.
+
+## The tab list
+
+<Code file="components/Tabs/TabList.tsx" name="TabList" />
+
+- **The name.** `warnIfUnnamed` warns when the `aria-label` or `aria-labelledby` the type requires is blank.
+- **Automatic activation.** `activateOnFocus` makes the arrow keys show each tab's panel as they reach it, as the ARIA Authoring Practices recommend when panels show at once, as these do: they're already in the page.
+- **Left out.** `role`, `aria-orientation`, and `tabIndex` are taken off the props, in case they're passed anyway.
+
+## A tab
+
+<Code file="components/Tabs/Tab.tsx" name="Tab" />
+
+- **The warning.** A blank label leaves the tab with no name, so a development warning says so.
+- **The label.** It's wrapped in `tabs__label`, which lines up its words and a Badge.
+- **Where props go.** Everything else goes to the button, through `withoutLeftOut`, with your `ref`. A page's `id` replaces Base UI's, and the panel's `aria-labelledby` follows it.
+- **A Tab outside Tabs** throws Base UI's own error at once, so it needs no warning of its own.
+
+## A panel
+
+<Code file="components/Tabs/TabPanel.tsx" name="TabPanel" />
+
+- **Kept in the page.** `keepMounted` keeps every panel rendered. A hidden one has `hidden` and `inert`, so what's typed in its fields stays while people look at other tabs, and the server HTML has every panel's words.
+- **Left out.** The props in `PanelLeftOut` are taken off, in case they're passed anyway.
+
+## Functions
+
+Every function the four parts' code calls: their own, the ones they borrow from `src/internal/`, and React's.
+
+### In `Tabs.tsx`
+
+#### `Tabs`
+
+The whole, walked through in [Tabs](#tabs).
+
+### In `TabList.tsx`
+
+#### `TabList`
+
+The row, walked through in [The tab list](#the-tab-list).
+
+### In `Tab.tsx`
+
+#### `Tab`
+
+One tab, walked through in [A tab](#a-tab).
+
+#### `withoutLeftOut`
+
+<Code file="components/Tabs/Tab.tsx" name="withoutLeftOut" />
+
+Takes the left-out props off whatever a tab was passed, so a prop the type doesn't allow, passed anyway from JavaScript or with a cast, never reaches its button. `type` too, which isn't in the type at all: a tab is always a plain button, never a form's submit button. Not the shared `disclosureProps.ts`, whose list is Collapsible's and AccordionItem's.
+
+### In `TabPanel.tsx`
+
+#### `TabPanel`
+
+One panel, walked through in [A panel](#a-panel).
+
+### From `src/internal`
+
+#### `useMergedRef`
+
+<Code file="internal/useMergedRef.ts" name="useMergedRef" />
+
+One callback ref that fills `Tabs`' own `rootRef`, which the warning's check reads, and your `ref`, with the same element.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What they use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins each part's class with yours.</td></tr>
+    <tr><td>[`warn`](?path=/docs/components-shared-pieces--how-it-works#warn)</td><td>The <code>defaultValue</code> that matches no tab.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A blank tab label, and a blank name on the tab list.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What they use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>useRef</code></td><td>Keeps a value between renders without causing one.</td><td>In <code>Tabs</code>: the root element, whether a tab has ever been selected, and the change a focus last reported.</td></tr>
+    <tr><td><code>useLayoutEffect</code></td><td>Runs after React has updated the page, before the browser paints.</td><td>In <code>Tabs</code>: after every render, notes once one of its tabs is selected, for the warning.</td></tr>
+  </tbody>
+</table>
+
+## The CSS
+
+<Code file="components/Tabs/tabs.css" name=".tabs" />
+
+`--tabs-line` is how thick the line under the row is: `border-thin`, or `border-thick` in hot dog. The hover fill stops above it.
+
+<Code file="components/Tabs/tabs.css" name=".tabs__list" />
+
+The row wraps when its tabs don't fit, so every tab stays visible and nothing scrolls sideways, even at 320px wide (WCAG's Reflow). The line under it is an inset shadow, inside the row's own box, so the tabs sit on top of it. It's decorative: the underline shows which tab is selected.
+
+<Code file="components/Tabs/tabs.css" name=".tabs__tab" />
+
+The browser's own button look is reset, for pages with no CSS reset. Every tab is at least `control-md` tall (40px with a mouse, 44px on touch, 32px in compact density) and `target-min` wide, so even a one-letter tab is a full target and tabs can touch. Its padding counts its 1px transparent edge, which shows in forced colors. Every tab is weight 600, so selecting one never changes its width. The fill sits behind the label through `isolation: isolate`.
+
+<Code file="components/Tabs/tabs.css" name=".tabs__label" />
+
+The words and anything beside them, such as a Badge, are a centered row, so a Badge taller than a line of text (hot dog's thick edge) doesn't lift the words above the other tabs'. A label longer than the row wraps, and the tab grows taller.
+
+<Code file="components/Tabs/tabs.css" name=".tabs__tab::before" />
+
+The hover and pressed fill covers the tab's edge but stops `--tabs-line` above the bottom, so the line under the row stays whole under a hovered tab. Rounded at the top, square where it meets the line.
+
+<Code file="components/Tabs/tabs.css" name=".tabs__tab::after" />
+
+<Code file="components/Tabs/tabs.css" name='.tabs__tab[aria-selected="true"]' />
+
+<Code file="components/Tabs/tabs.css" name='.tabs__tab[aria-selected="true"]::after' />
+
+The underline is on every tab, at `opacity: 0`, and shows on the selected one, styled from `aria-selected` so it can't disagree with what screen readers hear. It covers the tab's bottom edge and the line under the row, the tab's full width. A selected tab's label turns from `ink-muted` to `ink`. Both fade over `duration-fast`: a state change.
+
+<Code file="components/Tabs/tabs.css" name='.tabs__tab:hover:not([aria-selected="true"], [aria-disabled="true"])' />
+
+<Code file="components/Tabs/tabs.css" name='.tabs__tab:hover:not([aria-selected="true"], [aria-disabled="true"])::before' />
+
+<Code file="components/Tabs/tabs.css" name='.tabs__tab:active:not([aria-selected="true"], [aria-disabled="true"])' />
+
+<Code file="components/Tabs/tabs.css" name='.tabs__tab:active:not([aria-selected="true"], [aria-disabled="true"])::before' />
+
+Hovered and pressed fills, `surface-hover` and `track-hover`, as a ghost button's, with the label in `ink` on both: a tab can be pressed without being hovered (dragged off, or Space held). A selected or disabled tab has none: it has nothing more to show.
+
+<Code file="components/Tabs/tabs.css" name=".tabs__tab:focus-visible" />
+
+<Code file="components/Tabs/tabs.css" name=".tabs__panel:focus-visible" />
+
+The usual focus ring, raised above the tabs next to it. The shown panel is a Tab stop, so it has the ring too.
+
+<Code file="components/Tabs/tabs.css" name='.tabs__tab[aria-disabled="true"]' />
+
+<Code file="components/Tabs/tabs.css" name='.tabs__tab[aria-disabled="true"]:not(:focus-visible)' />
+
+A disabled tab dims to 50%, with its underline if it's selected, but not while it has keyboard focus (the arrow keys reach it), so its ring meets 3:1.
+
+<Code file="components/Tabs/tabs.css" name=".tabs__panel" />
+
+Space between the tabs and the panel, and nothing else, so the panel's content lines up with the page. It's a margin, outside the panel, so the panel's focus ring sits in the gap rather than on the selected tab's underline. It never sets `display`: the browser's own `[hidden]` rule hides it.
+
+<Code file="components/Tabs/tabs.css" name='[data-theme="hotdog"] .tabs' />
+
+<Code file="components/Tabs/tabs.css" name='[data-theme="hotdog"] .tabs__list' />
+
+<Code file="components/Tabs/tabs.css" name='[data-theme="hotdog"] .tabs__tab::after' />
+
+In hot dog mode the line under the row is the theme's thick `ink` and the underline is twice as thick again. No shadow, and tabs don't press: they're parts of one control, like a segmented control's options.
+
+<Code file="components/Tabs/tabs.css" name="@media (forced-colors: active)" />
+
+In Windows Contrast themes, shadows and fills disappear, so each tab shows its edge as a box, and the selected tab fills with `Highlight`, with `forced-color-adjust: none` so the browser doesn't draw a page-colored backplate behind `HighlightText`. That's inherited, so content inside the label, such as a Badge, turns it back on and takes the system's colors. Disabled tabs are `GrayText` at full strength.
+
+## The whole files
+
+<details>
+<summary><code>Tabs.tsx</code></summary>
+
+<Code file="components/Tabs/Tabs.tsx" />
+
+</details>
+
+<details>
+<summary><code>TabList.tsx</code></summary>
+
+<Code file="components/Tabs/TabList.tsx" />
+
+</details>
+
+<details>
+<summary><code>Tab.tsx</code></summary>
+
+<Code file="components/Tabs/Tab.tsx" />
+
+</details>
+
+<details>
+<summary><code>TabPanel.tsx</code></summary>
+
+<Code file="components/Tabs/TabPanel.tsx" />
+
+</details>
+
+<details>
+<summary><code>tabs.css</code></summary>
+
+<Code file="components/Tabs/tabs.css" />
+
+</details>

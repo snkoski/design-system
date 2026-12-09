@@ -107,7 +107,7 @@ const HIGHLIGHTER_CLASSES = new Set(
   `token comment prolog doctype cdata punctuation namespace property tag boolean number constant symbol deleted
   selector attr-name string char builtin inserted operator entity url atrule attr-value keyword function class-name
   regex important variable bold italic parameter interpolation template-string spread script plain-text
-  maybe-class-name imports exports module arrow method known-class-name console dom script-punctuation`.split(/\s+/),
+  maybe-class-name imports exports module arrow method known-class-name console dom script-punctuation table`.split(/\s+/),
 );
 
 // CSS named colors. System colors (Canvas, ButtonText, Highlight, and so on) are not listed, so they're allowed.

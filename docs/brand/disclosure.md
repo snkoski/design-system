@@ -7,7 +7,7 @@ A collapsible is one piece of content hidden under a button, such as "Show salar
 - **Leave it on the page** if most people need it, if it's short, or if it's an error, a warning, or a step required to finish a task. Headings and a short page do more than hidden sections (GOV.UK).
 - **A collapsible** for one or two short, optional pieces under something else: "Show salary details", "See why we ask for this".
 - **An accordion** for several sections of a long page that people read one or two of, such as an FAQ or the sections of a long settings page. Not for a series of questions in a form, and not to split up content everyone reads in order.
-- **Tabs** (not built yet) to switch between views of the same thing.
+- **Tabs** to show one of a few sections in the same place, one at a time. See **Choosing tabs**.
 - Never put an accordion inside an accordion.
 
 ## Words

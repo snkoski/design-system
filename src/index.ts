@@ -24,3 +24,4 @@ export * from "@/components/Progress";
 export * from "@/components/Card";
 export * from "@/components/Collapsible";
 export * from "@/components/Accordion";
+export * from "@/components/Tabs";

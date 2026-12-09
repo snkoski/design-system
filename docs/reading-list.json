@@ -236,6 +236,11 @@
       "id": "disclosures",
       "name": "Collapsible sections and accordions",
       "group": "components"
+    },
+    {
+      "id": "tabs",
+      "name": "Tabs",
+      "group": "components"
     }
   ],
   "systems": [
@@ -473,7 +478,8 @@
       "title": "APG pattern: Tabs",
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
       "topics": [
-        "aria-patterns"
+        "aria-patterns",
+        "tabs"
       ]
     },
     {
@@ -589,7 +595,8 @@
       "url": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls",
       "system": "apple",
       "topics": [
-        "segmented-controls"
+        "segmented-controls",
+        "tabs"
       ]
     },
     {
@@ -3230,6 +3237,132 @@
         "aria-patterns"
       ],
       "note": "A button alone in a heading; Tab, Enter, and Space. The optional arrow keys were removed in 2026."
+    },
+    {
+      "title": "Tab views",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/tab-views",
+      "system": "apple",
+      "topics": [
+        "tabs"
+      ],
+      "note": "macOS only; avoid more than six tabs, and use nouns for labels."
+    },
+    {
+      "title": "Tabs (Material Web)",
+      "url": "https://github.com/material-components/material-web/blob/main/docs/components/tabs.md",
+      "system": "material",
+      "topics": [
+        "tabs"
+      ],
+      "note": "Primary and secondary tabs; manual activation by default, and every tab points at its panel."
+    },
+    {
+      "title": "Tabs (Android)",
+      "url": "https://github.com/material-components/material-components-android/blob/master/docs/components/Tabs.md",
+      "system": "material",
+      "topics": [
+        "tabs"
+      ],
+      "note": "Fixed tabs by default, or a scrollable mode that keeps some off-screen; badges allowed."
+    },
+    {
+      "title": "Tabs (Compose)",
+      "url": "https://developer.android.com/develop/ui/compose/components/tabs",
+      "system": "material",
+      "topics": [
+        "tabs"
+      ],
+      "note": "Secondary tabs for a second level; a tab can be disabled."
+    },
+    {
+      "title": "UnderlinePanels",
+      "url": "https://primer.style/product/components/underline-panels/",
+      "system": "primer",
+      "topics": [
+        "tabs"
+      ],
+      "note": "Tabs that switch panels without changing the URL; automatic by default, manual for slow panels."
+    },
+    {
+      "title": "UnderlinePanels accessibility",
+      "url": "https://primer.style/product/components/underline-panels/accessibility/",
+      "system": "primer",
+      "topics": [
+        "tabs"
+      ],
+      "note": "Too many tabs scroll sideways at 320px, which fails WCAG's Reflow."
+    },
+    {
+      "title": "UnderlineNav",
+      "url": "https://primer.style/product/components/underline-nav/",
+      "system": "primer",
+      "topics": [
+        "tabs"
+      ],
+      "note": "Tabs that are links: a nav landmark with aria-current, and a menu for what doesn't fit."
+    },
+    {
+      "title": "Tabs usage",
+      "url": "https://atlassian.design/components/tabs/usage",
+      "system": "atlassian",
+      "topics": [
+        "tabs"
+      ],
+      "note": "For concise content people reach often; not to navigate to other pages."
+    },
+    {
+      "title": "Tabs usage",
+      "url": "https://carbondesignsystem.com/components/tabs/usage/",
+      "system": "carbon",
+      "topics": [
+        "tabs"
+      ],
+      "note": "Line and contained tabs; they scroll and never wrap; not for steps, filters, or navigation."
+    },
+    {
+      "title": "Tabs accessibility",
+      "url": "https://carbondesignsystem.com/components/tabs/accessibility/",
+      "system": "carbon",
+      "topics": [
+        "tabs"
+      ],
+      "note": "Automatic activation for fast panels, manual for slow; a panel with nothing focusable takes focus itself."
+    },
+    {
+      "title": "TabList",
+      "url": "https://fluent2.microsoft.design/components/web/react/core/tablist/usage",
+      "system": "fluent",
+      "topics": [
+        "tabs"
+      ],
+      "note": "Tabs don't scroll or wrap: extra ones go into an overflow menu."
+    },
+    {
+      "title": "Migrating from Tabs",
+      "url": "https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/tabs.md",
+      "system": "polaris",
+      "topics": [
+        "tabs"
+      ],
+      "note": "No tab web component: a button group switches views, and links go to pages."
+    },
+    {
+      "title": "Tabs",
+      "url": "https://design-system.service.gov.uk/components/tabs/",
+      "system": "govuk",
+      "topics": [
+        "tabs"
+      ],
+      "note": "Test the page without tabs first; don't disable a tab; not yet researched with users."
+    },
+    {
+      "title": "Components overview",
+      "url": "https://designsystem.digital.gov/components/overview/",
+      "system": "uswds",
+      "topics": [
+        "tabs"
+      ],
+      "note": "USWDS has no tabs component."
     }
   ]
 }
