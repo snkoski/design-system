@@ -383,6 +383,26 @@ Only five of the systems have a file component, and every one keeps a button as 
 
 Most of the compared systems have no rating at all. Those that do, and the libraries beside them, mostly build it from radios, as the APG's example does, so each star is a radio with a name and the group submits one value. Sherbet does too. They split on clearing: MUI and Ant clear when the chosen star is clicked again, which only works with a pointer and can't be discovered; Fluent can't clear at all. Sherbet adds a Clear button after the stars, as FileInput has Remove, so clearing works with a keyboard and a screen reader too. Fluent keeps showing an average (RatingDisplay) separate from the input; Sherbet hasn't built a display yet (`docs/revisit.md`). For part stars, Sherbet also has RatingSlider, built as a slider like Spectrum's Rating and the APG's 10-point example rather than with more radios (Fluent's `step`, MUI's `precision`, Ant's `allowHalf`): one control that's dragged, clicked, or stepped with the keys, cleared by going to 0. Sherbet's stars are gold by default, the one color its components draw outside gray and the status colors, and take `color="brand"` or any CSS color (`docs/brand/ratings.md`).
 
+## Collapsible sections and accordions
+
+| System | Components | Markup | Open at once | Icon | Keys | Closed content |
+| --- | --- | --- | --- | --- | --- | --- |
+| Apple | Disclosure triangle and disclosure button | Not stated | Not stated | A triangle at the start: pointing in when closed, down when open | Not stated | Not stated |
+| Material 3 | None (expandable list items exist only in its tokens) | — | — | — | — | — |
+| Primer | Details only | Native `<details>` | One section | A chevron, down then up | Enter or Space | Native |
+| Atlassian | None | — | — | — | — | — |
+| Carbon | Accordion only | A button in an `<li>`, not a heading unless the page wraps one (source) | Several, all closed | A chevron at the end, down then up | Tab; no arrows (source) | `display: none` (source) |
+| Fluent 2 | Accordion | A button in a `div`; `as` makes it h1–h6 (source) | One by default; `multiple` opt-in (source) | A chevron at the start (right, then down) or the end (source) | Arrow keys deprecated (source) | Unmounted (source) |
+| Polaris | Collapsible, the panel only (archived) | The page's own Button | One section | Not stated | Not stated | Unmounted (source) |
+| GOV.UK | Details and Accordion | A button in an `<h2>`; Details is native | Several, all closed, with "Show all sections" (source) | A chevron with the words "Show" and "Hide" | Tab; no arrows (source) | `hidden="until-found"` (source) |
+| USWDS | Accordion only | A button in an `<h4>` in the examples | One by default; `data-allow-multiple` | Plus and minus at the start (source) | Native buttons | `hidden` |
+| Spectrum | Disclosure, DisclosureGroup, and Accordion | A button in a heading, level 3 by default | One by default | A chevron at the start, turning 90° (source) | No key handlers (source) | `hidden="until-found"` (source) |
+| shadcn/ui and Base UI | Collapsible and Accordion | A button in an `<h3>`; Collapsible has no heading | One by default; `multiple` | A chevron at the end (shadcn) | Tab; arrows removed | Unmounted unless `keepMounted` or `hiddenUntilFound` |
+| WAI-ARIA APG | Accordion pattern | A button alone in a heading of the page's level | Either | Not stated | Tab, Enter, and Space (arrows removed in 2026) | Not stated; `region` optional, avoided past about six panels |
+| **Sherbet** | **Collapsible and Accordion** | **A button; in an `<h3>` (levels 2 to 6) for Accordion** | **Several by default; `multiple={false}` for one** | **A chevron at the start, right then down** | **Tab, Enter, and Space** | **`hidden="until-found"`: findable with find-in-page** |
+
+"Source" means the system's published code, where its docs don't say. React Spectrum, shadcn/ui, Base UI, and the APG aren't among the nine systems this page compares; they're here because Sherbet builds on Base UI and the APG sets the keyboard. Every system that has a group uses buttons, not `<details>`, and since the APG's 2026 change none moves between sections with the arrow keys. They split on one section open or several, and on a chevron at the start or the end. Sherbet allows several by default, as Carbon and GOV.UK do, since people often compare two sections; puts the chevron at the start, next to the words on a wide row; and keeps closed content findable, as GOV.UK and Spectrum do. Its panel's height animates, for now (`docs/revisit.md`).
+
 ## Cards
 
 | System | Component | Parts | Variants | Element and title | Whole-card click | Look |
@@ -550,3 +570,13 @@ They agree a card groups content about one thing, and the ones that say how to g
 - [Ministry of Justice Filter](https://design-patterns.service.justice.gov.uk/components/filter/)
 - [React Spectrum TagGroup](https://react-spectrum.adobe.com/TagGroup)
 - [shadcn/ui Combobox (Base UI)](https://ui.shadcn.com/docs/components/base/combobox)
+- [Apple disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls)
+- [Primer Details](https://primer.style/product/components/details/) and [progressive disclosure](https://primer.style/product/ui-patterns/progressive-disclosure/)
+- [Carbon Accordion](https://carbondesignsystem.com/components/accordion/usage/) and its [accessibility notes](https://carbondesignsystem.com/components/accordion/accessibility/)
+- [Fluent 2 Accordion](https://fluent2.microsoft.design/components/web/react/core/accordion/usage)
+- [Polaris Collapsible (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/utilities/collapsible.mdx)
+- [GOV.UK Accordion](https://design-system.service.gov.uk/components/accordion/) and [Details](https://design-system.service.gov.uk/components/details/)
+- [USWDS Accordion](https://designsystem.digital.gov/components/accordion/)
+- [React Spectrum Accordion](https://react-spectrum.adobe.com/Accordion) and [React Aria Disclosure](https://react-aria.adobe.com/Disclosure)
+- [shadcn/ui Accordion](https://ui.shadcn.com/docs/components/base/accordion) and [Collapsible](https://ui.shadcn.com/docs/components/base/collapsible)
+- [WAI-ARIA APG accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) and [the change removing its arrow keys](https://github.com/w3c/aria-practices/pull/3434)

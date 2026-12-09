@@ -296,11 +296,11 @@ Raised while building DatePicker (2026-11-13).
 
 **Today:** each test on a component's "Tests" page is a native `<details>` element, styled in `src/test-pages/tests.css`, that opens to show the test's code.
 
-**Why it's in question:** Accordion is a planned component, but the open questions in `docs/proposed-roadmap-job-tracker.md` block new components, so the Tests pages couldn't wait for it.
+**Why it's in question:** Accordion exists now (2026-12-02), and the Tests pages should use it, which would also show it working on a long list. The switch waits for its own pull request, so Accordion's stays about the components.
 
-**To decide:** once Accordion exists, whether the Tests pages switch to it, which would also show it working on a long list.
+**To decide:** decided: the next pull request after Accordion's switches each `describe` group's rows to an Accordion, with each row's heading one level below its group's, and deletes this entry and CLAUDE.md's line about it under "Tests pages".
 
-Raised while adding the Tests pages (2026-11-13).
+Raised while adding the Tests pages (2026-11-13); switch decided while building Collapsible and Accordion (2026-12-02).
 
 ## Dragon users and the browser's file input
 
@@ -447,7 +447,7 @@ Decided for now on 2026-12-02.
 
 ## Heading levels and sizes across components
 
-**Today:** ErrorSummary's heading is an `h2` at `heading-sm`, and Card's title an `h3` at `heading-md`. Each has a `headingLevel` prop that changes the element but never the size.
+**Today:** ErrorSummary's heading is an `h2` at `heading-sm`, Card's title an `h3` at `heading-md`, and an Accordion's section titles `h3`s at body size, weight 600. Each has a `headingLevel` prop that changes the element but never the size.
 
 **Why it's in question:** each default was picked for one component at a time. Side by side on a real page, the levels and sizes may not fit each other or the components they're in.
 
@@ -500,7 +500,7 @@ Raised while building Tag (2026-12-02).
 
 **Why it's in question:** the component review pointed out that other components put `ref` and extra props on the control (Chip puts its `ref` on the checkbox, and its `className` on the wrapper). On the `<li>`, a page can't focus a tag's × itself, for example to bring focus back after its own dialog, and an `aria-describedby` there lands on an item with no role or name, which screen readers mostly ignore. TagList already moves focus after a removal, and Base UI's dialogs return focus to the button that opened them, so neither has come up yet.
 
-**To decide:** when a page needs to focus a tag's × or describe it: move `ref` and the other props to the `<button>`, keep `className` on the `<li>`, and update the JSDoc, the tests, and the How it works page.
+**To decide:** when a page needs to focus a tag's × or describe it: move `ref` and the other props to the `<button>`, keep `className` on the `<li>`, and update the JSDoc, the tests, and the How it works page. Collapsible and AccordionItem already work that way (2026-12-02): their `ref` and other props go to their button, and `className` alone to their wrapper, as Chip's do.
 
 Raised by the component review of Tag (2026-12-02).
 
@@ -533,3 +533,33 @@ Raised by the component review of Tag (2026-12-02).
 **To decide:** when a page saves removals one by one: a `pending` state that ignores presses and dims the tag (with a way for screen readers to know), or leave it to the page.
 
 Raised by the component review of Tag (2026-12-02).
+
+## Closed content stays in the page
+
+**Today:** a Collapsible's or Accordion's closed content stays in the page, hidden with `hidden="until-found"` (Base UI's `hiddenUntilFound`), with no prop to change it. Find-in-page searches it and opens the section it's in, and its words are in the server HTML.
+
+**Why it's in question:** closed content still renders. A page with many heavy panels (charts, long tables) pays for content nobody has opened. The opposite of Base UI's `keepMounted`, a way to remove closed content from the page, may be wanted later.
+
+**To decide:** when a page has panels heavy enough to slow it: a prop that removes closed content, weighed against losing find-in-page and the server HTML for it.
+
+Raised while building Collapsible and Accordion (2026-12-02).
+
+## A panel's height animates
+
+**Today:** a Collapsible's or Accordion's panel opens and closes by animating its `height` from Base UI's measured height (`src/internal/disclosure.css`), the one exception to "never animate height" (CLAUDE.md and `docs/brand/motion.md`). Opening takes `--duration-base`; closing is faster. Under reduced motion it still moves, over 120ms.
+
+**Why it's in question:** chosen for now. Animating height redraws the page below the panel on every frame, and the motion rules otherwise allow only `transform` and `opacity`. A fade-and-slide was designed and measured instead: the panel's content fades in and slides down from `--motion-distance` (a transition on the panel itself, keyed on Base UI's `data-starting-style`), the space opens at once, and closing is instant.
+
+**To decide:** after using it in the job tracker: keep the height animation, or switch to the fade-and-slide, with a comparison story in Storybook's Revisit section if it's in doubt.
+
+Raised while building Collapsible and Accordion (2026-12-02).
+
+## The chevron's look and place
+
+**Today:** a Collapsible's or Accordion's button starts with a chevron that points to the inline end while closed and turns to point down while open (Fluent's and React Spectrum's choice), drawn by `src/internal/DisclosureIcon.tsx`.
+
+**Why it's in question:** chosen for now. Carbon and shadcn/ui put a chevron at the end that turns from down to up, and USWDS uses a plus that becomes a minus.
+
+**To decide:** after seeing it in the job tracker; a comparison story in Storybook's Revisit section (the start chevron, an end chevron, and a plus) if it's in doubt.
+
+Raised while building Collapsible and Accordion (2026-12-02).

@@ -1,0 +1,43 @@
+/* Collapsible: what's its own beside the shared disclosure.css. A compact button that hugs its words, and its content
+   set off by a line down its start edge. Where it sits is the layout's job: use Tailwind in the markup. */
+@layer components {
+  .collapsible {
+    min-inline-size: 0;
+  }
+
+  /* As wide as its words, like a ghost button, and wrapping inside its container when they're long. A block, not
+     inline-flex, so it doesn't sit on a line of text and gain space under it. With a mouse it's 32px tall: a 24px line
+     and space-1 above and below (edge included). On touch the padding grows to make it target-min (44px), so the words
+     stay centered in the taller box. */
+  .collapsible__trigger {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    padding-block: max(
+      calc(var(--space-1) - var(--border-thin)),
+      calc((var(--target-min) - 1lh) / 2 - var(--border-thin))
+    );
+  }
+
+  .collapsible__panel {
+    height: var(--collapsible-panel-height, auto);
+  }
+
+  /* The content, set off by a line down its start edge, which runs under the chevron's center; the words line up with
+     the button's. On the content box, never the panel, which hidden="until-found" would leave showing. */
+  .collapsible__content {
+    margin-block-start: var(--space-2);
+    margin-inline-start: calc(var(--space-2) + var(--icon-md) / 2 - var(--border-thick) / 2);
+    padding-inline-start: calc(var(--icon-md) / 2 + var(--space-2) - var(--border-thick) / 2);
+    border-inline-start: var(--border-thick) solid var(--border);
+  }
+
+  [data-theme="hotdog"] .collapsible__content {
+    border-inline-start-color: var(--ink);
+  }
+
+  @media (forced-colors: active) {
+    .collapsible__content {
+      border-inline-start-color: CanvasText;
+    }
+  }
+}
