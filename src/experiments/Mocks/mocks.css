@@ -1,0 +1,387 @@
+/* Draft looks for components that aren't built yet, drawn so options can be compared before anything is decided.
+   Nothing here is a component: when one is built, its own CSS is written from scratch to the rules in CLAUDE.md. */
+
+/* ---------- Stat ---------- */
+
+.mock-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.mock-stat {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+
+.mock-stat__label {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.mock-stat__value {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-heading-lg);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mock-stat__change {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.mock-stat__change svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+/* Option B: the figure comes first, by CSS order, so the label is still read first */
+.mock-stats[data-order="figure-first"] .mock-stat__value {
+  order: -1;
+}
+
+/* Option C: each stat is a tile with Card's box */
+.mock-stats[data-look="tile"] {
+  gap: var(--space-4);
+}
+
+.mock-stats[data-look="tile"] .mock-stat {
+  min-width: 9rem;
+  padding: var(--space-5);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mock-stats[data-look="tile"] .mock-stat__label {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-theme="hotdog"] .mock-stats[data-look="tile"] .mock-stat {
+  border: var(--border-thick) solid var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Breadcrumbs ---------- */
+
+.mock-crumbs {
+  color: var(--ink);
+  font-size: var(--text-small);
+}
+
+.mock-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mock-crumbs li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mock-crumbs a {
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
+}
+
+.mock-crumbs a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.mock-crumbs__separator {
+  display: flex;
+  color: var(--ink-muted);
+}
+
+.mock-crumbs__separator svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.mock-crumbs [aria-current="page"] {
+  color: var(--ink-muted);
+}
+
+.mock-crumbs[data-current="bold"] [aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mock-crumbs__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.mock-crumbs__back svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+/* A narrow box, to show the trail wrapping at phone width */
+.mock-narrow {
+  width: 20rem;
+  max-width: 100%;
+  padding: var(--space-4);
+  border: var(--border-thin) dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* ---------- Table ---------- */
+
+/* A table needs more room than the comparison's default columns, so the table options sit two to a row */
+.mock-wide .compare-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 38rem), 1fr));
+}
+
+.mock-wide .compare-option__body > * {
+  justify-self: stretch;
+}
+
+.mock-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.mock-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.mock-table {
+  width: 100%;
+  min-width: 26rem;
+  border-collapse: collapse;
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.mock-table caption {
+  padding-block-end: var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 600;
+  text-align: start;
+}
+
+.mock-table th,
+.mock-table td {
+  padding: var(--space-3) var(--space-3);
+  border-block-end: var(--border-thin) solid var(--border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.mock-table thead th {
+  border-block-end-color: var(--border-strong);
+  color: var(--ink-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mock-table [data-align="end"] {
+  text-align: end;
+}
+
+.mock-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  margin-block: calc(-1 * var(--space-2));
+  padding: 0;
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mock-table__sort:hover {
+  color: var(--ink);
+}
+
+.mock-table__sort:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.mock-table__sort svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.mock-table th[aria-sort] .mock-table__sort {
+  color: var(--ink);
+}
+
+/* Option C: in a box, with every other row filled */
+.mock-table-box {
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mock-table[data-rows="zebra"] tbody tr:nth-child(even) {
+  background: var(--surface-hover);
+}
+
+.mock-table[data-rows="zebra"] tbody td {
+  border-block-end: none;
+}
+
+/* Option D: compact rows */
+.mock-table[data-density="compact"] th,
+.mock-table[data-density="compact"] td {
+  padding-block: var(--space-1);
+}
+
+[data-theme="hotdog"] .mock-table thead th {
+  border-block-end: var(--border-thick) solid var(--ink);
+  color: var(--ink);
+}
+
+[data-theme="hotdog"] .mock-table-box {
+  border: var(--border-thick) solid var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Dialog ---------- */
+
+/* A stand-in page behind the dialog: grey blocks, no words, so nothing under the backdrop has to be read */
+.mock-dialog-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 24rem;
+  padding: var(--space-6);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.mock-dialog-stage__page {
+  position: absolute;
+  inset: var(--space-4);
+  display: grid;
+  grid-template-rows: var(--space-6) 1fr;
+  gap: var(--space-4);
+}
+
+.mock-dialog-stage__page::before,
+.mock-dialog-stage__page::after {
+  content: "";
+  border-radius: var(--radius-sm);
+  background: var(--track);
+}
+
+.mock-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--gray-950);
+  opacity: 0.5;
+}
+
+[data-theme="hotdog"] .mock-dialog__backdrop {
+  background: var(--char-950);
+}
+
+.mock-dialog {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 26rem);
+  padding: var(--space-6);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+[data-theme="hotdog"] .mock-dialog {
+  border: var(--border-thick) solid var(--ink);
+}
+
+.mock-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.mock-dialog__heading {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space-1);
+}
+
+.mock-dialog__title {
+  margin: 0;
+  font-size: var(--text-heading-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mock-dialog__description {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.mock-dialog__close {
+  flex: none;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
+}
+
+.mock-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* Option C: a phone, where the dialog fills the screen and its buttons stack full width */
+.mock-dialog-stage[data-screen="phone"] {
+  width: 20rem;
+  max-width: 100%;
+  min-height: 34rem;
+  padding: 0;
+  place-items: stretch;
+  border: var(--border-thin) solid var(--border-strong);
+}
+
+.mock-dialog-stage[data-screen="phone"] .mock-dialog {
+  width: 100%;
+  grid-template-rows: auto auto 1fr auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.mock-dialog-stage[data-screen="phone"] .mock-dialog__footer {
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
