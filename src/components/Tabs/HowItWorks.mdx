@@ -235,6 +235,7 @@ The four parts' code imports three types from React (`import type { HTMLAttribut
 - **The warning.** A blank label leaves the tab with no name, so a development warning says so.
 - **The label.** It's wrapped in `tabs__label`, which lines up its words and a Badge.
 - **Where props go.** Everything else goes to the button, through `withoutLeftOut`, with your `ref`. A page's `id` replaces Base UI's, and the panel's `aria-labelledby` follows it.
+- **A click scrolls it into view.** Base UI scrolls a tab the arrow keys reach into view, but not one that's clicked, so a tab cut off at the row's edge would stay under the fade. Its `onClick` calls the page's own `onClick`, if there is one, then the browser's `scrollIntoView`, with `nearest` on both axes, so nothing moves when the tab is already in view, and `instant`, as Base UI's own scrolling is. It respects the row's `scroll-padding`, so the tab stops clear of the fade. A disabled tab isn't scrolled: clicking it does nothing.
 - **A Tab outside Tabs** throws Base UI's own error at once, so it needs no warning of its own.
 
 ## A panel
@@ -321,7 +322,23 @@ Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces
 
 <Code file="components/Tabs/tabs.css" name=".tabs__list" />
 
-The row wraps when its tabs don't fit, so every tab stays visible and nothing scrolls sideways, even at 320px wide (WCAG's Reflow). The line under it is an inset shadow, inside the row's own box, so the tabs sit on top of it. It's decorative: the underline shows which tab is selected.
+The row is one line of tabs. When they don't fit, it scrolls sideways inside itself, with no scrollbar, and the page around it never does. A few things make that work:
+
+- **It's positioned.** Base UI scrolls the selected tab into view when the row loads, and each tab the arrow keys reach. It measures a tab's place from its `offsetParent`, the nearest positioned element around it, so the row has `position: relative` to be that element. Without it, Base UI measures from further up the page and scrolls the row too far.
+- **It has room for focus rings.** A scroll container cuts off anything outside its own box, which would cut off a tab's focus ring. So the row has padding as wide as the ring (`--tabs-ring-room`, `focus-width` plus `focus-offset`) on every side, and a negative margin of the same size, so the tabs still line up with the page.
+- **The line under it is a background**, a `linear-gradient` drawn at the bottom of the row's content box, inside that padding. A scroll container's background stays put while its content scrolls, so the line always spans the row. It's decorative: the underline shows which tab is selected.
+- **It fades at the edges.** A `mask` hides parts of an element by its own alpha. Its first layer fades the row out over `--tabs-fade-start` at the start edge and `--tabs-fade-end` at the end; its second keeps the line under the row whole.
+- **The fades follow the scroll.** Two scroll-driven animations (`animation-timeline: scroll(self inline)`) move the fades with the row's scroll position rather than with time: the start fade grows over the first `--tabs-fade` (`space-12`) of scrolling, and the end fade shrinks over the last. So there's no fade at the start edge at the start, none at the end edge at the end, and none when every tab fits, since a row that can't scroll has no timeline. Browsers without scroll-driven animations show no fade and cut the tabs off at the edge.
+- **A tab the arrow keys reach stops clear of the fade.** `scroll-padding-inline` is as wide as the fade, and Base UI's scrolling respects it.
+- **Right to left,** the fade's gradient runs the other way (`:dir(rtl)`).
+
+<Code file="components/Tabs/tabs.css" name="@property --tabs-fade-start" />
+
+<Code file="components/Tabs/tabs.css" name="@keyframes tabs-fade-start" />
+
+<Code file="components/Tabs/tabs.css" name="@keyframes tabs-fade-end" />
+
+`@property` registers `--tabs-fade-start` and `--tabs-fade-end` as lengths, so the browser can animate them smoothly, as it can't an unregistered custom property. `--tabs-fade-end` is registered the same way. The two keyframes move each fade between 0 and `--tabs-fade`.
 
 <Code file="components/Tabs/tabs.css" name=".tabs__tab" />
 
@@ -329,7 +346,7 @@ The browser's own button look is reset, for pages with no CSS reset. Every tab i
 
 <Code file="components/Tabs/tabs.css" name=".tabs__label" />
 
-The words and anything beside them, such as a Badge, are a centered row, so a Badge taller than a line of text (hot dog's thick edge) doesn't lift the words above the other tabs'. A label longer than the row wraps, and the tab grows taller.
+The words and anything beside them, such as a Badge, are a centered row, so a Badge taller than a line of text (hot dog's thick edge) doesn't lift the words above the other tabs'. A label stays on one line (`white-space: nowrap` on the tab), and a tab never shrinks (`flex: none`): the row scrolls instead.
 
 <Code file="components/Tabs/tabs.css" name=".tabs__tab::before" />
 
@@ -379,7 +396,7 @@ In hot dog mode the line under the row is the theme's thick `ink` and the underl
 
 <Code file="components/Tabs/tabs.css" name="@media (forced-colors: active)" />
 
-In Windows Contrast themes, shadows and fills disappear, so each tab shows its edge as a box, and the selected tab fills with `Highlight`, with `forced-color-adjust: none` so the browser doesn't draw a page-colored backplate behind `HighlightText`. That's inherited, so content inside the label, such as a Badge, turns it back on and takes the system's colors. Disabled tabs are `GrayText` at full strength.
+In Windows Contrast themes, shadows, fills, and gradients disappear, so each tab shows its edge as a box, and the line under the row goes. The fade goes too (`mask: none`), so a tab at the edge keeps the system's full contrast and is cut off instead. The selected tab fills with `Highlight`, with `forced-color-adjust: none` so the browser doesn't draw a page-colored backplate behind `HighlightText`. That's inherited, so content inside the label, such as a Badge, turns it back on and takes the system's colors. Disabled tabs are `GrayText` at full strength.
 
 ## The whole files
 

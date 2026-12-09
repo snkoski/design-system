@@ -14,13 +14,14 @@ Tabs show one of a few sections in the same place, one at a time, such as "Overv
 ## Words
 
 - A tab's label is a noun of one or two words, in sentence case, with no period: "Notes", not "View notes".
-- Keep labels short enough that the tabs fit on one row. Tabs that don't fit wrap onto a second row, which works but reads less clearly.
+- Keep labels short enough that the tabs fit on one row. Tabs that don't fit stay on one line and scroll sideways, and the row fades out at the edge that has more. That works, but people miss tabs they can't see, so put the ones most people need first.
 - A count can go beside a label with a Badge: "Notes 3". It's read as part of the tab's name.
 - A panel can start with a heading that repeats its tab's label, so it still makes sense on its own.
 
 ## How they behave
 
 - The row of tabs is one Tab stop, on the selected tab. Left and Right move between tabs and show each one's panel as they go; Home and End go to the first and last. Tab again moves into the panel.
+- A row that scrolls has no scrollbar. It starts scrolled so the selected tab is in view, and the arrow keys, or a click, scroll a tab clear of the fade. With a mouse, click a faded tab to show it, or scroll with a trackpad or Shift and the wheel.
 - Every panel stays in the page while hidden, so what's typed in its fields is kept when people look at another tab and come back.
 - Words in a hidden panel aren't found by the browser's find-in-page (Ctrl+F or Cmd+F).
 - Don't split one form across tabs. A required field in a hidden panel stops the browser's own check from sending the form, with nothing to see on the tab in view. A whole form inside one panel is fine.

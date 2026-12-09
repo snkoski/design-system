@@ -37,8 +37,8 @@ export type TabListProps = Named & OwnProps & Omit<HTMLAttributes<HTMLDivElement
 
 /**
  * The row of tabs in a `Tabs`, with a line under it. It's one Tab stop, on the selected tab; Left and Right move
- * between tabs and show each one's panel, Home and End go to the first and last. Tabs that don't fit wrap onto
- * another row.
+ * between tabs and show each one's panel, Home and End go to the first and last. Tabs that don't fit stay on one
+ * line and scroll sideways, and the row fades out at whichever edge has more.
  */
 export function TabList({ children, className, ref, ...rest }: TabListProps) {
   warnIfUnnamed("TabList", undefined, rest, "Pass a non-empty aria-label, or aria-labelledby with the id of a visible heading.");

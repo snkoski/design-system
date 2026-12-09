@@ -93,6 +93,31 @@ describe("Tab", () => {
     });
   });
 
+  describe("scrolling into view", () => {
+    it("scrolls a clicked tab into view, nearest on both axes, and still calls a page's onClick", async () => {
+      const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
+      const onClick = vi.fn();
+      const user = userEvent.setup();
+      renderTab({ onClick });
+      await user.click(notesTab());
+      expect(notesTab()).toHaveAttribute("aria-selected", "true");
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(scroll.mock.contexts[0]).toBe(notesTab());
+      expect(scroll).toHaveBeenCalledWith({ block: "nearest", inline: "nearest", behavior: "instant" });
+    });
+
+    it("doesn't scroll a disabled tab that's clicked", async () => {
+      const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
+      const onClick = vi.fn();
+      const user = userEvent.setup();
+      renderTab({ disabled: true, onClick });
+      await user.click(notesTab());
+      expect(notesTab()).toHaveAttribute("aria-disabled", "true");
+      expect(scroll).not.toHaveBeenCalled();
+    });
+  });
+
   describe("props", () => {
     it("puts className on its button", () => {
       renderTab({ className: "mt-4" });

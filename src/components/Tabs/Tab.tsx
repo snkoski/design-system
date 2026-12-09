@@ -49,11 +49,23 @@ interface OwnProps {
 export type TabProps = Omit<HTMLAttributes<HTMLButtonElement>, keyof OwnProps | TabLeftOut> & OwnProps;
 
 /** One tab in a `TabList`: a button that shows the `TabPanel` with the same `value`. The selected tab is underlined. */
-export function Tab({ value, children, disabled, className, ref, ...rest }: TabProps) {
+export function Tab({ value, children, disabled, className, ref, onClick, ...rest }: TabProps) {
   warnIfUnnamed("Tab", children, {}, "Give it a non-empty label; the tab is named from it.");
 
   return (
-    <BaseTabs.Tab {...withoutLeftOut(rest)} ref={ref} value={value} disabled={disabled} className={cx("tabs__tab", className)}>
+    <BaseTabs.Tab
+      {...withoutLeftOut(rest)}
+      ref={ref}
+      value={value}
+      disabled={disabled}
+      className={cx("tabs__tab", className)}
+      onClick={(event) => {
+        onClick?.(event);
+        // Base UI scrolls a tab the arrow keys reach into view, but not one that's clicked: bring a tab cut off at the
+        // row's edge into view, clear of its fade (the row's scroll-padding). Nearest, so nothing moves if it's in view.
+        if (!disabled) event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      }}
+    >
       <span className="tabs__label">{children}</span>
     </BaseTabs.Tab>
   );
