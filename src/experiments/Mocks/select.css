@@ -1,0 +1,74 @@
+/* Select's draft looks. The field is drawn with the real text field and NativeSelect classes (text-field,
+   text-field__control, native-select__box, native-select__icon), so it matches NativeSelect exactly; the open list is
+   list-popup.css, shared with Menu and Combobox. */
+
+/* The trigger: a button drawn as NativeSelect's field, with the chosen option's icon and words in it */
+.mock-select__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: start;
+  cursor: pointer;
+}
+
+.mock-select__trigger > svg {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: var(--icon-stroke);
+}
+
+.mock-select__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A person's initials, as the option's picture. Drawn from an attribute, so they aren't part of the field's name. */
+.mock-select__avatar[data-initials]::before {
+  content: attr(data-initials);
+}
+
+.mock-select__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  border-radius: var(--radius-full);
+  background: var(--track);
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.mock-select__trigger .mock-select__avatar {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  font-size: 0.625rem;
+}
+
+/* Option B: Base UI's default, the list opened over the field, with the chosen row where the field's value was. The
+   offset is the popup's edge and padding, the "No one" row above it, and half the difference between the chosen
+   two-line row and the field. */
+.mock-select-anchor[data-place="over"] > .mock-list-popup {
+  inset-block-start: calc(
+    -1 *
+      (
+        var(--border-thin) + var(--space-1) + var(--control-md) +
+          (
+            2 * var(--space-1) + 2 * var(--border-thin) + var(--leading-control) *
+              (var(--text-body) + var(--text-small)) - var(--control-md)
+          ) /
+          2
+      )
+  );
+}
+
+.mock-select__avatar svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  stroke-width: var(--icon-stroke);
+}

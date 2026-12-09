@@ -1,0 +1,258 @@
+/* Draft looks for EmptyState. Nothing here is a component: when one is built, its own CSS is written from scratch to the
+   rules in CLAUDE.md. */
+
+/* ---------- Where it sits ---------- */
+
+.mock-empty-state-place {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mock-empty-state-place__label {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+/* A stand-in page section: a heading, then the empty state under it */
+.mock-empty-state-page {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.mock-empty-state-page__title,
+.mock-empty-state-table-box__title {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-heading-sm);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+/* The full-width row a table holds when it has no rows */
+.mock-table td.mock-empty-state-cell {
+  padding-block: var(--space-6);
+}
+
+/* Where a table would be, with its headers dropped: a box as tall as a few rows */
+.mock-empty-state-table-box {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-height: 14rem;
+  padding: var(--space-5);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+/* ---------- The empty state ---------- */
+
+.mock-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-8);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-align: center;
+}
+
+.mock-empty-state__body {
+  display: grid;
+  justify-items: inherit;
+  gap: var(--space-5);
+  max-width: var(--measure);
+}
+
+.mock-empty-state__words {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mock-empty-state__title {
+  margin: 0;
+  font-size: var(--text-heading-sm);
+  font-weight: 650;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.mock-empty-state__description {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-body);
+  text-wrap: pretty;
+}
+
+.mock-empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: inherit;
+  gap: var(--space-3);
+}
+
+.mock-empty-state__visual {
+  display: flex;
+  color: var(--ink-muted);
+}
+
+.mock-empty-state__visual > svg:not(.mock-empty-state__picture) {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+/* Centered: the actions center too */
+.mock-empty-state:not([data-align="start"]) .mock-empty-state__actions {
+  justify-content: center;
+}
+
+/* Start-aligned */
+.mock-empty-state[data-align="start"] {
+  justify-items: start;
+  text-align: start;
+}
+
+/* Option B: a quiet dashed edge, its heading body-strong */
+.mock-empty-state[data-box="dashed"] {
+  padding: var(--space-6);
+  border: var(--border-thin) dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.mock-empty-state[data-box="dashed"] .mock-empty-state__title,
+.mock-empty-state-cell .mock-empty-state__title {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.mock-empty-state-cell .mock-empty-state {
+  padding-block: 0;
+}
+
+/* Option C: Card's box and a picture, with a heading-md heading */
+.mock-empty-state[data-box="card"] {
+  padding: var(--space-8) var(--space-6);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mock-empty-state[data-box="card"] .mock-empty-state__title {
+  font-size: var(--text-heading-md);
+  line-height: 1.2;
+}
+
+.mock-empty-state__picture {
+  width: 7.5rem;
+  height: 6rem;
+}
+
+.mock-empty-state__sheet-back {
+  fill: var(--track);
+}
+
+.mock-empty-state__sheet {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+
+.mock-empty-state__line {
+  fill: var(--track);
+}
+
+.mock-empty-state__badge {
+  fill: var(--surface);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.mock-empty-state__plus {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+/* Option C, inside a Card: compact */
+.mock-empty-state[data-size="compact"] {
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+}
+
+.mock-empty-state[data-size="compact"] .mock-empty-state__body {
+  gap: var(--space-3);
+}
+
+.mock-empty-state[data-size="compact"] .mock-empty-state__words {
+  gap: var(--space-1);
+}
+
+.mock-empty-state[data-size="compact"] .mock-empty-state__title {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.mock-empty-state[data-size="compact"] .mock-empty-state__description {
+  font-size: var(--text-small);
+}
+
+/* Option D: the icon beside the words, in a circle */
+.mock-empty-state[data-layout="row"] {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+}
+
+.mock-empty-state[data-layout="row"] .mock-empty-state__visual {
+  align-items: center;
+  justify-content: center;
+  width: var(--control-lg);
+  height: var(--control-lg);
+  border-radius: var(--radius-full);
+  background: var(--track);
+  color: var(--ink);
+}
+
+.mock-empty-state[data-layout="row"] .mock-empty-state__body {
+  gap: var(--space-4);
+}
+
+.mock-empty-state[data-layout="row"] .mock-empty-state__title {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.mock-empty-state-table-box .mock-empty-state {
+  align-self: center;
+}
+
+/* ---------- Hot dog ---------- */
+
+[data-theme="hotdog"] .mock-empty-state-page {
+  border: var(--border-thick) solid var(--ink);
+}
+
+[data-theme="hotdog"] .mock-empty-state[data-box="dashed"] {
+  border: var(--border-thick) dashed var(--ink);
+}
+
+[data-theme="hotdog"] .mock-empty-state[data-box="card"],
+[data-theme="hotdog"] .mock-empty-state-table-box {
+  border: var(--border-thick) solid var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="hotdog"] .mock-empty-state__sheet {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+[data-theme="hotdog"] .mock-empty-state[data-layout="row"] .mock-empty-state__visual {
+  border: var(--border-thick) solid var(--ink);
+}

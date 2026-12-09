@@ -1,0 +1,225 @@
+/* Toast's draft looks: where toasts sit on a stand-in page, and the toast itself. Nothing here is decided. */
+
+/* A stand-in app: a top bar, a side bar, and content, in grey blocks with no words */
+.mock-toast-stage {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 26rem;
+  overflow: hidden;
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.mock-toast-stage[data-screen="phone"] {
+  width: 20rem;
+  max-width: 100%;
+  min-height: 34rem;
+  border-color: var(--border-strong);
+}
+
+.mock-toast-stage__page {
+  position: absolute;
+  inset: var(--space-4);
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  grid-template-rows: var(--space-6) var(--space-16) 1fr;
+  gap: var(--space-4);
+}
+
+.mock-toast-stage__page > * {
+  border-radius: var(--radius-sm);
+  background: var(--track);
+}
+
+.mock-toast-stage__page > :first-child {
+  grid-column: 1 / -1;
+}
+
+.mock-toast-stage__page > :nth-child(2) {
+  grid-row: 2 / -1;
+}
+
+.mock-toast-stage[data-screen="phone"] .mock-toast-stage__page {
+  grid-template-columns: 1fr;
+}
+
+.mock-toast-stage[data-screen="phone"] .mock-toast-stage__page > :nth-child(2) {
+  grid-row: auto;
+}
+
+/* Where the toasts sit: a corner or the middle of an edge, clear of it by space-4 */
+.mock-toast-region {
+  position: absolute;
+  display: grid;
+  gap: var(--space-2);
+  width: min(calc(100% - 2 * var(--space-4)), 22rem);
+}
+
+.mock-toast-region[data-place="bottom-end"] {
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+}
+
+.mock-toast-region[data-place="bottom-center"] {
+  inset-block-end: var(--space-4);
+  inset-inline-start: 50%;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-4));
+  transform: translateX(-50%);
+}
+
+.mock-toast-region[data-place="top-end"] {
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+}
+
+/* Option D: on a phone, the full width less a margin on each side */
+.mock-toast-region[data-place="bottom"] {
+  inset-inline: var(--space-3);
+  inset-block-end: var(--space-3);
+  width: auto;
+}
+
+/* The toast: a card with an optional icon, words, actions, and a close button */
+.mock-toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+[data-theme="hotdog"] .mock-toast {
+  border: var(--border-thick) solid var(--ink);
+  box-shadow: var(--shadow-md);
+}
+
+.mock-toast__icon {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  stroke-width: var(--icon-stroke);
+}
+
+.mock-toast__icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mock-toast__icon[data-tone="success"] {
+  color: var(--success);
+}
+
+.mock-toast__icon[data-tone="warning"] {
+  color: var(--warning);
+}
+
+.mock-toast__body {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.mock-toast__title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.mock-toast__description {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.mock-toast__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.mock-toast__close {
+  flex: none;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
+}
+
+/* One line: the words, then the action at the end, centred on the line */
+.mock-toast[data-layout="line"] {
+  align-items: center;
+  padding-block: var(--space-2);
+  padding-inline-end: var(--space-2);
+}
+
+.mock-toast[data-layout="line"] .mock-toast__body {
+  padding-block: var(--space-1);
+}
+
+/* Option B: Material's snackbar, in the action color, so it stands apart from the page's cards */
+.mock-toast[data-look="inverse"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+  font-size: var(--text-body);
+}
+
+.mock-toast[data-look="inverse"] .mock-toast__description {
+  color: inherit;
+}
+
+.mock-toast__inverse-action {
+  flex: none;
+  min-height: var(--control-sm);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--on-action);
+  font: inherit;
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.mock-toast__inverse-action:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* Option D: a collapsed stack. The older toasts show only as edges above the newest, smaller as they go back. */
+.mock-toast-stack {
+  position: relative;
+  display: grid;
+}
+
+.mock-toast-stack > .mock-toast:not([data-behind]) {
+  z-index: 1;
+}
+
+.mock-toast-stack > .mock-toast[data-behind] {
+  position: absolute;
+  inset: 0;
+  transform-origin: top center;
+}
+
+.mock-toast-stack > .mock-toast[data-behind="1"] {
+  transform: translateY(calc(-1 * var(--space-3))) scale(0.94);
+}
+
+.mock-toast-stack > .mock-toast[data-behind="2"] {
+  transform: translateY(calc(-1 * var(--space-6))) scale(0.88);
+}

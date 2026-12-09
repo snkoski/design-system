@@ -1,0 +1,206 @@
+/* Draft looks for List. Nothing here is a component: when one is built, its own CSS is written from scratch to the
+   rules in CLAUDE.md. */
+
+.mock-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+}
+
+/* Option A: a line above the first row and under every row, full width */
+.mock-list:not([data-lines], [data-box]) {
+  border-block-start: var(--border-thin) solid var(--border);
+}
+
+.mock-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-block-end: var(--border-thin) solid var(--border);
+}
+
+.mock-list__text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.mock-list__name,
+.mock-list__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* A link in the component's own words: ink, underlined */
+.mock-list__title {
+  justify-self: start;
+  border-radius: var(--radius-xs);
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
+}
+
+.mock-list__title:hover {
+  text-decoration-thickness: 2px;
+}
+
+.mock-list__title:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.mock-list__detail {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.mock-list__icon {
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  padding-block-start: var(--space-1);
+  color: var(--ink-muted);
+}
+
+.mock-list__icon svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.mock-list__meta {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: var(--space-1);
+}
+
+.mock-list__amount {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Option B: initials in a circle, lines between rows only, starting after the avatar */
+.mock-list__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-md);
+  height: var(--control-md);
+  border-radius: var(--radius-full);
+  background: var(--track);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.mock-list__role {
+  flex: none;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.mock-list[data-lines="inset"] .mock-list__row {
+  position: relative;
+  border-block-end: none;
+}
+
+.mock-list[data-lines="inset"] .mock-list__row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: calc(var(--control-md) + var(--space-3)) 0;
+  border-block-end: var(--border-thin) solid var(--border);
+}
+
+/* Option C: in a box, each row one link */
+.mock-list[data-box="outline"] {
+  overflow: hidden;
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mock-list__item:not(:last-child) {
+  border-block-end: var(--border-thin) solid var(--border);
+}
+
+.mock-list__row-link {
+  padding-inline: var(--space-4);
+  border-block-end: none;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.mock-list__row-link:hover {
+  background: var(--surface-hover);
+}
+
+.mock-list__row-link:hover .mock-list__name {
+  text-decoration-line: underline;
+}
+
+.mock-list__row-link:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.mock-list__chevron {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--ink-muted);
+}
+
+/* Option D: compact rows, and the actions wrap under the words when there's no room beside them */
+.mock-list[data-density="compact"] .mock-list__row {
+  padding-block: var(--space-2);
+}
+
+.mock-list__row[data-wrap] {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.mock-list__row[data-wrap] .mock-list__text {
+  flex-basis: 12rem;
+}
+
+.mock-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mock-list[data-density="compact"] {
+  border-block-start: var(--border-thin) solid var(--border);
+}
+
+/* ---------- Hot dog: Accordion's thick ink lines, and Card's edge and hard shadow on the box ---------- */
+
+[data-theme="hotdog"] .mock-list:not([data-lines], [data-box]),
+[data-theme="hotdog"] .mock-list[data-density="compact"] {
+  border-block-start: var(--border-thick) solid var(--ink);
+}
+
+[data-theme="hotdog"] .mock-list__row,
+[data-theme="hotdog"] .mock-list__item:not(:last-child),
+[data-theme="hotdog"] .mock-list[data-lines="inset"] .mock-list__row:not(:last-child)::after {
+  border-block-end: var(--border-thick) solid var(--ink);
+}
+
+[data-theme="hotdog"] .mock-list[data-lines="inset"] .mock-list__row,
+[data-theme="hotdog"] .mock-list__row-link {
+  border-block-end: none;
+}
+
+[data-theme="hotdog"] .mock-list[data-box="outline"] {
+  border: var(--border-thick) solid var(--ink);
+  box-shadow: var(--shadow-sm);
+}

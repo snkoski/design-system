@@ -1,0 +1,276 @@
+/* Draft looks for PageHeader. Nothing here is a component. */
+
+/* A small framed page: a desktop one as wide as its column, and a 320px phone */
+.mock-page-header-frame {
+  --mock-frame-pad: var(--space-6);
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+  width: 100%;
+  padding: var(--mock-frame-pad);
+  overflow: hidden;
+  border: var(--border-thin) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.mock-page-header-frame[data-screen="phone"] {
+  --mock-frame-pad: var(--space-4);
+  gap: var(--space-5);
+}
+
+/* One option per row, so the desktop page is as wide as a real one, with the phone beside it */
+.mock-page-header-wide .compare-options {
+  grid-template-columns: 100%;
+}
+
+.mock-page-header-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+  width: 100%;
+}
+
+.mock-page-header-pair > [data-screen="desktop"] {
+  flex: 1 1 36rem;
+  width: auto;
+}
+
+.mock-page-header-pair > [data-screen="phone"] {
+  flex: none;
+  width: 20rem;
+  max-width: 100%;
+}
+
+/* Grey stand-in content under the header */
+.mock-page-header-content {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+.mock-page-header-content > span {
+  height: 4rem;
+  border-radius: var(--radius-sm);
+  background: var(--track);
+}
+
+.mock-page-header-content > [data-wide] {
+  grid-column: 1 / -1;
+  height: 6rem;
+}
+
+[data-screen="phone"] .mock-page-header-content {
+  grid-template-columns: 1fr;
+}
+
+[data-screen="phone"] .mock-page-header-content > span {
+  height: var(--space-10);
+}
+
+/* ---------- The header ---------- */
+
+.mock-page-header {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mock-page-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.mock-page-header__row[data-nowrap] {
+  flex-wrap: nowrap;
+}
+
+.mock-page-header__row[data-stack] {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.mock-page-header__row[data-stack] .mock-page-header__heading,
+.mock-page-header__row[data-nowrap] .mock-page-header__actions {
+  flex: none;
+}
+
+.mock-page-header__heading {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.mock-page-header__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.mock-page-header__title {
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.mock-page-header__title[data-size="xl"] {
+  font-size: var(--text-heading-xl);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.mock-page-header__title[data-size="lg"] {
+  font-size: var(--text-heading-lg);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* Heading sizes follow the window, not this frame, so a phone draws the title two steps smaller: about the size it
+   reaches on a real 320px screen. */
+[data-screen="phone"] .mock-page-header__title[data-size="xl"] {
+  font-size: var(--text-heading-md);
+}
+
+[data-screen="phone"] .mock-page-header__title[data-size="lg"] {
+  font-size: var(--text-heading-sm);
+}
+
+.mock-page-header__title .badge {
+  vertical-align: middle;
+}
+
+.mock-page-header__description {
+  max-inline-size: var(--measure);
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.mock-page-header__actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Option B on a phone: full width, the main action first */
+.mock-page-header__actions[data-stack] {
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
+
+/* Breadcrumbs and the back link: the component's own words, so ink and underlined */
+.mock-page-header__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-small);
+}
+
+.mock-page-header__crumbs svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--ink-muted);
+}
+
+.mock-page-header a {
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
+}
+
+.mock-page-header a:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.mock-page-header__back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  font-size: var(--text-small);
+}
+
+.mock-page-header__back svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+/* Option C: links to the project's sections, under the title */
+.mock-page-header__sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin-block-start: var(--space-2);
+  border-block-end: var(--border-thin) solid var(--border);
+}
+
+.mock-page-header .mock-page-header__sections a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding-block: var(--space-2);
+  margin-block-end: calc(-1 * var(--border-thin));
+  border-block-end: var(--border-thick) solid transparent;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mock-page-header .mock-page-header__sections a[aria-current="page"] {
+  border-block-end-color: var(--ink);
+  color: var(--ink);
+}
+
+[data-theme="hotdog"] .mock-page-header__sections {
+  border-block-end: var(--border-thick) solid var(--ink);
+}
+
+/* ---------- Looks ---------- */
+
+/* Option A: a line under it */
+.mock-page-header[data-look="line"] {
+  padding-block-end: var(--space-5);
+  border-block-end: var(--border-thin) solid var(--border);
+}
+
+[data-theme="hotdog"] .mock-page-header[data-look="line"] {
+  border-block-end: var(--border-thick) solid var(--ink);
+}
+
+/* Option D: a band across the top of the main area, with its own fill and padding */
+.mock-page-header[data-look="band"] {
+  margin: calc(-1 * var(--mock-frame-pad));
+  margin-block-end: 0;
+  padding: var(--mock-frame-pad);
+  border-block-end: var(--border-thin) solid var(--border);
+  background: var(--surface);
+}
+
+[data-theme="hotdog"] .mock-page-header[data-look="band"] {
+  border-block-end: var(--border-thick) solid var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.mock-page-header[data-look="band"] .mock-page-header__description {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

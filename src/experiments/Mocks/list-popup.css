@@ -1,0 +1,240 @@
+/* The one popup look Menu, Select, and Combobox's mocks share: the box, its rows, the highlighted row, the chosen
+   mark, group labels, and separators. Drawn open and static, in the page flow. Nothing here is decided. */
+
+.mock-list-popup {
+  --mock-list-popup-row: var(--control-md);
+  display: grid;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 12rem;
+  max-width: 20rem;
+  padding-block: var(--space-1);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+}
+
+/* Menu question 10: rows as tall as a choice row (32px, 44px on touch) instead of a control */
+.mock-list-popup[data-row="choice"] {
+  --mock-list-popup-row: var(--choice-row);
+}
+
+[data-theme="hotdog"] .mock-list-popup {
+  border: var(--border-thick) solid var(--ink);
+}
+
+/* A row. Inset from the popup's edge so the highlight is a rounded box of its own. */
+.mock-list-popup__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-height: var(--mock-list-popup-row);
+  margin: 0 var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: var(--leading-control);
+  text-align: start;
+  cursor: default;
+}
+
+.mock-list-popup__item:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.mock-list-popup__item > svg,
+.mock-list-popup__icon {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: var(--icon-stroke);
+}
+
+.mock-list-popup__text {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mock-list-popup__description {
+  color: var(--ink-muted);
+  font-weight: 400;
+  font-size: var(--text-small);
+  line-height: var(--leading-control);
+}
+
+/* Highlighted (Base UI's data-highlighted): a fill, and a bar at the start, so it never shows by color alone */
+.mock-list-popup__item[data-highlighted] {
+  background: var(--surface-hover);
+}
+
+.mock-list-popup__item[data-highlighted]::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-2);
+  inset-inline-start: calc(-1 * var(--border-thin));
+  width: var(--border-thick);
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+/* Chosen: a check, at the start or the end of the row. The row keeps a space for it at the start, so labels line up. */
+.mock-list-popup__check {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: var(--icon-stroke-bold);
+}
+
+.mock-list-popup__check[data-hidden] {
+  visibility: hidden;
+}
+
+.mock-list-popup__item[data-selected] {
+  font-weight: 600;
+}
+
+/* Right-hand extras: a keyboard shortcut, a submenu's chevron */
+.mock-list-popup__end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.mock-list-popup__end svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.mock-list-popup__item[data-highlighted] .mock-list-popup__end {
+  color: var(--ink);
+}
+
+/* A destructive item: danger words and icon, and danger-soft when highlighted */
+.mock-list-popup__item[data-tone="danger"] {
+  color: var(--danger);
+}
+
+.mock-list-popup__item[data-tone="danger"][data-highlighted] {
+  background: var(--danger-soft);
+}
+
+.mock-list-popup__item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mock-list-popup__group-label {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-1);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: var(--leading-control);
+}
+
+.mock-list-popup__separator {
+  margin-block: var(--space-1);
+}
+
+/* A message row: no matches, loading */
+.mock-list-popup__message {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-control);
+}
+
+/* A checkbox drawn in a row, for choosing several */
+.mock-list-popup__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  border: var(--border-thin) solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+}
+
+.mock-list-popup__box svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  stroke-width: var(--icon-stroke-bold);
+}
+
+.mock-list-popup__box[data-checked] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+}
+
+[data-theme="hotdog"] .mock-list-popup__box {
+  border: var(--border-thick) solid var(--ink);
+}
+
+/* A stand-in page: grey blocks with no words, so what the popup covers doesn't have to be read */
+.mock-list-popup-stage {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 26rem;
+  padding: var(--space-5);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.mock-list-popup-stage__block {
+  height: var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--track);
+}
+
+.mock-list-popup-stage__block[data-size="lg"] {
+  height: var(--space-16);
+}
+
+/* Where a popup hangs from its trigger: below by default */
+.mock-list-popup-anchor {
+  position: relative;
+}
+
+.mock-list-popup-anchor:has(> .mock-list-popup) {
+  z-index: 1;
+}
+
+.mock-list-popup-anchor > .mock-list-popup {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+}
+
+.mock-list-popup-anchor[data-width="trigger"] > .mock-list-popup {
+  inset-inline-end: 0;
+  width: auto;
+  max-width: none;
+}
+
+/* Room for a long list or a submenu */
+.mock-list-popup-stage[data-height="tall"] {
+  min-height: 31rem;
+}
