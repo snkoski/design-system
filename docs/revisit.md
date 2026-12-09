@@ -583,3 +583,16 @@ Raised while building Tabs (2026-12-03).
 **To decide:** when a page's panels are measurably slow to render: a prop that removes hidden panels' contents, like the one Collapsible's and Accordion's "Closed content stays in the page" entry weighs.
 
 Raised while building Tabs (2026-12-03).
+
+## Tabs scroll instead of wrapping
+
+**Today:** tabs that don't fit stay on one line and scroll sideways inside their row, with no scrollbar, and the row fades out at whichever edge has more (a mask moved by a scroll-driven animation). The selected tab starts in view, and the arrow keys, or a click, scroll a tab clear of the fade. Changed from wrapping onto another row (2026-12-09), because a wrapped row was hard to read as tabs.
+
+**Why it's in question:**
+- Primer says a row that scrolls sideways at 320px fails WCAG 1.4.10 Reflow. The page itself never scrolls sideways, only the row inside it.
+- Tabs off the edge are easy to miss, and a mouse wheel scrolls up and down, not sideways: a mouse reaches them by clicking a faded tab, or with Shift and the wheel.
+- Browsers without scroll-driven animations show no fade, only tabs cut off at the edge.
+- A label wider than the row can't be seen whole: its start stays under the fade.
+- Base UI scrolls the selected tab into view as the row mounts. If the page's font arrives after that and widens the tabs, the selected tab can end up a few pixels into the fade until it's scrolled again.
+
+**To decide:** after people use it: whether to add arrow buttons at the ends (Carbon, Material), an overflow menu (Fluent, React Spectrum), or go back to wrapping. The comparison story that settled the fade was deleted with this decision; rebuild one from the "Scrolling" story if needed.

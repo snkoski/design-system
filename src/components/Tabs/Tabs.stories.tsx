@@ -163,59 +163,157 @@ export const WithBadgeTest: Story = {
   },
 };
 
-/** Every tab fits the row, the row wraps, and every line of each label sits inside its tab, the long one on several */
-async function checkWrapping(canvasElement: HTMLElement) {
-  const row = canvasElement.querySelector(".tabs__list")!.getBoundingClientRect();
-  const tabs = [...canvasElement.querySelectorAll<HTMLElement>(".tabs__tab")];
-  await expect(tabs).toHaveLength(4);
-  const tops = new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect().top)));
-  await expect(tops.size).toBeGreaterThan(1);
-  for (const tab of tabs) {
-    const box = tab.getBoundingClientRect();
-    await expect(box.left).toBeGreaterThanOrEqual(row.left - 0.5);
-    await expect(box.right).toBeLessThanOrEqual(row.right + 0.5);
-    const range = document.createRange();
-    range.selectNodeContents(tab.querySelector(".tabs__label")!);
-    for (const line of range.getClientRects()) {
-      await expect(line.left).toBeGreaterThanOrEqual(box.left);
-      await expect(line.right).toBeLessThanOrEqual(box.right + 0.5);
-      await expect(line.bottom).toBeLessThanOrEqual(box.bottom);
-    }
-  }
-  const lines = document.createRange();
-  lines.selectNodeContents(tabs[2]!.querySelector(".tabs__label")!);
-  await expect(lines.getClientRects().length).toBeGreaterThan(1);
+const MANY = [
+  ["overview", "Overview"],
+  ["interviews", "Interviews"],
+  ["offer", "Offer"],
+  ["notes", "Notes"],
+  ["files", "Files"],
+  ["contacts", "Contacts"],
+  ["questions", "Questions for the hiring manager"],
+] as const;
+
+/** Seven tabs in a 16rem column, too many to fit, with the given tab selected */
+function ManyTabs({ selected }: { selected: string }) {
+  return (
+    <Tabs defaultValue={selected}>
+      <TabList aria-label={`Application, ${selected} selected`}>
+        {MANY.map(([value, label]) => (
+          <Tab key={value} value={value}>
+            {label}
+          </Tab>
+        ))}
+      </TabList>
+      {MANY.map(([value, label]) => (
+        <TabPanel key={value} value={value}>
+          What the {label.toLowerCase()} section holds.
+        </TabPanel>
+      ))}
+    </Tabs>
+  );
+}
+
+function scrollingRows() {
+  return (
+    <div className="grid w-64 gap-8">
+      <ManyTabs selected="overview" />
+      <ManyTabs selected="contacts" />
+    </div>
+  );
 }
 
 /**
- * Tabs that don't fit wrap onto another row, so every tab stays visible, and a label longer than the row wraps inside
- * its tab. The story checks every tab fits the row, the row wraps, and every line of each label sits inside its tab, also in hot dog.
+ * Tabs that don't fit stay on one line and scroll sideways inside their row, with no scrollbar. The row fades out at
+ * whichever edge has more tabs (in browsers with scroll-driven animations). The selected tab starts in view, as in the
+ * second row, and the arrow keys and a click scroll a tab clear of the fade. Scroll with a trackpad or Shift and
+ * the mouse wheel, or click a faded tab.
  */
-export const Wrapping: Story = {
-  render: () => (
-    <div className="w-64">
-      <Tabs defaultValue="interview">
-        <TabList aria-label="Application">
-          <Tab value="interview">Interview</Tab>
-          <Tab value="offer">Offer</Tab>
-          <Tab value="questions">Questions for the hiring manager</Tab>
-          <Tab value="files">Files</Tab>
-        </TabList>
-        <TabPanel value="interview">A video call with three people from the design team.</TabPanel>
-        <TabPanel value="offer">No offer yet.</TabPanel>
-        <TabPanel value="questions">How big is the team, and who would I work with most?</TabPanel>
-        <TabPanel value="files">Resume and cover letter.</TabPanel>
-      </Tabs>
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
+export const Scrolling: Story = {
+  render: scrollingRows,
+};
+
+/** The px value of a registered length custom property on an element */
+const px = (element: Element, property: string) => parseFloat(getComputedStyle(element).getPropertyValue(property));
+
+/**
+ * Scrolling's checks: each row stays on one line and scrolls inside itself, the page doesn't scroll sideways, a
+ * selected tab starts in view, the fade is on whichever edge has more, a tab the arrow keys reach stops clear of the
+ * fade with its whole focus ring inside the row, a clicked tab under the fade scrolls clear of it, and the line under
+ * the row is there in light and hot dog.
+ * Hidden from the sidebar and the docs page (`!dev`, `!autodocs`): it presses keys and scrolls the rows, and switches
+ * the page to hot dog while it checks. `pnpm test` still runs it.
+ */
+export const ScrollingTest: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: scrollingRows,
+  play: async ({ canvasElement, userEvent }) => {
+    // Tabs are measured and scrolled in the page's own font: one arriving late widens them after Base UI has scrolled
+    await document.fonts.ready;
+    const [first, second] = [...canvasElement.querySelectorAll<HTMLElement>(".tabs__list")];
+    await expect(second).toBeDefined();
+    const ring = parseFloat(getComputedStyle(first!).paddingLeft);
+    const fade = parseFloat(getComputedStyle(first!).scrollPaddingLeft);
+    await expect(ring).toBeGreaterThanOrEqual(4);
+    await expect(fade).toBeGreaterThanOrEqual(24);
+    const fades = CSS.supports("animation-timeline: scroll()");
+
+    /** The part of the row a tab can be seen in: inside the ring room, and clear of the fade at each edge (the fade
+        runs from the row's outer edge, over the ring room) */
+    const clear = (row: HTMLElement) => {
+      const box = row.getBoundingClientRect();
+      const [start, end] = fades ? [px(row, "--tabs-fade-start"), px(row, "--tabs-fade-end")] : [0, 0];
+      return { left: box.left + Math.max(ring, start) - 1, right: box.right - Math.max(ring, end) + 1 }; // scroll positions round
+    };
+    const inView = async (row: HTMLElement, tab: Element) => {
+      const box = tab.getBoundingClientRect();
+      const { left, right } = clear(row);
+      const name = tab.textContent;
+      await expect(box.right, `${name}'s end edge`).toBeLessThanOrEqual(right);
+      // A tab wider than the clear part of the row can't fit in it: its start stays under the fade
+      if (box.width <= right - left) await expect(box.left, `${name}'s start edge`).toBeGreaterThanOrEqual(left);
+    };
+
     for (const theme of [undefined, "hotdog"]) {
       if (theme) canvasElement.dataset.theme = theme;
       try {
-        await checkWrapping(canvasElement);
+        for (const row of [first!, second!]) {
+          await expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+          const tops = new Set([...row.querySelectorAll(".tabs__tab")].map((tab) => Math.round(tab.getBoundingClientRect().top)));
+          await expect(tops.size).toBe(1);
+          // The line under the row: a background as thick as --tabs-line, thicker in hot dog
+          await expect(getComputedStyle(row).backgroundImage).toContain("linear-gradient");
+          await expect(px(row.closest(".tabs")!, "--tabs-line")).toBe(theme ? 2 : 1);
+        }
+        await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
       } finally {
         delete canvasElement.dataset.theme;
       }
+    }
+
+    // The second row's selected tab, near the end, starts in view inside the row. Base UI scrolls it there when the
+    // row mounts, which can be before the page's font arrives and widens the tabs, so it's only checked to be in view,
+    // not clear of the fade.
+    const selected = second!.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
+    const secondBox = second!.getBoundingClientRect();
+    await expect(selected.left).toBeGreaterThanOrEqual(secondBox.left + ring - 1);
+    await expect(selected.right).toBeLessThanOrEqual(secondBox.right - ring + 1);
+
+    // At the start, the fade is only at the end edge
+    if (fades) {
+      await expect(first!.scrollLeft).toBe(0);
+      await waitFor(() => expect(px(first!, "--tabs-fade-end")).toBeCloseTo(fade, 0));
+      await expect(px(first!, "--tabs-fade-start")).toBe(0);
+    }
+
+    // The arrow keys scroll each tab they reach clear of the fade, with its whole focus ring inside the row
+    await userEvent.tab();
+    const tabs = [...first!.querySelectorAll<HTMLElement>(".tabs__tab")];
+    await expect(tabs[0]).toHaveFocus();
+    for (let index = 1; index < tabs.length; index++) {
+      await userEvent.keyboard("{ArrowRight}");
+      await expect(tabs[index]).toHaveFocus();
+      await waitFor(() => inView(first!, tabs[index]!));
+      const box = tabs[index]!.getBoundingClientRect();
+      const row = first!.getBoundingClientRect();
+      await expect(box.top - ring).toBeGreaterThanOrEqual(row.top - 0.5);
+      await expect(box.bottom + ring).toBeLessThanOrEqual(row.bottom + 0.5);
+    }
+
+    // Clicking a tab under the fade selects it and scrolls it clear of the fade: the second row's first tab that
+    // starts left of the clear part of the row
+    const faded = [...second!.querySelectorAll<HTMLElement>(".tabs__tab")].find(
+      (tab) => tab.getBoundingClientRect().left < clear(second!).left && tab.getBoundingClientRect().right > second!.getBoundingClientRect().left + ring,
+    );
+    await expect(faded).toBeDefined();
+    await userEvent.click(faded!);
+    await expect(faded).toHaveAttribute("aria-selected", "true");
+    await waitFor(() => inView(second!, faded!));
+
+    // At the end, the fade is only at the start edge
+    await expect(first!.scrollLeft).toBeGreaterThan(0);
+    if (fades) {
+      await waitFor(() => expect(px(first!, "--tabs-fade-start")).toBeCloseTo(fade, 0));
+      await expect(px(first!, "--tabs-fade-end")).toBe(0);
     }
   },
 };

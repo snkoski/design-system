@@ -94,7 +94,7 @@ export const WithBadge: Story = {
   },
 };
 
-/** A label longer than the row wraps inside its tab, which grows taller; the other tabs keep their height. */
+/** A label longer than the row stays on one line, and the row scrolls sideways to show it. */
 export const LongLabel: Story = {
   parameters: { ownTabs: true },
   render: () => (
