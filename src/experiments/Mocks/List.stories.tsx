@@ -57,8 +57,55 @@ const invites = [
 ];
 
 /**
- * Draft looks for List (Linear SHA-14), side by side in every theme. A list is one column read down; Table's mock
- * holds the same invoices as columns read across and sorted. Nothing here is decided.
+ * Draft looks for List (Linear SHA-14), side by side in every theme. A list is one column read down; Table's mock holds
+ * the same invoices as columns read across and sorted.
+ *
+ * ## Four styling options to choose between
+ *
+ * These are four different looks for the same component, not four components. Each is drawn below in light, dark, and
+ * hot dog. Nothing is decided: pick one, or mix parts of them.
+ *
+ * - **Option A. Lines around every row, the title a link:** Table's invoices as rows of one column, with no headers and
+ *   no sorting. A leading icon, a second line, and trailing meta (the amount, and a Badge in words). Only the title is
+ *   a link, so its ring is on the words. Lines between rows and above and below the list, full width, as Accordion
+ *   draws them. _(answers Q4, Q5, Q7, and Q12)_
+ * - **Option B. Avatars, inset lines, an action at the end:** Initials in a circle, a name and email, the role as
+ *   trailing words, and one icon-only menu button per row. Lines only between rows, starting after the avatar, as
+ *   Apple's lists do. _(answers Q4, Q6, and Q7)_
+ * - **Option C. In an outlined box, the whole row a link:** Carbon's contained list, with Card's edge (thick ink and
+ *   the hard shadow in hot dog). Each row is one link with a chevron at the end, filled with surface-hover on hover.
+ *   Nothing else in the row can be clicked. _(answers Q5 and Q8)_
+ * - **Option D. Phone width, actions wrap under the words:** At 320px the buttons drop under the text instead of
+ *   squeezing it. Compact rows, as under compact density, with less padding; the buttons keep their hit areas.
+ *   _(answers Q6 and Q9)_
+ *
+ * ## Open questions
+ *
+ * Still open on the Linear ticket. Where an option above draws an answer to a question, its letter follows the
+ * question.
+ *
+ * - **Q1. API shape.:** A `List` with `ListItem` parts (like Accordion and AccordionItem), `List` taking raw `<li>`
+ *   children, or an `items` data prop (like NativeSelect)?
+ * - **Q2. Elements.:** `ul` only; `ul` or `ol` (through `as` or an `ordered` prop); or `dl` too, for key and value rows
+ *   like GOV.UK's Summary list?
+ * - **Q3. Markers.:** None with lines (always `role="list"`, forced as TagList does), or numbers kept on an `ol`?
+ * - **Q4. Row content.:** Free children only, or named parts (title, description, leading media, trailing meta,
+ *   actions) like Card's props and shadcn's Item? _(Options A and B)_
+ * - **Q5. Whole-row links.:** _(Options A and C)_
+ * - **Q6. Actions in rows.:** Allowed beside a row link or only in non-link rows, how many, and do they wrap under the
+ *   text on narrow screens? _(Options B and D)_
+ * - **Q7. Lines.:** Between rows only, or also above the first and below the last (as Accordion)? Full width or inset?
+ *   Hot dog thick `ink` like Accordion? _(Options A and B)_
+ * - **Q8. A box.:** Bare rows only (wrap in a Card for a box), or an outlined variant (Carbon's Contained list,
+ *   shadcn's `outline`)? _(Option C)_
+ * - **Q9. Density.:** How much do rows shrink under `data-density="compact"`? The options are a new row-padding token
+ *   with a `compact` value, or rows sized from `control-md`. Or no compact look at all? _(Option D)_
+ * - **Q10. Name.:** Require `aria-label` or `aria-labelledby` like TagList, make it optional, or none?
+ * - **Q11. Removing rows.:** Does List move focus after a row is removed, like TagList, or leave it to the page?
+ * - **Q12. List or Table.:** Where's the line: one column with details versus columns read across and sorted? Is a
+ *   guidance page (`docs/brand/lists.md`) wanted that also covers Card lists and Accordion? _(Option A)_
+ * - **Q13. Interactive lists.:** Confirm out of scope: no listbox or grid, with selection going to the choice controls
+ *   and a later Select or Combobox.
  */
 export const Options_: Story = {
   name: "Options",

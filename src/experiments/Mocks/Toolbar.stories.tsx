@@ -138,7 +138,45 @@ function Note() {
 
 /**
  * Draft looks for Toolbar (Linear SHA-13), side by side in every theme. Pressed tools are drawn here, styled from
- * aria-pressed, since there's no Toggle yet. Nothing here is decided.
+ * aria-pressed, since there's no Toggle yet.
+ *
+ * ## Four styling options to choose between
+ *
+ * These are four different looks for the same component, not four components. Each is drawn below in light, dark, and
+ * hot dog. Nothing is decided: pick one, or mix parts of them.
+ *
+ * - **Option A. Bare row, wraps on a phone:** A pressed tool is filled like a primary button, the row has no box, and
+ *   at 320px the groups wrap onto a second row. Nothing changes in hot dog but the buttons' own looks. _(answers Q4,
+ *   Q5, and Q12)_
+ * - **Option B. Boxed, a More menu on a phone:** A pressed tool gets an ink edge and a bolder icon, the row is a box
+ *   with an edge like RichText's (a thick ink edge and a hard shadow in hot dog), and at 320px the last groups move
+ *   into More tools, drawn open. _(answers Q4, Q5, and Q12)_
+ * - **Option C. Compact words above a task list, scrolls on a phone:** Actions on chosen tasks with an icon and a word,
+ *   no toggles, compact density set by the toolbar itself, and a line under the row (thick ink in hot dog). At 320px
+ *   the row scrolls sideways inside its own box. _(answers Q4, Q5, Q6, and Q12)_
+ * - **Option D. A filter bar is a named group, not a toolbar:** Search and selects keep their own labels and Tab stops
+ *   in a group named Filters, with a result count after them. At 320px each field takes the full width. _(answers Q1
+ *   and Q3)_
+ *
+ * ## Open questions
+ *
+ * Still open on the Linear ticket. Where an option above draws an answer to a question, its letter follows the
+ * question.
+ *
+ * - **Q1. Is a filter bar a toolbar?:** _(Option D)_
+ * - **Q2. Parts API.:**
+ * - **Q3. Which controls may go inside:** , given that Checkbox, Switch, and Chip become unreachable and NativeSelect
+ *   and Input lose arrow keys. _(Option D)_
+ * - **Q4. Toggle buttons.:** _(Options A, B, and C)_
+ * - **Q5. Overflow at 320px.:** _(Options A, B, and C)_
+ * - **Q6. Density.:** _(Option C)_
+ * - **Q7. Disabled items.:**
+ * - **Q8. Focus at the ends.:**
+ * - **Q9. Home and End.:**
+ * - **Q10. Vertical orientation.:**
+ * - **Q11. The name.:**
+ * - **Q12. Its look.:** _(Options A, B, and C)_
+ * - **Q13. Order.:** Build it before Menu and Tooltip, with no overflow menu and no tooltips, or after them.
  */
 export const Options_: Story = {
   name: "Options",

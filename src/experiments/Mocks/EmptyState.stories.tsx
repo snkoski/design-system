@@ -141,7 +141,57 @@ const firstUse = {
 
 /**
  * Draft looks for EmptyState (Linear SHA-11), side by side in every theme. Each option shows it in two places it would
- * really sit: alone in a page section, and inside a Card or where a table would be. Nothing here is decided.
+ * really sit: alone in a page section, and inside a Card or where a table would be.
+ *
+ * ## Four styling options to choose between
+ *
+ * These are four different looks for the same component, not four components. Each is drawn below in light, dark, and
+ * hot dog. Nothing is decided: pick one, or mix parts of them.
+ *
+ * - **Option A. Centered, icon above, no box:** A Lucide icon at icon-lg in ink-muted, a heading-sm heading, centered,
+ *   text no wider than measure. It sits in whatever holds it, so in a Card it's just the card's content. An all-done
+ *   state differs only in its words. _(answers Q2, Q3, Q4, Q5, and Q10)_
+ * - **Option B. Start-aligned, text only, dashed edge:** No visual, a body-strong heading, lined up with the page's
+ *   start edge inside a dashed border-strong edge (Primer's border). In a table the headers stay and it's one
+ *   full-width row, as Polaris does, here for no search results. _(answers Q3, Q4, Q5, Q9, and Q10)_
+ * - **Option C. A picture, in Card's box, with a compact size:** A neutral picture in track and border-strong, a
+ *   heading-md heading, and two actions, in a box with Card's edge (thick ink and the hard shadow in hot dog). In a
+ *   Card it can't have a box of its own, so it drops the picture and uses a compact size, as Atlassian and Carbon do in
+ *   small spaces. _(answers Q3, Q4, Q5, and Q6)_
+ * - **Option D. Icon beside the words, table headers dropped:** The icon in a track circle at the start, the words and
+ *   actions beside it, start-aligned, so it stays short in a panel. Where a table would be, the headers go and the
+ *   empty state fills a table-sized box, as Carbon does. _(answers Q3, Q5, and Q9)_
+ *
+ * ## Open questions
+ *
+ * Still open on the Linear ticket. Where an option above draws an answer to a question, its letter follows the
+ * question.
+ *
+ * - **Q1. Structure:** props with slots like Card (`title`, `description`, `icon`, `actions`), a parts API like
+ *   shadcn's, or composing Card?
+ * - **Q2. Heading:** always a real heading with `headingLevel` 2 to 6, or optional? Default `h2`, `h3`, or `h4`? Size
+ *   `heading-sm`, `heading-md`, or body-strong? _(Option A)_
+ * - **Q3. Visual:** none, an icon slot only (Lucide at `icon-lg`, `aria-hidden`, `ink-muted` or `ink`), an illustration
+ *   slot (an image with its own `alt`), or both? How does a page keep it neutral? _(Options A, B, C, and D)_
+ * - **Q4. Box:** no box (it sits in whatever holds it), a Card-like box, a dashed or quiet edge, or a choice between
+ *   them as a variant? What does hot dog do to each? _(Options A, B, and C)_
+ * - **Q5. Sizes and alignment:** one size, or a compact size for panels and table rows (Primer, Atlassian)? Centered or
+ *   start-aligned? Is the text width capped at `measure`? _(Options A, B, C, and D)_
+ * - **Q6. Actions:** an `actions` slot taking any Buttons and ButtonLinks, or `primaryAction` and `secondaryAction`?
+ *   Any limit on how many, or which variants? _(Option C)_
+ * - **Q7. Announcing:** never (the page's job), an opt-in prop using an always-mounted polite region filled after mount
+ *   (Spinner's way, and Base UI's `Combobox.Empty`), or always `role="status"`? If announced, the whole content or only
+ *   the heading and description?
+ * - **Q8. Focus:** nothing (the page moves it), a `ref` a page can focus (the heading with `tabindex="-1"`, as
+ *   ErrorSummary does), or guidance only?
+ * - **Q9. Outer element:** `div` only, or `as` with `section` (a named region)? How does it sit inside a future Table
+ *   or List (a full-width row, Polaris's way)? _(Options B and D)_
+ * - **Q10. Kinds:** one component for first use, no results, and "all done", with the difference only in the copy? Or a
+ *   `kind` that changes something? Are errors in scope at all, given `voice.md` keeps humor out of them? _(Options A
+ *   and B)_
+ * - **Q11. Dev warnings:** `headingLevel` without a title (as Card does), or an empty title?
+ * - **Q12. Name and guidance:** keep `EmptyState`? Add a guidance page (`docs/brand/empty-states.md`) and an
+ *   `industry.md` section?
  */
 export const Options_: Story = {
   name: "Options",

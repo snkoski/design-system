@@ -229,9 +229,45 @@ function CreateCombobox({ id }: { id: string }) {
 
 /**
  * Draft looks for Combobox (Linear SHA-22), a text field that filters a list as you type, side by side in every theme.
- * Each list is drawn open and static under a closed Input, so the fields can be compared: the open one uses Input's
- * own field classes and the inset buttons NumberField and DatePicker use. The list is the look Menu and Select's
- * mocks share. Nothing here is decided.
+ * Each list is drawn open and static under a closed Input, so the fields can be compared: the open one uses Input's own
+ * field classes and the inset buttons NumberField and DatePicker use. The list is the look Menu and Select's mocks
+ * share.
+ *
+ * ## Four styling options to choose between
+ *
+ * These are four different looks for the same component, not four components. Each is drawn below in light, dark, and
+ * hot dog. Nothing is decided: pick one, or mix parts of them.
+ *
+ * - **Option A. One value, clear and list buttons:** A × clears the field and a chevron shows the whole list, inside
+ *   the field’s end, and the first match is highlighted while you type, so Enter picks it. _(answers Q11 and Q13)_
+ * - **Option B. Several, chips in the field:** Choosing several, each chosen person is a gray chip with a × inside the
+ *   field, before the words being typed, and a check marks them in the list. _(answers Q2 and Q3)_
+ * - **Option C. Several, a count in the field:** Choosing several, one chip says how many are chosen and its × clears
+ *   them all, and the list shows the chosen people first (Carbon). _(answers Q2 and Q3)_
+ * - **Option D. No matches, a row to create one, on a phone:** When nothing matches, a line says so in words and a row
+ *   offers to create it, and at 320px on touch the list is as wide as the field, with 44px rows. _(answers Q6, Q9, and
+ *   Q14)_
+ *
+ * ## Open questions
+ *
+ * Still open on the Linear ticket. Where an option above draws an answer to a question, its letter follows the
+ * question.
+ *
+ * - **Q1.** Combobox, Autocomplete, or both?
+ * - **Q2.** Several choices: a `multiple` prop, or a separate component? _(Options B and C)_
+ * - **Q3.** Chosen items: Base UI chips with Tag's look; a TagList beside the field; or a count? _(Options B and C)_
+ * - **Q4.** Options as data (like NativeSelect) or as children?
+ * - **Q5.** Typed text that matches nothing: dropped (Base UI) or kept for the page to check (like DatePicker)?
+ * - **Q6.** Creating an option: none; a "Create '…'" row with `onCreate`; or a Dialog pattern? _(Option D)_
+ * - **Q7.** Loading: a `loading` prop with words in Status, or the page's job?
+ * - **Q8.** Result counts: always announced, only "no results", or the page's job?
+ * - **Q9.** No-results words: fixed, required prop, or a default with a prop? _(Option D)_
+ * - **Q10.** Escape while closed clears the value: keep or stop?
+ * - **Q11.** Clear and Trigger buttons: which, and Tab stops or not? _(Option A)_
+ * - **Q12.** Read-only: let the list open to browse, or not?
+ * - **Q13.** Highlight the first match while typing (`autoHighlight`)? _(Option A)_
+ * - **Q14.** At 320px on touch: popup as wide as the field or the screen; `modal` or not? _(Option D)_
+ * - **Q15.** Which of Select and Combobox is built first, and what goes in `src/internal/`?
  */
 export const Options_: Story = {
   name: "Options",

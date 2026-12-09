@@ -79,8 +79,57 @@ function MockDrawer({
 /**
  * Draft looks for Drawer (Linear SHA-15), side by side in every theme: the side navigation on a phone, below the large
  * breakpoint. It matches Dialog's mock: the same surface, shadow, backdrop, and close button, and in hot dog the thick
- * ink edge and hard shadow. The current page is marked with a fill and bold words, not color alone. Nothing here is
- * decided.
+ * ink edge and hard shadow. The current page is marked with a fill and bold words, not color alone.
+ *
+ * ## Four styling options to choose between
+ *
+ * These are four different looks for the same component, not four components. Each is drawn below in light, dark, and
+ * hot dog. Nothing is decided: pick one, or mix parts of them.
+ *
+ * - **Option A. Start edge, title and close button:** Slides in from the start edge, 17rem wide so a strip of page
+ *   stays tappable, a visible title with an × beside it. Hot dog's thick edge is on the inner side only. _(answers Q2,
+ *   Q7, Q8, Q10, and Q15)_
+ * - **Option B. End edge, title hidden:** From the end edge, as USWDS's menu does. The title names it for screen
+ *   readers only, so the × leads. _(answers Q2 and Q8)_
+ * - **Option C. Full width on phones:** The panel fills the screen, so there's no backdrop and no page strip; only the
+ *   × closes it. _(answers Q10 and Q12)_
+ * - **Option D. Floating, inset from the edges:** A gap from the screen's edges and round corners all round, so it
+ *   reads like Dialog's box, with the full ink edge in hot dog. _(answers Q10 and Q15)_
+ *
+ * ## Open questions
+ *
+ * Still open on the Linear ticket. Where an option above draws an answer to a question, its letter follows the
+ * question.
+ *
+ * - **Q1. Built on:** Base UI Drawer (swipe, popup focus by default), or Dialog positioned at an edge (no swipe, as
+ *   Base UI suggests when gestures aren't needed)?
+ * - **Q2. Edge:** start only (flips in RTL, through `dir` or `DirectionProvider`), a `side` prop of start or end, or
+ *   physical left and right? `swipeDirection` must follow the choice. _(Options A and B)_
+ * - **Q3. Swipe:** swipe to close only, swipe to open too (`SwipeArea` at the edge, which can clash with the browser's
+ *   back gesture), or no swipe?
+ * - **Q4. Modal:** always modal, or a `modal` prop (non-modal leaves the page scrollable and focusable, which WCAG 2.4.11
+ *   flags)?
+ * - **Q5. First focus:** the popup (Base UI's default), the first link or the current page's link, or the close button?
+ *   Dialog's choice matters for matching.
+ * - **Q6. Closing on navigation:** the component closes when any link inside is clicked, or the app closes it through
+ *   `open` and `onOpenChange`?
+ * - **Q7. Close button:** built in (its name, its place, and an × icon, which could be shared with Tag and FileInput),
+ *   or the app's own? _(Option A)_
+ * - **Q8. Title:** required and visible, required but visually hidden, or optional with `aria-label`? What level is it,
+ *   given Base UI's fixed `h2`? _(Options A and B)_
+ * - **Q9. API shape:** one component with a `trigger` prop and children, or parts like Tabs (`Drawer`, `DrawerTrigger`,
+ *   `DrawerContent`, …)?
+ * - **Q10. Width:** a new size token, a fixed rem width with a maximum such as `calc(100vw - …)` so a strip of page
+ *   stays tappable, or full width on phones? _(Options A, C, and D)_
+ * - **Q11. Motion:** a full-width slide (`translateX(-100%)`) or a `--motion-distance` slide with a fade? Under reduced
+ *   motion, a fade only (as for other slides), or the full slide kept, as movement that shows where the panel lives?
+ * - **Q12. Backdrop:** a new semantic scrim token per theme (with hot dog's look), or no dimming? Is it shown in forced
+ *   colors? _(Option C)_
+ * - **Q13. Safe areas:** pad the panel with `env(safe-area-inset-*)` on the opening edge and the bottom, and does the
+ *   page need `viewport-fit=cover`? Use `100dvh` or `inset: 0` for height?
+ * - **Q14. Stacking:** settle revisit.md's stacking tokens now, or wait for Dialog?
+ * - **Q15. Hot dog:** a hard shadow and a thick ink edge on the panel's inner edge only, like a card's, or none?
+ *   _(Options A and D)_
  */
 export const Options_: Story = {
   name: "Options",

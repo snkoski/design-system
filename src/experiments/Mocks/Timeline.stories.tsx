@@ -79,7 +79,54 @@ const events: Event[] = [
 
 /**
  * Draft looks for Timeline (Linear SHA-19), side by side in every theme: the history of one invoice, newest first.
- * Nothing here is decided.
+ *
+ * ## Four styling options to choose between
+ *
+ * These are four different looks for the same component, not four components. Each is drawn below in light, dark, and
+ * hot dog. Nothing is decided: pick one, or mix parts of them.
+ *
+ * - **Option A. Dots on a line, date above the title:** A small ink-muted dot per event on a border-strong line, the
+ *   full date over a body-strong title, a note under it, and the status in a Badge's words. No heading per event.
+ *   _(answers Q4, Q6, Q9, and Q10)_
+ * - **Option B. Icons in circles, with a byline:** A Lucide icon per kind of event in a bordered circle (Primer), on a
+ *   decorative border line. Who did it and when on one line under the title; the status Badge beside the title.
+ *   _(answers Q4, Q9, and Q10)_
+ * - **Option C. Dates in a column, lines between, no markers:** Built on List's rows (HMRC and MOJ). The date sits in
+ *   its own column, each title is a real heading, and lines between events replace the connecting line. A link in the
+ *   event's words is ink and underlined. _(answers Q2, Q5, and Q10)_
+ * - **Option D. Phone width, relative times, earlier events folded:** Relative times for recent events, with the full
+ *   date beside them in ink-muted, a link inside an event, and a button that shows the 2 earlier events. Hot dog draws
+ *   the line and dots in thick ink. _(answers Q7, Q11, Q12, and Q14)_
+ *
+ * ## Open questions
+ *
+ * Still open on the Linear ticket. Where an option above draws an answer to a question, its letter follows the
+ * question.
+ *
+ * - **Q1. Built on:** an `<ol role="list">`, a `<ul>`, `div`s with headings (MOJ), or a Feed?
+ * - **Q2. Relation to List:** a separate component, a List variant, or built on List's row once it exists? _(Option C)_
+ * - **Q3. API shape:** events as data (an `events` array, like NativeSelect's `options`), or parts as children
+ *   (`Timeline` and `TimelineItem`, like Tabs or Card)?
+ * - **Q4. Each event's parts:** title, date, description, status, icon, byline, and actions or links. Which ones, and
+ *   which are required? _(Options A and B)_
+ * - **Q5. A heading per event:** a real heading with `headingLevel` (MOJ, HMRC), or plain text (Primer)? _(Option C)_
+ * - **Q6. Dates:** _(Option A)_
+ * - **Q7. Relative times:** _(Option D)_
+ * - **Q8. Order:** newest first, oldest first, or a prop? And is the order the page's job, with the component only
+ *   rendering it?
+ * - **Q9. Icons and status:** a marker per event (dot, icon, or nothing), a `tone` like Badge's, or a Badge in the
+ *   slot? What words carry the status for screen readers (Q6, never color alone)? _(Options A and B)_
+ * - **Q10. The connecting line:** decorative `border`, `border-strong`, or none? Drawn as a border, so it survives
+ *   forced colors, or hidden there? _(Options A, B, and C)_
+ * - **Q11. Actions and links inside an event:** allowed in which slots? Is the event title itself a link (Card's
+ *   pattern)? _(Option D)_
+ * - **Q12. Long histories:** nothing (the page paginates), a Collapsible group of older events, a "Show more" button
+ *   with the focus and announcement rules from Primer, or a prop with a count? _(Option D)_
+ * - **Q13. The outer element and its name:** is the list name required (TagList's union)? Does it take `as`?
+ * - **Q14. Hot dog and density:** the card-like hard shadow, a thick ink line, or nothing? Does compact density tighten
+ *   the rows? _(Option D)_
+ * - **Q15. Steppers:** does the guidance page name a future stepper or progress tracker as a separate component, and
+ *   say not to use Timeline for one?
  */
 export const Options_: Story = {
   name: "Options",
