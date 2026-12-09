@@ -1,0 +1,312 @@
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import * as AccordionItemStories from "./AccordionItem.stories";
+import * as AccordionStories from "./Accordion.stories";
+import { Code } from "@/how-it-works/Code";
+import { Parts } from "@/how-it-works/components/Accordion";
+import { Contents } from "@/how-it-works/Contents";
+
+<Meta of={AccordionStories} name="How it works" />
+
+# How Accordion works
+
+An accordion is a stack of sections, each with a heading that opens and closes it, such as an FAQ. This page walks through the real code underneath it: what the two components render, how their props reach Base UI, how each title becomes a real heading, and how the CSS draws the rows. The button, chevron, and opening panel are shared with Collapsible, and [How Collapsible works](?path=/docs/components-collapsible--how-it-works) explains them. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+
+<Contents />
+
+## What it's made of
+
+[Base UI](https://base-ui.com), the library most components are built on, has an Accordion, and this is it, styled. Base UI keeps which sections are open, does each button's `aria-expanded` and `aria-controls`, Enter and Space, and opening and closing, including find-in-page. Since the ARIA Authoring Practices' 2026 change, it has no arrow keys between sections: each button is its own Tab stop.
+
+<table>
+  <thead>
+    <tr><th>File</th><th>Its job</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Accordion.tsx</code></td><td>The group. It holds which sections are open, lets several be open unless <code>multiple</code> is false, keeps closed content in the page, and tells its sections their heading level.</td></tr>
+    <tr><td><code>AccordionItem.tsx</code></td><td>One section: a heading holding its button, and the panel under it.</td></tr>
+    <tr><td><code>context.ts</code></td><td>The heading level, passed from the group to its sections.</td></tr>
+    <tr><td><code>accordion.css</code></td><td>What's its own: the lines between sections, the heading reset, a button as wide as the row, and the content's padding.</td></tr>
+    <tr><td><code>src/internal/disclosure.css</code>, <code>DisclosureIcon.tsx</code>, and <code>disclosureProps.ts</code></td><td>What it shares with Collapsible: the button's look and states, the chevron and its turn, the panel's opening, and the button props left out. Not exported.</td></tr>
+    <tr><td><code>src/internal/warn.ts</code> and <code>cx.ts</code></td><td>A development warning for a blank title, and a helper that joins class names. Not exported.</td></tr>
+    <tr><td><code>index.ts</code></td><td>What the package exports: <code>Accordion</code>, <code>AccordionItem</code>, and the <code>AccordionProps</code>, <code>AccordionItemProps</code>, and <code>AccordionHeadingLevel</code> types.</td></tr>
+    <tr><td>The test and stories files</td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr><th>Base UI part</th><th>Renders</th><th>What it provides</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Accordion.Root</code></td><td><code>{"<div>"}</code></td><td>Which sections are open, as a list of their values, controlled by <code>value</code> or starting from <code>defaultValue</code>; <code>multiple</code>; and <code>hiddenUntilFound</code> for every panel.</td></tr>
+    <tr><td><code>Accordion.Item</code></td><td><code>{"<div>"}</code></td><td>One section, identified by its <code>value</code>.</td></tr>
+    <tr><td><code>Accordion.Header</code></td><td><code>{"<h3>"}</code>, or the level given</td><td>The heading the button sits in.</td></tr>
+    <tr><td><code>Accordion.Trigger</code></td><td><code>{"<button type=\"button\">"}</code></td><td>The section's button: <code>aria-expanded</code>, and <code>aria-controls</code> while open.</td></tr>
+    <tr><td><code>Accordion.Panel</code></td><td><code>{"<div>"}</code></td><td>The section's content, kept in the page while closed with <code>hidden="until-found"</code>. Base UI makes it a named region; this one isn't.</td></tr>
+  </tbody>
+</table>
+
+## Using it in React
+
+Import both from the package: `import { Accordion, AccordionItem } from "design-system"`. The Accordion holds the sections: an `AccordionItem` for each, with a `title`, its content as children, and a `value` if you want to start some open (`defaultValue`) or control which are open (`value` with `onValueChange`). Several can be open at once; `multiple={false}` keeps one. `headingLevel` sets every title's heading, `<h3>` by default. An Accordion's `className`, `ref`, and other props go on its outer `<div>`; an AccordionItem's `ref` and other props go on its button, and its `className` on its `<div>`.
+
+Here's a real accordion, the JSX that makes it, and the HTML it has rendered right now. It's controlled, so the open sections show in the JSX.
+
+<Unstyled>
+  <Parts />
+</Unstyled>
+
+## What it renders
+
+Each element in the HTML above, and why it's there:
+
+<table>
+  <thead>
+    <tr><th>Element</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>{"<div class=\"accordion\">"}</code></td><td>The group: a plain container with the line above the first section. Your <code>className</code>, <code>ref</code>, and other props land here.</td></tr>
+    <tr><td><code>{"<div class=\"accordion__item\">"}</code></td><td>One section, with the line below it. An AccordionItem's <code>className</code> lands here.</td></tr>
+    <tr><td><code>{"<h3 class=\"accordion__heading\">"}</code></td><td>A real heading, so screen reader users can jump between sections. Its level comes from <code>headingLevel</code>; its size never changes. It holds only the button, as the ARIA Authoring Practices ask.</td></tr>
+    <tr><td><code>{"<button class=\"disclosure__trigger accordion__trigger\">"}</code></td><td>The section's button: its one Tab stop, the whole row wide. <code>aria-expanded</code> says whether it's open; while open, <code>aria-controls</code> points at the panel. An AccordionItem's <code>ref</code>, <code>id</code>, and other props land here.</td></tr>
+    <tr><td><code>{"<svg class=\"disclosure__icon\" aria-hidden=\"true\">"}</code> and <code>{"<span class=\"disclosure__label\">"}</code></td><td>The chevron, hidden from screen readers, and the title's words, which name the button.</td></tr>
+    <tr><td><code>{"<div class=\"disclosure__panel accordion__panel\">"}</code></td><td>The panel, with no role and no name: Base UI would make each a named region, but the ARIA Authoring Practices advise against that once more than about six can be open, and screen reader users already reach each section by its heading. While closed it stays in the page with <code>hidden="until-found"</code>.</td></tr>
+    <tr><td><code>{"<div class=\"accordion__content\">"}</code></td><td>Your content, lined up with the title's words.</td></tr>
+  </tbody>
+</table>
+
+## Types
+
+Every type the two components' code uses: the five of their own, one from `src/internal/`, one from Base UI, three from React, and the TypeScript syntax that builds them. First, every prop of each component, read from the code and its comments when the page loads. The group:
+
+<ArgTypes of={AccordionStories} />
+
+And one section:
+
+<ArgTypes of={AccordionItemStories} />
+
+### `AccordionProps`
+
+<Code file="components/Accordion/Accordion.tsx" name="AccordionProps" />
+
+Everything `<Accordion>` takes. It starts from `HTMLAttributes<HTMLDivElement>`, every attribute a `<div>` takes, since everything goes to the outer `<div>`. `Omit` takes out the props `OwnProps` declares again (`keyof OwnProps`) and `role`, which would change what the container is; it's dropped at runtime too. It's exported: `import type { AccordionProps } from "design-system"`.
+
+### `OwnProps` in `Accordion.tsx`
+
+<Code file="components/Accordion/Accordion.tsx" name="OwnProps" />
+
+The props the group declares itself. `value` and `defaultValue` are lists of the open sections' `value`s, `string[]`, even with `multiple={false}`, as Base UI takes them. Not exported.
+
+### `AccordionHeadingLevel`
+
+<Code file="components/Accordion/context.ts" name="AccordionHeadingLevel" />
+
+The levels `headingLevel` takes: a union of number literals, so it's exactly 2 to 6, and anything else doesn't compile. There's no 1, since a page has one `<h1>`, its own title. Declared in `context.ts`, where the level is passed on, and exported from `Accordion.tsx`, so an app can type a level it works out: `import type { AccordionHeadingLevel } from "design-system"`.
+
+### `AccordionItemProps`
+
+<Code file="components/Accordion/AccordionItem.tsx" name="AccordionItemProps" />
+
+Everything `<AccordionItem>` takes. It starts from `HTMLAttributes<HTMLButtonElement>`, since everything but `className` goes to the section's button. `Omit` takes out the props `OwnProps` declares again, which includes `title`, the HTML tooltip attribute, since here `title` is the heading's words, and the ones in `DisclosureLeftOut`. It's exported.
+
+### `OwnProps` in `AccordionItem.tsx`
+
+<Code file="components/Accordion/AccordionItem.tsx" name="OwnProps" />
+
+The section's own props. `title` is `Exclude<ReactNode, undefined | null | boolean>`, so a section with no title doesn't compile; a blank string still does, which the development warning catches. `value` is optional: Base UI makes one up, but you need your own to start a section open or control it. Not exported.
+
+### From `src/internal`
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>DisclosureLeftOut</code></td><td>The button attributes left out, shared with Collapsible, and explained in [How Collapsible works](?path=/docs/components-collapsible--how-it-works#from-srcinternal).</td><td><code>AccordionItemProps</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseAccordion.Root.ChangeEventDetails</code></td><td>What Base UI says about a section opening or closing: why, the browser event, and <code>cancel()</code> to stop it.</td><td><code>onValueChange</code>'s second argument.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+The two components' code imports three types from React (`import type { HTMLAttributes, ReactNode, Ref } from "react"`).
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where they use it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HTMLAttributes&lt;HTMLDivElement&gt;</code> and <code>HTMLAttributes&lt;HTMLButtonElement&gt;</code></td><td>Every attribute an HTML element takes, as React props.</td><td>The start of <code>AccordionProps</code> (the outer <code>{"<div>"}</code>) and <code>AccordionItemProps</code> (the section's button).</td></tr>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render, including <code>null</code>, <code>undefined</code>, and booleans, which render nothing.</td><td>The group's <code>children</code>, a section's <code>title</code> (less the values that render nothing) and <code>children</code>.</td></tr>
+    <tr><td><code>Ref&lt;HTMLDivElement&gt;</code> and <code>Ref&lt;HTMLButtonElement&gt;</code></td><td>What a <code>ref</code> prop accepts.</td><td>The group's <code>ref</code> (its <code>{"<div>"}</code>) and a section's (its button).</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where they use it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out.</td><td><code>AccordionProps</code> and <code>AccordionItemProps</code>.</td></tr>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out.</td><td>A section's <code>title</code>.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of <code>Type</code>'s props, as a union of strings.</td><td><code>keyof OwnProps</code> in both.</td></tr>
+    <tr><td><code>A | B</code> and literal types</td><td>A union of exact values.</td><td><code>AccordionHeadingLevel</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits both at once.</td><td><code>AccordionProps</code> and <code>AccordionItemProps</code>.</td></tr>
+    <tr><td><code>as const</code></td><td>Keeps a value's exact type: <code>`h${level}`</code> stays <code>"h2" | "h3" | …</code> rather than any string, so JSX accepts it as a tag.</td><td>The heading's tag in <code>AccordionItem</code>.</td></tr>
+  </tbody>
+</table>
+
+## The group
+
+<Code file="components/Accordion/Accordion.tsx" name="Accordion" />
+
+- **Several open by default.** `multiple` defaults to `true`, so opening a section leaves the others as they are, and people can compare two. With `false`, Base UI closes the open one when another opens. Base UI still opens every `defaultValue` it's given, so the JSDoc asks for one.
+- **Closed content stays.** `hiddenUntilFound` on the Root applies to every panel, so find-in-page searches closed sections and opens the one it finds a match in.
+- **The heading level.** The Accordion provides `headingLevel` through `AccordionContext`, so every section reads the same level without passing it to each.
+- **`role`** is taken off the props, in case it's passed anyway.
+
+<Code file="components/Accordion/context.ts" name="AccordionContext" />
+
+## Each section
+
+<Code file="components/Accordion/AccordionItem.tsx" name="AccordionItem" />
+
+- **The heading.** It reads the level with React's `use` and builds the tag, `h3` by default, which Base UI's Header renders through `render`.
+- **The warning.** A blank title leaves the button with no name, so a development warning says so.
+- **Where props go.** `value` and `className` go to Base UI's Item; everything else goes to the button, through `withoutLeftOut`, with your `ref`. A page's `id` replaces Base UI's generated one, and the panel still points at it.
+- **No region.** The panel gets `role={undefined}` and `aria-labelledby={undefined}`, which replace Base UI's.
+- **An AccordionItem outside an Accordion** throws Base UI's own error at once ("AccordionRootContext is missing"), so it needs no warning of its own.
+
+## Functions
+
+Every function the two components' code calls: their own, the ones they borrow from `src/internal/`, and React's.
+
+### In `Accordion.tsx`
+
+#### `Accordion`
+
+The group, walked through in [The group](#the-group).
+
+### In `AccordionItem.tsx`
+
+#### `AccordionItem`
+
+One section, walked through in [Each section](#each-section).
+
+### In `context.ts`
+
+`context.ts` declares no function, only `AccordionContext`, made by React's `createContext`, with `3` as its starting value: what a section reads outside a provider, though Base UI's own error stops that first.
+
+### From `src/internal`
+
+#### `withoutLeftOut`
+
+<Code file="internal/disclosureProps.ts" name="withoutLeftOut" />
+
+Takes the left-out props off whatever a section was passed, so they never reach its button. Shared with Collapsible.
+
+#### `DisclosureIcon`
+
+<Code file="internal/DisclosureIcon.tsx" name="DisclosureIcon" />
+
+The chevron, shared with Collapsible: hidden from screen readers, and turned by the CSS from `aria-expanded`.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What they use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins the classes with yours: <code>accordion</code> on the group, <code>accordion__item</code> on each section.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A blank <code>title</code>.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What it does</th><th>What they use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>createContext</code></td><td>Makes a context: a value a component provides to everything inside it, without passing it as a prop.</td><td><code>AccordionContext</code>, the heading level.</td></tr>
+    <tr><td><code>use</code></td><td>Reads the nearest provided value of a context, as <code>useContext</code> does.</td><td>Each section, to read its heading level.</td></tr>
+  </tbody>
+</table>
+
+## The CSS
+
+The button, chevron, and panel's opening are the shared `disclosure.css`, explained rule by rule in [How Collapsible works](?path=/docs/components-collapsible--how-it-works#the-css). Here's what's Accordion's own.
+
+<Code file="components/Accordion/accordion.css" name=".accordion" />
+
+<Code file="components/Accordion/accordion.css" name=".accordion__item" />
+
+Hairlines in `border` above the first section and below each, decorative, like Separator's. The root draws the top one and each item its bottom one, so a page's Tailwind class can change either.
+
+<Code file="components/Accordion/accordion.css" name=".accordion__heading" />
+
+The heading only holds the button. Its browser margin, size, and weight are reset, so every level looks the same, for pages with no CSS reset.
+
+<Code file="components/Accordion/accordion.css" name=".accordion__trigger" />
+
+The whole row is the button. With a mouse it's 40px tall: a 24px line, and `space-2` above and below, the edge counted in. On touch the padding grows to `(target-min - 1lh) / 2` instead, making it 44px.
+
+<Code file="components/Accordion/accordion.css" name=".accordion__panel" />
+
+<Code file="components/Accordion/accordion.css" name=".accordion__content" />
+
+The panel's height variable is Base UI's `--accordion-panel-height`, with a fallback. The content lines up with the title's words, after the chevron, with `space-4` before the next line.
+
+<Code file="components/Accordion/accordion.css" name='[data-theme="hotdog"] .accordion' />
+
+<Code file="components/Accordion/accordion.css" name='[data-theme="hotdog"] .accordion__item' />
+
+<Code file="components/Accordion/accordion.css" name="@media (forced-colors: active)" />
+
+In hot dog mode the lines are the theme's bold `ink`, and nothing presses. In Windows Contrast themes the lines are `CanvasText`, with each button outlined inside them by the shared CSS.
+
+## The whole files
+
+<details>
+<summary><code>Accordion.tsx</code></summary>
+
+<Code file="components/Accordion/Accordion.tsx" />
+
+</details>
+
+<details>
+<summary><code>AccordionItem.tsx</code></summary>
+
+<Code file="components/Accordion/AccordionItem.tsx" />
+
+</details>
+
+<details>
+<summary><code>context.ts</code></summary>
+
+<Code file="components/Accordion/context.ts" />
+
+</details>
+
+<details>
+<summary><code>accordion.css</code></summary>
+
+<Code file="components/Accordion/accordion.css" />
+
+</details>

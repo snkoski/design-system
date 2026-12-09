@@ -1,0 +1,280 @@
+import { ArgTypes, Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import * as CollapsibleStories from "./Collapsible.stories";
+import { Code } from "@/how-it-works/Code";
+import { Parts } from "@/how-it-works/components/Collapsible";
+import { Contents } from "@/how-it-works/Contents";
+
+<Meta of={CollapsibleStories} name="How it works" />
+
+# How Collapsible works
+
+A collapsible is one piece of content hidden under a button, such as "Show salary details". This page walks through the real code underneath it: what it renders, how its props reach Base UI, and how the CSS draws the button and opens the panel, including the CSS it shares with Accordion. Every code block is read from the source files when the page loads, so it's always the code that ships, and the demo is the real component.
+
+<Contents />
+
+## What it's made of
+
+[Base UI](https://base-ui.com), the library most components are built on, has a Collapsible, and this is it, styled. Base UI does the button's `aria-expanded` and `aria-controls`, Enter and Space, and the panel's opening and closing, including find-in-page. Accordion is built from the same pieces, so the button, chevron, and panel are shared with it in `src/internal/`.
+
+<table>
+  <thead>
+    <tr><th>File</th><th>Its job</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Collapsible.tsx</code></td><td>The component. It turns your props into Base UI's parts, names the button from its label, and keeps closed content in the page.</td></tr>
+    <tr><td><code>collapsible.css</code></td><td>What's its own: a button as wide as its words, its height, and the content's line.</td></tr>
+    <tr><td><code>src/internal/disclosure.css</code> and <code>DisclosureIcon.tsx</code></td><td>What it shares with Accordion: the button's look and states, the chevron and its turn, and the panel's opening. Not exported.</td></tr>
+    <tr><td><code>src/internal/warn.ts</code> and <code>cx.ts</code></td><td>A development warning for a blank label, and a helper that joins class names. Not exported.</td></tr>
+    <tr><td><code>index.ts</code></td><td>What the package exports: <code>Collapsible</code> and the <code>CollapsibleProps</code> type.</td></tr>
+    <tr><td><code>Collapsible.test.tsx</code> and <code>Collapsible.stories.tsx</code></td><td>The unit tests, and the stories, which also run as tests in a real browser.</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr><th>Base UI part</th><th>Renders</th><th>What it provides</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Collapsible.Root</code></td><td><code>{"<div>"}</code></td><td>Holds whether it's open, controlled by <code>open</code> or starting from <code>defaultOpen</code>, and calls <code>onOpenChange</code>.</td></tr>
+    <tr><td><code>Collapsible.Trigger</code></td><td><code>{"<button type=\"button\">"}</code></td><td>The button: <code>aria-expanded</code>, <code>aria-controls</code> while open, and Enter and Space from the browser.</td></tr>
+    <tr><td><code>Collapsible.Panel</code></td><td><code>{"<div>"}</code></td><td>The content. With <code>hiddenUntilFound</code>, a closed panel stays in the page with <code>hidden="until-found"</code>, and opens when find-in-page finds a word in it. It sets <code>--collapsible-panel-height</code> while it opens and closes.</td></tr>
+  </tbody>
+</table>
+
+## Using it in React
+
+Import it from the package: `import { Collapsible } from "design-system"`. Give it a `label`, the button's words ("Show salary details"), and its content as children. It starts closed; `defaultOpen` starts it open, and `open` with `onOpenChange` controls it. `className` goes on its outer `<div>`, and `ref` and every other prop go on its button, so a page can focus it or describe it.
+
+Here's a real collapsible, the JSX that makes it, and the HTML it has rendered right now. This one is controlled, so its state shows in the JSX.
+
+<Unstyled>
+  <Parts />
+</Unstyled>
+
+## What it renders
+
+Each element in the HTML above, and why it's there:
+
+<table>
+  <thead>
+    <tr><th>Element</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>{"<div class=\"collapsible\">"}</code></td><td>Base UI's Root. Your <code>className</code> lands here, and only that. <code>data-open</code> or <code>data-closed</code> say its state.</td></tr>
+    <tr><td><code>{"<button class=\"disclosure__trigger collapsible__trigger\">"}</code></td><td>The button: the one Tab stop. <code>aria-expanded</code> says whether it's open, and the CSS draws the chevron from it. While open, <code>aria-controls</code> points at the panel. Your <code>ref</code>, <code>id</code>, and other props land here.</td></tr>
+    <tr><td><code>{"<svg class=\"disclosure__icon\" aria-hidden=\"true\">"}</code></td><td>The chevron, hidden from screen readers so the button's name is only its words.</td></tr>
+    <tr><td><code>{"<span class=\"disclosure__label\">"}</code></td><td>The button's words, your <code>label</code>, which name it.</td></tr>
+    <tr><td><code>{"<div class=\"disclosure__panel collapsible__panel\">"}</code></td><td>The panel. While closed it stays in the page with <code>hidden="until-found"</code>: hidden, but find-in-page searches it and opens it on a match. It has no padding or border of its own, which a hidden-until-found element would still show.</td></tr>
+    <tr><td><code>{"<div class=\"collapsible__content\">"}</code></td><td>Your content, with the line down its start edge.</td></tr>
+  </tbody>
+</table>
+
+## Types
+
+Every type Collapsible's code uses: the two of its own, one from `src/internal/`, one from Base UI, three from React, and the TypeScript syntax that builds them. First, every prop with its type and default, read from the code and its comments when the page loads:
+
+<ArgTypes of={CollapsibleStories} />
+
+### `CollapsibleProps`
+
+<Code file="components/Collapsible/Collapsible.tsx" name="CollapsibleProps" />
+
+Everything `<Collapsible>` takes. It starts from `HTMLAttributes<HTMLButtonElement>`, every attribute a button takes as React props, since everything but `className` goes to the button. `Omit` takes out the props `OwnProps` declares again (`keyof OwnProps`, the names of its props) and the ones in `DisclosureLeftOut`. The `&` joins what's left with `OwnProps`. `HTMLAttributes`, not `ButtonHTMLAttributes`, so `type`, `disabled`, and the `form*` attributes aren't offered: it isn't a form button. It's exported, so an app can type a component that passes props on: `import type { CollapsibleProps } from "design-system"`.
+
+### `OwnProps`
+
+<Code file="components/Collapsible/Collapsible.tsx" name="OwnProps" />
+
+The props it declares itself, with the comments the props table reads. `label` is `Exclude<ReactNode, undefined | null | boolean>`: anything React can render, less the values that render nothing, so a collapsible with no label doesn't compile. A blank string still compiles, which the development warning catches. `children` has no `?`, so content is required. Not exported.
+
+### From `src/internal`
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>DisclosureLeftOut</code></td><td>The button attributes left out, a union of their names, shared with AccordionItem (<code>src/internal/disclosureProps.ts</code>). <code>aria-label</code> and <code>aria-labelledby</code> would give the button a name other than its words; <code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-pressed</code>, and <code>aria-disabled</code> would contradict Base UI's state; <code>aria-hidden</code>, <code>hidden</code>, <code>inert</code>, <code>role</code>, and <code>tabIndex</code> would hide it or take it out of the Tab order; <code>dangerouslySetInnerHTML</code> would replace its words; and <code>defaultValue</code> and <code>defaultChecked</code> mean nothing on a button. They're also dropped at runtime (see [`withoutLeftOut`](#withoutleftout)).</td><td><code>CollapsibleProps</code>.</td></tr>
+  </tbody>
+</table>
+
+### From Base UI
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where it's used</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BaseCollapsible.Root.ChangeEventDetails</code></td><td>What Base UI says about an opening or closing: why (<code>reason</code>: the button, or something else such as find-in-page), the browser event, and <code>cancel()</code> to stop it.</td><td><code>onOpenChange</code>'s second argument.</td></tr>
+  </tbody>
+</table>
+
+### From React
+
+Collapsible's code imports three types from React (`import type { HTMLAttributes, ReactNode, Ref } from "react"`).
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>What it is</th><th>Where Collapsible uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HTMLAttributes&lt;HTMLButtonElement&gt;</code></td><td>Every attribute an HTML element takes, as React props: <code>id</code>, <code>title</code>, <code>style</code>, <code>{"aria-*"}</code>, <code>{"data-*"}</code>, and event handlers such as <code>onFocus</code>.</td><td>The start of <code>CollapsibleProps</code>, and <code>withoutLeftOut</code>'s view of what was passed.</td></tr>
+    <tr><td><code>ReactNode</code></td><td>Anything React can render: an element, a string, a number, or a list of them. <code>null</code>, <code>undefined</code>, and booleans count too, and render nothing.</td><td><code>label</code> (less the values that render nothing) and <code>children</code>, and the component's return.</td></tr>
+    <tr><td><code>Ref&lt;HTMLButtonElement&gt;</code></td><td>What a <code>ref</code> prop accepts: an object from <code>useRef</code>, or a function React calls with the element.</td><td><code>ref</code>, which reaches the button.</td></tr>
+  </tbody>
+</table>
+
+### From TypeScript
+
+<table>
+  <thead>
+    <tr><th>Type or syntax</th><th>What it means</th><th>Where Collapsible uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Omit&lt;Type, Keys&gt;</code></td><td><code>Type</code> with the props named in <code>Keys</code> taken out.</td><td><code>CollapsibleProps</code>.</td></tr>
+    <tr><td><code>Exclude&lt;Type, Members&gt;</code></td><td>A union with some of its members taken out.</td><td><code>label</code>: <code>ReactNode</code> less <code>undefined</code>, <code>null</code>, and booleans.</td></tr>
+    <tr><td><code>keyof Type</code></td><td>The names of <code>Type</code>'s props, as a union of strings.</td><td><code>keyof OwnProps</code>, so every prop declared again is taken out of the HTML attributes.</td></tr>
+    <tr><td><code>A | B</code></td><td>A union: fits <code>A</code> or <code>B</code>.</td><td>The types inside <code>Exclude</code>, and <code>DisclosureLeftOut</code>.</td></tr>
+    <tr><td><code>A &amp; B</code></td><td>An intersection: fits <code>A</code> and <code>B</code> at once.</td><td><code>CollapsibleProps</code>.</td></tr>
+    <tr><td><code>prop?:</code></td><td>An optional prop, which can be left out.</td><td>Every prop but <code>label</code> and <code>children</code>.</td></tr>
+  </tbody>
+</table>
+
+## The component
+
+<Code file="components/Collapsible/Collapsible.tsx" name="Collapsible" />
+
+- **The warning.** A blank label leaves the button with no name, which TypeScript can't catch when the label comes from data, so a development warning says so.
+- **Where props go.** `open`, `defaultOpen`, and `onOpenChange` go to Base UI's Root, with `className`. Everything else goes to the button, through `withoutLeftOut`, with your `ref`.
+- **Closed content stays.** `hiddenUntilFound` on the panel keeps closed content in the page, hidden with `hidden="until-found"`, so find-in-page searches it. Base UI sets `until-found` once the page's JavaScript runs; the server HTML has a plain `hidden`, which the browser hides too, since `disclosure.css` sets no `display` on a hidden panel.
+
+## Functions
+
+Every function Collapsible's code calls: its own, the ones it borrows from `src/internal/`, and the shared ones.
+
+### In `Collapsible.tsx`
+
+#### `Collapsible`
+
+The component itself, walked through in [The component](#the-component).
+
+### From `src/internal`
+
+#### `withoutLeftOut`
+
+<Code file="internal/disclosureProps.ts" name="withoutLeftOut" />
+
+Takes the props in `DisclosureLeftOut` off whatever was passed, so a prop the type doesn't allow, passed anyway from JavaScript or with a cast, never reaches the button. The names before `...props` are only there to be left out; the underscores mark them unused. Shared with AccordionItem.
+
+#### `DisclosureIcon`
+
+<Code file="internal/DisclosureIcon.tsx" name="DisclosureIcon" />
+
+The chevron, shared with Accordion: Lucide's chevron-right, drawn inline so the package doesn't depend on an icon library. It's hidden from screen readers, and `focusable="false"` keeps old browsers from giving an SVG a Tab stop. The CSS turns it from `aria-expanded`, so it has no props.
+
+### Shared by every component
+
+Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces--how-it-works):
+
+<table>
+  <thead>
+    <tr><th>Function</th><th>What Collapsible uses it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[`cx`](?path=/docs/components-shared-pieces--how-it-works#cx)</td><td>Joins its class, <code>collapsible</code>, with yours.</td></tr>
+    <tr><td>[`warnIfUnnamed`](?path=/docs/components-shared-pieces--how-it-works#warnifunnamed)</td><td>A blank <code>label</code>.</td></tr>
+  </tbody>
+</table>
+
+It calls no React function of its own: Base UI's parts hold its state.
+
+## The CSS
+
+### The button, shared with Accordion
+
+<Code file="internal/disclosure.css" name=".disclosure__trigger" />
+
+The browser's button look is reset, for pages with no CSS reset, and replaced with the button's own: `ink` words at body size, weight 600, on no fill, with a transparent `border-thin` edge for forced colors to show. Its inline padding is `space-2` with the edge counted in. `align-items: flex-start` keeps the chevron on the first line of a label that wraps.
+
+<Code file="internal/disclosure.css" name=".disclosure__trigger:hover" />
+
+<Code file="internal/disclosure.css" name=".disclosure__trigger:active" />
+
+<Code file="internal/disclosure.css" name=".disclosure__trigger:focus-visible" />
+
+Hovering fills it `surface-hover`, and pressing `track-hover`, fading over `duration-fast`. It doesn't press into a shadow: it has none, like a ghost Button. Focus is the standard outline.
+
+### The chevron
+
+<Code file="internal/disclosure.css" name=".disclosure__icon" />
+
+<Code file="internal/disclosure.css" name='.disclosure__trigger[aria-expanded="true"] > .disclosure__icon' />
+
+The chevron's box is `1lh` tall, one line of the button's words, so the icon centers on the first line. It turns from `aria-expanded`, the ARIA state, so what a screen reader hears and what you see can't disagree: a quarter turn, from pointing at the words' end to pointing down. Opening turns it over `duration-base`; closing, an exit, over `duration-fast` with `ease-in`. The turn shows the state, like a switch's thumb, so reduced motion keeps it.
+
+<Code file="internal/disclosure.css" name=".disclosure__icon:dir(rtl)" />
+
+<Code file="internal/disclosure.css" name='.disclosure__trigger[aria-expanded="true"] > .disclosure__icon:dir(rtl)' />
+
+Right to left, the chevron is mirrored to point left while closed, and turns the other way to point down. Both ends list `rotate` then `scaleX`, so the browser turns it smoothly between them, where different lists would flip it.
+
+<Code file="internal/disclosure.css" name=".disclosure__label" />
+
+### The panel
+
+<Code file="internal/disclosure.css" name=".disclosure__panel" />
+
+<Code file="internal/disclosure.css" name=".disclosure__panel[data-starting-style], .disclosure__panel[data-ending-style]" />
+
+<Code file="internal/disclosure.css" name=".disclosure__panel[data-ending-style]" />
+
+The panel's height opens and closes. Base UI measures the content and sets `--collapsible-panel-height` while it moves, and marks the first and last moments with `data-starting-style` and `data-ending-style`, where the height is 0. Animating height is the one exception to the system's motion rules, for now (`docs/revisit.md`). Closing is an exit, so it's faster, with `ease-in`. Under reduced motion it still moves, over a shorter `duration-base`. The panel clips while it moves, with a margin so a focus ring near the content's edge isn't cut off, and while it shows it's a flow root, so the content's margins move with it instead of jumping in at the start. A panel opened by find-in-page opens at once.
+
+<Code file="internal/disclosure.css" name=".disclosure__panel:not([hidden])" />
+
+The flow root is set only while the panel shows. A closed panel is hidden by the browser's own rule for `hidden`: as `until-found`, which keeps it searchable, or as a plain `hidden` in the server HTML before the page's JavaScript runs and in a browser that doesn't know `until-found`, such as an older Safari. A `display` set on the panel itself would override that rule and show closed content.
+
+<Code file="internal/disclosure.css" name="@media (forced-colors: active)" />
+
+In Windows Contrast themes fills disappear, so the button shows as an outlined box in the button text color, and its edge, words, and chevron turn the highlight color on hover and press.
+
+### Collapsible's own
+
+<Code file="components/Collapsible/collapsible.css" name=".collapsible__trigger" />
+
+As wide as its words, like a ghost Button, and wrapping inside its container when they're long. With a mouse it's 32px tall: a 24px line, and `space-1` above and below, the edge counted in. On touch the padding grows to `(target-min - 1lh) / 2` instead, making it 44px, so the words stay centered in the taller box.
+
+<Code file="components/Collapsible/collapsible.css" name=".collapsible__panel" />
+
+<Code file="components/Collapsible/collapsible.css" name=".collapsible__content" />
+
+The content is set off by a `border-thick` line in `border` down its start edge, as GOV.UK's Details are. The line runs under the chevron's center, and the words line up with the button's. It's on the content box, never the panel, which a hidden-until-found element would leave showing.
+
+<Code file="components/Collapsible/collapsible.css" name='[data-theme="hotdog"] .collapsible__content' />
+
+<Code file="components/Collapsible/collapsible.css" name="@media (forced-colors: active)" />
+
+In hot dog mode the line is `ink`, and in Windows Contrast themes `CanvasText`.
+
+## The whole files
+
+<details>
+<summary><code>Collapsible.tsx</code></summary>
+
+<Code file="components/Collapsible/Collapsible.tsx" />
+
+</details>
+
+<details>
+<summary><code>collapsible.css</code></summary>
+
+<Code file="components/Collapsible/collapsible.css" />
+
+</details>
+
+<details>
+<summary><code>src/internal/disclosure.css</code></summary>
+
+<Code file="internal/disclosure.css" />
+
+</details>
