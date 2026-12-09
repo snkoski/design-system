@@ -349,7 +349,8 @@ The message says what's wrong and how to fix it. Warn about values that would ha
 
 - Work on a branch and open a pull request into `main`. See `CONTRIBUTING.md` for the workflow, the required checks, and how to review.
 - Fill in `.github/pull_request_template.md` honestly. Never tick a checklist item that isn't true, and say what you did not check.
-- Chromatic runs on pushes to `main` only, not on pull requests, and snapshots only the stories a change affects (`--only-changed`), to save snapshots. Its visual diff shows up after merging. Don't add screenshots to a pull request; add a recording only for motion or multi-step interactions.
+- Chromatic runs on pushes to `main` only, not on pull requests, and snapshots only the stories a change affects (`--only-changed`), to save snapshots. Its visual diff shows up after merging.
+- A pull request that changes how anything looks gets a screenshot gallery, before and after in all three themes (`/create-screenshot-gallery`). One that changes something you watch happen (motion, hover, focus, keys, or a state changing as it's used) also gets a video walkthrough (`/record-video-walkthrough`). Both skills save to the ignored `tmp/` folder, show the user, and post to the pull request with `gh pr comment --attach` only once the user says so.
 - Chromatic's check passes even when snapshots changed. New and changed stories wait as "must be accepted as baselines" in Chromatic's web app until someone accepts them, so check the build there after a push to `main`.
 - Keep a pull request to one thing, and call out breaking changes (renamed or removed props, tokens, or exports).
 - One session per folder. Run parallel Claude sessions in their own worktrees (`claude -w <name>`, which creates `.claude/worktrees/<name>/`; git ignores the folder). Switch branches only in a folder no other session is using. Each worktree needs its own `pnpm install`.

@@ -16,7 +16,7 @@
 
 Chromatic doesn't run on pull requests. Run Storybook on this branch to check the change, and review Chromatic's visual diff after merging (while visual tests are paused, see `README.md`, look at it yourself).
 
-Add a screen recording here only for what a still image can't show, such as motion or a multi-step interaction. Note anything you checked by hand that the tests don't cover: forced-colors mode, a screen reader, or 400% zoom.
+If this changes how anything looks, post before-and-after screenshots in all three themes as a comment (`/create-screenshot-gallery`), and a video for anything you watch happen, such as motion or keyboard use (`/record-video-walkthrough`). See "Screenshots and recordings" in `CONTRIBUTING.md`. Note anything you checked by hand that the tests don't cover: forced-colors mode, a screen reader, or 400% zoom.
 
 ## Breaking changes
 
