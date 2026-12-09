@@ -64,6 +64,7 @@ Design system links appear twice on purpose: once by system, to see everything o
   - [Error summaries](#error-summaries)
   - [Cards](#cards)
   - [Collapsible sections and accordions](#collapsible-sections-and-accordions)
+  - [Tabs](#tabs)
 
 ## Choosing and building colors
 
@@ -161,6 +162,7 @@ Everything we read from each system, grouped by topic.
 - **Ratings:** [Rating indicators](https://developer.apple.com/design/human-interface-guidelines/rating-indicators)
 - **Cards:** [Boxes](https://developer.apple.com/design/human-interface-guidelines/boxes)
 - **Collapsible sections and accordions:** [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls) (A disclosure triangle points in from the leading edge when closed and down when open; label it with what it reveals)
+- **Tabs:** [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) and [Tab views](https://developer.apple.com/design/human-interface-guidelines/tab-views) (macOS only; avoid more than six tabs, and use nouns for labels)
 
 ### Material Design 3 (Google)
 
@@ -187,6 +189,7 @@ Everything we read from each system, grouped by topic.
 - **Chips:** [Chips](https://github.com/material-components/material-web/blob/main/docs/components/chip.md) (filter chips are toggle buttons in a toolbar, with a check when chosen. They don't submit with a form)
 - **Tags:** [Chips](https://github.com/material-components/material-web/blob/main/docs/components/chip.md) (filter chips are toggle buttons in a toolbar, with a check when chosen. They don't submit with a form)
 - **Cards:** [Cards](https://m3.material.io/components/cards/guidelines)
+- **Tabs:** [Tabs (Material Web)](https://github.com/material-components/material-web/blob/main/docs/components/tabs.md) (primary and secondary tabs; manual activation by default, and every tab points at its panel), [Tabs (Android)](https://github.com/material-components/material-components-android/blob/master/docs/components/Tabs.md) (fixed tabs by default, or a scrollable mode that keeps some off-screen; badges allowed), and [Tabs (Compose)](https://developer.android.com/develop/ui/compose/components/tabs) (secondary tabs for a second level; a tab can be disabled)
 
 ### GitHub Primer
 
@@ -219,6 +222,7 @@ Everything we read from each system, grouped by topic.
 - **Error summaries:** [Forms](https://primer.style/product/ui-patterns/forms/) and [Banner accessibility](https://primer.style/product/components/banner/accessibility/) (moving focus to an error banner after a form is checked)
 - **Cards:** [Card](https://primer.style/product/components/card/)
 - **Collapsible sections and accordions:** [Details](https://primer.style/product/components/details/) (native details and summary; use sparingly, never for critical instructions) and [Progressive disclosure](https://primer.style/product/ui-patterns/progressive-disclosure/)
+- **Tabs:** [UnderlinePanels](https://primer.style/product/components/underline-panels/) (tabs that switch panels without changing the URL; automatic by default, manual for slow panels), [UnderlinePanels accessibility](https://primer.style/product/components/underline-panels/accessibility/) (too many tabs scroll sideways at 320px, which fails WCAG's Reflow), and [UnderlineNav](https://primer.style/product/components/underline-nav/) (tabs that are links: a nav landmark with aria-current, and a menu for what doesn't fit)
 
 ### Atlassian Design System
 
@@ -251,6 +255,7 @@ Everything we read from each system, grouped by topic.
 - **Chips:** [Tag usage](https://atlassian.design/components/tag/usage) (tags label and categorize; none can be selected)
 - **Tags:** [Tag usage](https://atlassian.design/components/tag/usage) (tags label and categorize; none can be selected)
 - **Cards:** [Elevation](https://atlassian.design/foundations/elevation)
+- **Tabs:** [Tabs usage](https://atlassian.design/components/tabs/usage) (for concise content people reach often; not to navigate to other pages)
 
 ### IBM Carbon
 
@@ -282,6 +287,7 @@ Everything we read from each system, grouped by topic.
 - **Tags:** [Tag](https://carbondesignsystem.com/components/tag/usage/) (twelve colors, under 20 characters, and long text cut off with a tooltip) and [Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/)
 - **Cards:** [Tile](https://carbondesignsystem.com/components/tile/usage/)
 - **Collapsible sections and accordions:** [Accordion usage](https://carbondesignsystem.com/components/accordion/usage/) (several open at once, a chevron at the end, and not for content people will read in full) and [Accordion accessibility](https://carbondesignsystem.com/components/accordion/accessibility/)
+- **Tabs:** [Tabs usage](https://carbondesignsystem.com/components/tabs/usage/) (line and contained tabs; they scroll and never wrap; not for steps, filters, or navigation) and [Tabs accessibility](https://carbondesignsystem.com/components/tabs/accessibility/) (automatic activation for fast panels, manual for slow; a panel with nothing focusable takes focus itself)
 
 ### Microsoft Fluent 2
 
@@ -316,6 +322,7 @@ Everything we read from each system, grouped by topic.
 - **Error summaries:** [MessageBar usage](https://fluent2.microsoft.design/components/web/react/core/messagebar/usage) (focus moves to an error bar at the top of the form; it doesn't list each field)
 - **Cards:** [Card](https://fluent2.microsoft.design/components/web/react/core/card/usage)
 - **Collapsible sections and accordions:** [Accordion](https://fluent2.microsoft.design/components/web/react/core/accordion/usage) (never put information required for the current task inside an accordion)
+- **Tabs:** [TabList](https://fluent2.microsoft.design/components/web/react/core/tablist/usage) (tabs don't scroll or wrap: extra ones go into an overflow menu)
 
 ### Shopify Polaris
 
@@ -347,6 +354,7 @@ Everything we read from each system, grouped by topic.
 - **Error summaries:** [Banner (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/feedback-indicators/banner.mdx) (A critical banner at the top of a long or complex form, focused on submit)
 - **Cards:** [Card (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/layout-and-structure/card.mdx)
 - **Collapsible sections and accordions:** [Collapsible (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/utilities/collapsible.mdx) (for lower-priority information, never errors)
+- **Tabs:** [Migrating from Tabs](https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/tabs.md) (no tab web component: a button group switches views, and links go to pages)
 
 ### GOV.UK Design System
 
@@ -373,6 +381,7 @@ Everything we read from each system, grouped by topic.
 - **Error summaries:** [Error summary](https://design-system.service.gov.uk/components/error-summary/) and [Recover from validation errors](https://design-system.service.gov.uk/patterns/validation/) (show the error summary and move focus to it; add "Error: " to the page title)
 - **Cards:** [Summary list (summary cards)](https://design-system.service.gov.uk/components/summary-list/)
 - **Collapsible sections and accordions:** [Accordion](https://design-system.service.gov.uk/components/accordion/) (only with evidence it helps; never for content all users need. Closed sections stay findable with find-in-page) and [Details](https://design-system.service.gov.uk/components/details/) (for one or two short, less important pieces of content)
+- **Tabs:** [Tabs](https://design-system.service.gov.uk/components/tabs/) (test the page without tabs first; don't disable a tab; not yet researched with users)
 
 ### U.S. Web Design System
 
@@ -401,6 +410,7 @@ Everything we read from each system, grouped by topic.
 - **Tags:** [Tag](https://designsystem.digital.gov/components/tag/) (static, and announced with a live region when loaded after the page)
 - **Cards:** [Card](https://designsystem.digital.gov/components/card/)
 - **Collapsible sections and accordions:** [Accordion](https://designsystem.digital.gov/components/accordion/) (one open by default; make the whole header selectable)
+- **Tabs:** [Components overview](https://designsystem.digital.gov/components/overview/) (USWDS has no tabs component)
 
 ## Design systems, by topic
 
@@ -767,3 +777,15 @@ Each system's page for the same kind of component. The names differ: Atlassian's
 - **Shopify Polaris:** [Collapsible (archived docs source)](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/utilities/collapsible.mdx) (for lower-priority information, never errors)
 - **GOV.UK Design System:** [Accordion](https://design-system.service.gov.uk/components/accordion/) (only with evidence it helps; never for content all users need. Closed sections stay findable with find-in-page) and [Details](https://design-system.service.gov.uk/components/details/) (for one or two short, less important pieces of content)
 - **U.S. Web Design System:** [Accordion](https://designsystem.digital.gov/components/accordion/) (one open by default; make the whole header selectable)
+
+### Tabs
+
+- **Apple Human Interface Guidelines:** [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) and [Tab views](https://developer.apple.com/design/human-interface-guidelines/tab-views) (macOS only; avoid more than six tabs, and use nouns for labels)
+- **Material Design 3 (Google):** [Tabs (Material Web)](https://github.com/material-components/material-web/blob/main/docs/components/tabs.md) (primary and secondary tabs; manual activation by default, and every tab points at its panel), [Tabs (Android)](https://github.com/material-components/material-components-android/blob/master/docs/components/Tabs.md) (fixed tabs by default, or a scrollable mode that keeps some off-screen; badges allowed), and [Tabs (Compose)](https://developer.android.com/develop/ui/compose/components/tabs) (secondary tabs for a second level; a tab can be disabled)
+- **GitHub Primer:** [UnderlinePanels](https://primer.style/product/components/underline-panels/) (tabs that switch panels without changing the URL; automatic by default, manual for slow panels), [UnderlinePanels accessibility](https://primer.style/product/components/underline-panels/accessibility/) (too many tabs scroll sideways at 320px, which fails WCAG's Reflow), and [UnderlineNav](https://primer.style/product/components/underline-nav/) (tabs that are links: a nav landmark with aria-current, and a menu for what doesn't fit)
+- **Atlassian Design System:** [Tabs usage](https://atlassian.design/components/tabs/usage) (for concise content people reach often; not to navigate to other pages)
+- **IBM Carbon:** [Tabs usage](https://carbondesignsystem.com/components/tabs/usage/) (line and contained tabs; they scroll and never wrap; not for steps, filters, or navigation) and [Tabs accessibility](https://carbondesignsystem.com/components/tabs/accessibility/) (automatic activation for fast panels, manual for slow; a panel with nothing focusable takes focus itself)
+- **Microsoft Fluent 2:** [TabList](https://fluent2.microsoft.design/components/web/react/core/tablist/usage) (tabs don't scroll or wrap: extra ones go into an overflow menu)
+- **Shopify Polaris:** [Migrating from Tabs](https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/tabs.md) (no tab web component: a button group switches views, and links go to pages)
+- **GOV.UK Design System:** [Tabs](https://design-system.service.gov.uk/components/tabs/) (test the page without tabs first; don't disable a tab; not yet researched with users)
+- **U.S. Web Design System:** [Components overview](https://designsystem.digital.gov/components/overview/) (USWDS has no tabs component)

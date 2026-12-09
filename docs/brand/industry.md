@@ -403,6 +403,25 @@ Most of the compared systems have no rating at all. Those that do, and the libra
 
 "Source" means the system's published code, where its docs don't say. React Spectrum, shadcn/ui, Base UI, and the APG aren't among the nine systems this page compares; they're here because Sherbet builds on Base UI and the APG sets the keyboard. Every system that has a group uses buttons, not `<details>`, and since the APG's 2026 change none moves between sections with the arrow keys. They split on one section open or several, and on a chevron at the start or the end. Sherbet allows several by default, as Carbon and GOV.UK do, since people often compare two sections; puts the chevron at the start, next to the words on a wide row; and keeps closed content findable, as GOV.UK and Spectrum do. Its panel's height animates, for now (`docs/revisit.md`).
 
+## Tabs
+
+| System | Component | Look | Default activation | When tabs don't fit | Disabled tabs | Links |
+| --- | --- | --- | --- | --- | --- | --- |
+| Apple | Tab views (macOS only); segmented controls on iOS | Not stated | Not stated | More than six: consider a pop-up menu | Not stated | — |
+| Material 3 | Tabs, primary and secondary | Underline | Manual (Material Web) | A scrollable mode (Android) | Allowed (Compose) | Used for navigation |
+| Primer | UnderlinePanels; UnderlineNav for links | Underline | Automatic | Warns that scrolling at 320px fails Reflow | Not stated | A separate component |
+| Atlassian | Tabs | Underline | Not stated | Not stated | Not stated | "Don't use tabs to navigate to different pages" |
+| Carbon | Tabs: line, contained, and vertical | Both | Automatic for fast panels, manual for slow | Scrolls, with arrow buttons; never wraps | Allowed | Not for navigation |
+| Fluent 2 | TabList | Underline | Not stated | An overflow menu; no scroll or wrap | Not stated | A small set of related pages only |
+| Polaris | None in its web components | — | — | — | — | Links with `aria-current` |
+| GOV.UK | Tabs | Boxed | Not stated | Don't let tabs wrap; small screens show every section | Don't disable a tab | "Not a form of page navigation" |
+| USWDS | None | — | — | — | — | — |
+| shadcn/ui and Base UI | Tabs | A pill on a track (shadcn's default) or a line | Manual (Base UI) | Not stated | Allowed | Base UI: `render` a link |
+| WAI-ARIA APG | Tabs pattern | — | Automatic when panels show without delay | Not stated | Not stated | — |
+| **Sherbet** | **Tabs, TabList, Tab, and TabPanel** | **Underline** | **Automatic** | **Wraps onto another row** | **Allowed, focusable, discouraged** | **No: a separate component later** |
+
+Systems that have tabs agree on what they're for: a few sections of one thing, with short labels, not steps, not comparisons, and mostly not page navigation, which Primer and Polaris give components of their own. Most draw an underline. They split on two things. On activation, Primer, Radix, and React Spectrum show a panel as the arrow keys reach its tab, while Material Web and Base UI wait for Enter or Space; the APG and Carbon say automatic when panels show at once. On tabs that don't fit, Carbon and Material scroll, Fluent and React Spectrum collapse into a menu, and GOV.UK says not to wrap. Sherbet draws an underline, shows each panel as the arrows reach it (its panels are already in the page, so they show at once), and wraps tabs onto another row, so every tab stays visible and nothing scrolls sideways at 320px, which Primer says a scrolling row fails (WCAG 1.4.10 Reflow). The activation and keeping hidden panels in the page are for now (`docs/revisit.md`). USWDS and Polaris's web components have no tabs; GOV.UK notes its tabs haven't been tested with users.
+
 ## Cards
 
 | System | Component | Parts | Variants | Element and title | Whole-card click | Look |
@@ -580,3 +599,15 @@ They agree a card groups content about one thing, and the ones that say how to g
 - [React Spectrum Accordion](https://react-spectrum.adobe.com/Accordion) and [React Aria Disclosure](https://react-aria.adobe.com/Disclosure)
 - [shadcn/ui Accordion](https://ui.shadcn.com/docs/components/base/accordion) and [Collapsible](https://ui.shadcn.com/docs/components/base/collapsible)
 - [WAI-ARIA APG accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) and [the change removing its arrow keys](https://github.com/w3c/aria-practices/pull/3434)
+- [WAI-ARIA APG tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
+- [Apple tab views](https://developer.apple.com/design/human-interface-guidelines/tab-views) and [segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)
+- [Material Web tabs](https://github.com/material-components/material-web/blob/main/docs/components/tabs.md), [Material Android tabs](https://github.com/material-components/material-components-android/blob/master/docs/components/Tabs.md), and [Compose tabs](https://developer.android.com/develop/ui/compose/components/tabs)
+- [Primer UnderlinePanels](https://primer.style/product/components/underline-panels/), its [accessibility](https://primer.style/product/components/underline-panels/accessibility/), and [UnderlineNav](https://primer.style/product/components/underline-nav/)
+- [Atlassian Tabs](https://atlassian.design/components/tabs/usage)
+- [Carbon Tabs](https://carbondesignsystem.com/components/tabs/usage/) and its [accessibility](https://carbondesignsystem.com/components/tabs/accessibility/)
+- [Fluent 2 TabList](https://fluent2.microsoft.design/components/web/react/core/tablist/usage)
+- [Polaris: migrating from Tabs](https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/tabs.md)
+- [GOV.UK Tabs](https://design-system.service.gov.uk/components/tabs/)
+- [USWDS components](https://designsystem.digital.gov/components/overview/) (no tabs)
+- [React Spectrum Tabs](https://react-spectrum.adobe.com/react-spectrum/Tabs.html), [Radix Tabs](https://www.radix-ui.com/primitives/docs/components/tabs), [shadcn/ui Tabs](https://ui.shadcn.com/docs/components/tabs), and [Base UI Tabs](https://base-ui.com/react/components/tabs)
+- [WCAG 2.2: Understanding Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)

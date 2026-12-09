@@ -1,18 +1,18 @@
 {
   "note": "Every foreground and background pair the components use, checked in all three themes by `pnpm check:contrast`. Text needs 4.5:1 (3:1 only for 24px+ or bold 19px+ text). Control edges, focus outlines, and meaningful icons need 3:1. When a component puts a color on a new background, add the pair here.",
   "pairs": [
-    { "fg": "ink", "bg": "bg", "min": 4.5, "use": "Body text on the page" },
-    { "fg": "ink", "bg": "surface", "min": 4.5, "use": "Text on cards, menus, dialogs, inputs, text areas, and selects (their options too), a chip's words and plus, a chosen segment's label, icons, and inner border, NumberField's stepper icons, a date picker's text, calendar days, caption, and icons, and a file input's upload icon, \"Choose file\", status text, and Remove icon, an error summary's heading and links, and a card's title and the links in its title and description" },
+    { "fg": "ink", "bg": "bg", "min": 4.5, "use": "Body text on the page, and the selected tab's label and underline (the underline needs 3)" },
+    { "fg": "ink", "bg": "surface", "min": 4.5, "use": "Text on cards, menus, dialogs, inputs, text areas, and selects (their options too), a chip's words and plus, a chosen segment's label, icons, and inner border, NumberField's stepper icons, a date picker's text, calendar days, caption, and icons, and a file input's upload icon, \"Choose file\", status text, and Remove icon, an error summary's heading and links, a card's title and the links in its title and description, and the selected tab's label and underline in a Card (the underline needs 3)" },
     { "fg": "ink", "bg": "surface-tint", "min": 4.5, "use": "Text on tinted panels" },
-    { "fg": "ink", "bg": "surface-hover", "min": 4.5, "use": "Labels of hovered secondary and ghost buttons, a hovered chip's words and plus, NumberField's stepper icons on hover, hovered calendar days and the hovered calendar button, a hovered file input's words and upload icon, its hovered Remove icon, and the words and chevron of a hovered Collapsible's or Accordion's button" },
+    { "fg": "ink", "bg": "surface-hover", "min": 4.5, "use": "Labels of hovered secondary and ghost buttons, a hovered chip's words and plus, NumberField's stepper icons on hover, hovered calendar days and the hovered calendar button, a hovered file input's words and upload icon, its hovered Remove icon, the words and chevron of a hovered Collapsible's or Accordion's button, and a hovered tab's label" },
     { "fg": "ink", "bg": "track", "min": 4.5, "use": "Labels and icons of segments that aren't chosen, on the track, a neutral Badge's words and icon, and a tag's words and remove icon (an icon needs 3, held to this row)" },
-    { "fg": "ink", "bg": "track-hover", "min": 4.5, "use": "Labels and icons of a hovered segment that isn't chosen, NumberField's stepper icons while pressed, the pressed or open calendar button's icon, a pressed file input's words and upload icon, its pressed Remove icon, a tag's remove icon on hover and press, and the words and chevron of a pressed Collapsible's or Accordion's button" },
+    { "fg": "ink", "bg": "track-hover", "min": 4.5, "use": "Labels and icons of a hovered segment that isn't chosen, NumberField's stepper icons while pressed, the pressed or open calendar button's icon, a pressed file input's words and upload icon, its pressed Remove icon, a tag's remove icon on hover and press, the words and chevron of a pressed Collapsible's or Accordion's button, and a pressed tab's label" },
     { "fg": "ink", "bg": "success-soft", "min": 4.5, "use": "Message text on a success background" },
     { "fg": "ink", "bg": "warning-soft", "min": 4.5, "use": "Message text on a warning background" },
     { "fg": "ink", "bg": "danger-soft", "min": 4.5, "use": "Message text on an error background" },
 
-    { "fg": "ink-muted", "bg": "bg", "min": 4.5, "use": "Secondary text on the page" },
-    { "fg": "ink-muted", "bg": "surface", "min": 4.5, "use": "Descriptions and captions on cards (a card's description), a select's placeholder, arrow, and disabled options, and the calendar's weekdays and the days that can't be picked" },
+    { "fg": "ink-muted", "bg": "bg", "min": 4.5, "use": "Secondary text on the page, and the labels of tabs that aren't selected" },
+    { "fg": "ink-muted", "bg": "surface", "min": 4.5, "use": "Descriptions and captions on cards (a card's description), a select's placeholder, arrow, and disabled options, the calendar's weekdays and the days that can't be picked, and the labels of tabs that aren't selected, in a Card" },
     { "fg": "ink-muted", "bg": "surface-tint", "min": 4.5, "use": "Secondary text on tinted panels" },
     { "fg": "ink-muted", "bg": "surface-hover", "min": 4.5, "use": "Secondary text and decorative icons on a hovered control" },
 

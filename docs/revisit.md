@@ -354,7 +354,7 @@ Raised while building Rating (2026-11-17).
 
 ## Arrow keys in right-to-left pages
 
-**Today:** RadioGroup, SegmentedControl, and Rating take their arrow-key direction from Base UI's `DirectionProvider`, not from the `dir` attribute. Under `dir="rtl"` alone, Right still moves to the next option in the DOM, which is drawn to its left.
+**Today:** RadioGroup, SegmentedControl, Rating, and Tabs take their arrow-key direction from Base UI's `DirectionProvider`, not from the `dir` attribute. Under `dir="rtl"` alone, Right still moves to the next option (or tab) in the DOM, which is drawn to its left.
 
 **Why it's in question:** in a right-to-left page, Right should move to the option on the right. The components copy `dir` to popups (`usePortalScope`), but nothing sets Base UI's direction.
 
@@ -563,3 +563,23 @@ Raised while building Collapsible and Accordion (2026-12-02).
 **To decide:** after seeing it in the job tracker; a comparison story in Storybook's Revisit section (the start chevron, an end chevron, and a plus) if it's in doubt.
 
 Raised while building Collapsible and Accordion (2026-12-02).
+
+## Tabs switch on the arrow keys
+
+**Today:** focusing a tab with the arrow keys shows its panel at once (Base UI's `activateOnFocus`), with no prop to change it. The ARIA Authoring Practices recommend this when panels show without delay, as Tabs' panels do: they're already in the page.
+
+**Why it's in question:** a page whose panel loads its content when its tab is chosen (a slow request) would make arrowing past that tab slow, and start loads nobody asked for. Manual activation, where the arrows only move focus and Enter or Space shows the panel, avoids that.
+
+**To decide:** when a page has a panel that's slow to show: an `activation` prop on `TabList` (`"automatic"` or `"manual"`), or switching every Tabs to manual.
+
+Raised while building Tabs (2026-12-03).
+
+## Tabs keep hidden panels in the page
+
+**Today:** every Tabs panel renders, and the hidden ones stay in the page with `hidden` and `inert` (Base UI's `keepMounted`), with no prop to change it. What's typed in a hidden panel's fields is kept, switching is instant, and every panel's words are in the server HTML.
+
+**Why it's in question:** hidden panels still render. A Tabs with heavy panels (charts, long tables) pays for content nobody has opened. Removing hidden panels from the page is lighter, but loses what's typed in them.
+
+**To decide:** when a page's panels are measurably slow to render: a prop that removes hidden panels' contents, like the one Collapsible's and Accordion's "Closed content stays in the page" entry weighs.
+
+Raised while building Tabs (2026-12-03).

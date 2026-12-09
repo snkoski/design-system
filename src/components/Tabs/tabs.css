@@ -1,0 +1,195 @@
+/* Tabs: a row of tabs with a line under it, the selected tab underlined, and its panel below. Where Tabs sits on the
+   page is the layout's job: use Tailwind in the markup. */
+@layer components {
+  /* --tabs-line is the line under the row: thin, or thick in hot dog. The hover fill stops above it. */
+  .tabs {
+    --tabs-line: var(--border-thin);
+    min-inline-size: 0;
+  }
+
+  /* The row. Tabs that don't fit wrap onto another row, so every tab stays visible and nothing scrolls sideways. The
+     line under it is an inset shadow inside the row's own box, so the tabs sit on top of it; with several rows it runs
+     under the last. It's decorative: the underline shows which tab is selected. */
+  .tabs__list {
+    display: flex;
+    flex-wrap: wrap;
+    box-shadow: inset 0 calc(-1 * var(--tabs-line)) 0 var(--border);
+  }
+
+  /* A tab. The browser's own button look is reset, for pages with no CSS reset. It's at least control-md tall and
+     target-min wide, so every tab is a full target and tabs can touch. Its padding counts its 1px transparent edge (an
+     outline in forced colors, where fills disappear). Every tab is weight 600, so selecting one never changes its
+     width. A label longer than the row wraps, and the tab grows taller. */
+  .tabs__tab {
+    position: relative;
+    isolation: isolate; /* keeps the hover fill (::before) behind the label */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-block-size: var(--control-md);
+    min-inline-size: var(--target-min);
+    max-inline-size: 100%;
+    margin: 0;
+    padding-block: calc(var(--space-1) - var(--border-thin));
+    padding-inline: calc(var(--space-3) - var(--border-thin));
+    border: var(--border-thin) solid transparent;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: var(--leading-control);
+    text-align: center;
+    appearance: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  /* The label's words and anything beside them, such as a Badge, centered on the tab as a row: a Badge taller than a
+     line (hot dog's thick edge) would otherwise lift the words above the other tabs' */
+  .tabs__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The hover and pressed fill, over the tab's edge but stopping above the line under the row, so the line stays
+     whole under a hovered tab. Rounded at the top, square where it meets the line. */
+  .tabs__tab::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block-start: calc(-1 * var(--border-thin));
+    inset-inline: calc(-1 * var(--border-thin));
+    inset-block-end: calc(var(--tabs-line) - var(--border-thin));
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  /* The underline: on every tab, shown only on the selected one. It covers the tab's bottom edge and the line under
+     the row, the tab's full width. Selecting a tab fades it in, and the last one's out: a state change. */
+  .tabs__tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: calc(-1 * var(--border-thin));
+    inset-block-end: calc(-1 * var(--border-thin));
+    block-size: var(--border-thick);
+    background: var(--ink);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .tabs__tab[aria-selected="true"] {
+    color: var(--ink);
+  }
+  .tabs__tab[aria-selected="true"]::after {
+    opacity: 1;
+  }
+
+  /* Hovered and pressed, on a tab that isn't selected or disabled: already selected, it has nothing more to show */
+  .tabs__tab:hover:not([aria-selected="true"], [aria-disabled="true"]) {
+    color: var(--ink);
+  }
+  .tabs__tab:hover:not([aria-selected="true"], [aria-disabled="true"])::before {
+    background-color: var(--surface-hover);
+  }
+  .tabs__tab:active:not([aria-selected="true"], [aria-disabled="true"]) {
+    color: var(--ink); /* pressed but no longer hovered (dragged off, or Space held), it still needs ink on track-hover */
+  }
+  .tabs__tab:active:not([aria-selected="true"], [aria-disabled="true"])::before {
+    background-color: var(--track-hover);
+  }
+
+  .tabs__tab:focus-visible {
+    z-index: 1; /* above the tabs next to it */
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Disabled: dimmed, with its underline if it's selected. Back to full strength while it has keyboard focus (the arrow
+     keys reach it), so its focus ring meets 3:1. */
+  .tabs__tab[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  .tabs__tab[aria-disabled="true"]:not(:focus-visible) {
+    opacity: 0.5;
+  }
+
+  /* The panel: space between it and the tabs, and nothing else, so its content lines up with the page. The space is a
+     margin, outside the panel, so its focus ring sits in the gap and never covers the selected tab's underline. It
+     never sets display, so the browser's own [hidden] rule hides it. While shown it's a Tab stop, with the usual ring. */
+  .tabs__panel {
+    margin-block-start: var(--space-4);
+  }
+  .tabs__panel:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Hot dog mode: a thick ink line under the row and a twice-as-thick underline. No shadow, and tabs don't press:
+     they're parts of one control, like a segmented control's options. */
+  [data-theme="hotdog"] .tabs {
+    --tabs-line: var(--border-thick);
+  }
+  [data-theme="hotdog"] .tabs__list {
+    box-shadow: inset 0 calc(-1 * var(--tabs-line)) 0 var(--ink);
+  }
+  [data-theme="hotdog"] .tabs__tab::after {
+    block-size: calc(2 * var(--border-thick));
+  }
+
+  /* Windows Contrast themes: shadows and fills disappear, so each tab shows its edge as a box, and the selected tab
+     fills with Highlight. The line under the row (a shadow) goes; the tabs' own boxes are enough. */
+  @media (forced-colors: active) {
+    .tabs__tab {
+      border-color: ButtonText;
+      color: ButtonText;
+    }
+    .tabs__tab::before {
+      display: none;
+    }
+    .tabs__tab:hover:not([aria-selected="true"], [aria-disabled="true"]),
+    .tabs__tab:active:not([aria-selected="true"], [aria-disabled="true"]) {
+      border-color: Highlight;
+      color: Highlight;
+    }
+    /* The browser draws a Canvas backplate behind text, which would hide HighlightText on Highlight. Turning that off
+       keeps the system colors below, so the underline and outline need them too. */
+    .tabs__tab[aria-selected="true"] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .tabs__tab[aria-selected="true"]::after {
+      background: HighlightText;
+    }
+    .tabs__tab[aria-selected="true"]:focus-visible {
+      outline-color: CanvasText;
+    }
+    /* It's inherited, so content inside the label, such as a Badge, takes the system's colors again: a readable box */
+    .tabs__tab[aria-selected="true"] .tabs__label * {
+      forced-color-adjust: auto;
+    }
+    .tabs__tab[aria-disabled="true"]:not(:focus-visible) {
+      opacity: 1;
+    }
+    .tabs__tab[aria-disabled="true"] {
+      border-color: GrayText;
+      color: GrayText;
+    }
+    .tabs__tab[aria-disabled="true"][aria-selected="true"] {
+      border-color: GrayText;
+      background: GrayText;
+      color: Canvas;
+    }
+    .tabs__tab[aria-disabled="true"][aria-selected="true"]::after {
+      background: Canvas;
+    }
+  }
+}
