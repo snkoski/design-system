@@ -1,0 +1,61 @@
+/* Draft looks for Alert dialog. The stage, backdrop, and box are Dialog's mock (mocks.css); this file adds only what an
+   alert dialog does differently. Nothing here is a component. */
+
+/* Option B: a narrower box, like shadcn's sm */
+.mock-dialog.mock-alert-dialog[data-size="sm"] {
+  width: min(100%, 20rem);
+}
+
+.mock-alert-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Option B: a warning icon beside the title, centered on its first line */
+.mock-alert-dialog__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  color: var(--danger);
+}
+
+.mock-alert-dialog__icon svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+/* Option D: the error from a failed delete, in words with an icon */
+.mock-alert-dialog__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-small);
+}
+
+.mock-alert-dialog__error svg {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  margin-block-start: 0.15em;
+}
+
+/* Option D: a phone. Unlike Dialog's phone option, the box stays a box, and its buttons stack full width with the
+   destructive one on top. */
+.mock-dialog-stage.mock-alert-dialog-stage[data-phone] {
+  width: 20rem;
+  max-width: 100%;
+  min-height: 34rem;
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--border-strong);
+}
+
+.mock-alert-dialog-stage[data-phone] .mock-alert-dialog__footer {
+  flex-direction: column-reverse;
+  align-items: stretch;
+}

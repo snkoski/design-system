@@ -1,0 +1,107 @@
+/* Draft looks for Tooltip. Nothing here is a component. */
+
+/* The trigger with its tooltip above or below it, in the page flow */
+.mock-tooltip-stage {
+  --mock-tooltip-arrow: var(--space-3);
+  --mock-tooltip-edge: var(--border-thin);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 8rem;
+  color: var(--ink);
+}
+
+[data-theme="hotdog"] .mock-tooltip-stage {
+  --mock-tooltip-edge: var(--border-thick);
+}
+
+.mock-tooltip-stage:has(.mock-tooltip[data-arrow]) {
+  gap: calc(var(--space-2) + var(--mock-tooltip-arrow) / 2);
+}
+
+.mock-tooltip-stage__text {
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+/* Option D: plain text with a tooltip, marked so people know there's more */
+.mock-tooltip__date {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 0.2em;
+}
+
+.mock-tooltip {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 15rem;
+  border: var(--mock-tooltip-edge) solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+}
+
+/* Options A, B, and D: an inverse chip, small type on the action fill */
+.mock-tooltip[data-look="inverse"] {
+  padding: var(--space-1) var(--space-2);
+  background: var(--action);
+  color: var(--on-action);
+  font-size: var(--text-small);
+}
+
+/* Option C: a small card, like DatePicker's popup, in body type with room for a shortcut */
+.mock-tooltip[data-look="card"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-color: var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  font-size: var(--text-body);
+}
+
+[data-theme="hotdog"] .mock-tooltip {
+  border-color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.mock-tooltip__shortcut {
+  padding: 0 var(--space-1);
+  border: var(--border-thin) solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}
+
+/* A square turned 45 degrees, half over the edge facing the trigger, in the tip's own fill */
+.mock-tooltip__arrow {
+  position: absolute;
+  inset-inline-start: calc(50% - var(--mock-tooltip-arrow) / 2);
+  width: var(--mock-tooltip-arrow);
+  height: var(--mock-tooltip-arrow);
+  border: var(--mock-tooltip-edge) solid transparent;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.mock-tooltip[data-side="bottom"] .mock-tooltip__arrow {
+  inset-block-start: calc(-1 * var(--mock-tooltip-edge) - var(--mock-tooltip-arrow) / 2);
+  border-block-end: none;
+  border-inline-end: none;
+}
+
+.mock-tooltip[data-side="top"] .mock-tooltip__arrow {
+  inset-block-end: calc(-1 * var(--mock-tooltip-edge) - var(--mock-tooltip-arrow) / 2);
+  border-block-start: none;
+  border-inline-start: none;
+}
+
+[data-theme="hotdog"] .mock-tooltip__arrow {
+  border-color: var(--ink);
+}
