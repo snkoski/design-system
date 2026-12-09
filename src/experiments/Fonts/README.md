@@ -17,7 +17,7 @@ A monospaced variable font, from Thin (100) to ExtraBold (800), under the SIL Op
 
 ## Adopting a font
 
-1. Change the families in `tokens/tokens.json`: `type.families.sans` and `mono`, or a single group's `family` (the Headings group, say).
+1. Change the families in `tokens/base.tokens.json`: `font.font-sans` and `font-mono`, or the `fontFamily` of the type styles that should differ (the `typography.headings` group, say).
 2. Load it from `src/styles/fonts.css`. If it's on npm (as Geist is, from `@fontsource-variable`), import the package. If it's a download, move the `.woff2` into `src/styles/` with an `@font-face`, and make `scripts/copy-css.mjs` copy the file into `dist/`. Today that script copies `fonts.css` but no font files.
 3. Ship the license with the font, and update `docs/brand/typography.md`.
 4. Check every component with Storybook in all three themes: a wider font makes labels wrap sooner.

@@ -2076,6 +2076,30 @@
       ]
     },
     {
+      "title": "Design Tokens Format Module 2025.10",
+      "url": "https://www.designtokens.org/tr/2025.10/format/",
+      "topics": [
+        "design-tokens"
+      ],
+      "note": "The standard tokens/ follows: token and group syntax, types, and aliases."
+    },
+    {
+      "title": "Design Tokens Resolver Module 2025.10",
+      "url": "https://www.designtokens.org/tr/2025.10/resolver/",
+      "topics": [
+        "design-tokens"
+      ],
+      "note": "How tokens.resolver.json combines the base, theme, and mode files."
+    },
+    {
+      "title": "Design Tokens Color Module 2025.10",
+      "url": "https://www.designtokens.org/tr/2025.10/color/",
+      "topics": [
+        "design-tokens"
+      ],
+      "note": "Color objects, including the HSL ones the token files use."
+    },
+    {
       "title": "Typography",
       "url": "https://designsystem.digital.gov/components/typography/",
       "system": "uswds",

@@ -4,7 +4,7 @@ Motion explains something: where an element came from, what changed, or what can
 
 ## Tokens
 
-`tokens.json` has no motion family, so `scripts/build-tokens.mjs` writes these into `src/styles/tokens.css` alongside the other tokens. Try them in the live demo on this page.
+They're in `tokens/base.tokens.json` (the `duration`, `easing`, and `motion` groups), with the reduced values in `tokens/modes/motion-reduced.tokens.json`. `scripts/build-tokens.mjs` writes them into `src/styles/tokens.css` like this. Try them in the live demo on this page.
 
 ```css
 :root {

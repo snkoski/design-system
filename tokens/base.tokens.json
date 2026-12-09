@@ -1,0 +1,1034 @@
+{
+  "color": {
+    "palette": {
+      "$type": "color",
+      "$description": "Primitives: the raw palette. Components never use primitives directly; use a semantic token.",
+      "cream-50": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            35,
+            60,
+            97
+          ]
+        },
+        "$description": "Light page ground."
+      },
+      "white": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            100
+          ]
+        },
+        "$description": "Light and hot dog cards."
+      },
+      "peach-100": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            20,
+            95,
+            90
+          ]
+        },
+        "$description": "Light tinted panels."
+      },
+      "peach-200": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            20,
+            95,
+            84
+          ]
+        },
+        "$description": "Peach accent fill."
+      },
+      "tangerine-400": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            22,
+            92,
+            60
+          ]
+        },
+        "$description": "Brand fill in dark."
+      },
+      "tangerine-500": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            22,
+            92,
+            55
+          ]
+        },
+        "$description": "Brand fill in light. The brand's signature color."
+      },
+      "tangerine-700": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            18,
+            80,
+            36
+          ]
+        },
+        "$description": "Link color in light."
+      },
+      "mint-200": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            158,
+            50,
+            80
+          ]
+        },
+        "$description": "Mint accent fill."
+      },
+      "mint-300": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            158,
+            55,
+            72
+          ]
+        },
+        "$description": "Link color in dark."
+      },
+      "espresso-800": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            20,
+            18,
+            16
+          ]
+        },
+        "$description": "Dark tinted panels."
+      },
+      "espresso-900": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            20,
+            22,
+            9
+          ]
+        },
+        "$description": "Dark page ground, and text on the brand fill in dark."
+      },
+      "espresso-950": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            20,
+            30,
+            13
+          ]
+        },
+        "$description": "Text on the brand fill and highlight in light."
+      },
+      "mustard-200": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            55,
+            100,
+            78
+          ]
+        },
+        "$description": "Hot dog text on ketchup."
+      },
+      "mustard-400": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            50,
+            100,
+            52
+          ]
+        },
+        "$description": "Hot dog page ground."
+      },
+      "ketchup-600": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            90,
+            40
+          ]
+        },
+        "$description": "Hot dog brand fill and highlight."
+      },
+      "ketchup-700": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            90,
+            32
+          ]
+        },
+        "$description": "Hot dog links and hover."
+      },
+      "char-950": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            4
+          ]
+        },
+        "$description": "Hot dog text, outlines, and control fills."
+      },
+      "gray-50": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            96
+          ]
+        },
+        "$description": "Dark text and control fills."
+      },
+      "gray-100": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            92
+          ]
+        },
+        "$description": "Light and hot dog hover fill, and the segmented control's track."
+      },
+      "gray-200": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            87
+          ]
+        },
+        "$description": "Light hairlines, and hovered options on a track."
+      },
+      "gray-300": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            78
+          ]
+        },
+        "$description": "Dark control fill on hover."
+      },
+      "gray-400": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            64
+          ]
+        },
+        "$description": "Dark secondary text and control borders."
+      },
+      "gray-500": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            45
+          ]
+        },
+        "$description": "Light control borders."
+      },
+      "gray-600": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            36
+          ]
+        },
+        "$description": "Light secondary text."
+      },
+      "gray-700": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            26
+          ]
+        },
+        "$description": "Light and hot dog control fill on hover, hot dog secondary text, dark hairlines, and hovered options on a track in dark."
+      },
+      "gray-800": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            18
+          ]
+        },
+        "$description": "Dark hover fill and track."
+      },
+      "gray-850": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            14
+          ]
+        },
+        "$description": "Dark cards."
+      },
+      "gray-900": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            11
+          ]
+        },
+        "$description": "Light text and control fills."
+      },
+      "gray-950": {
+        "$value": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            7
+          ]
+        },
+        "$description": "Text on dark control fills."
+      }
+    }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "$description": "A 4px grid written in rem: space-N = N × 0.25rem, the same scale as Tailwind's spacing utilities (gap-6 = space-6 = 1.5rem).",
+    "space-0": {
+      "$value": {
+        "value": 0,
+        "unit": "rem"
+      },
+      "$description": "0px at default size. No space."
+    },
+    "space-1": {
+      "$value": {
+        "value": 0.25,
+        "unit": "rem"
+      },
+      "$description": "4px at default size. Hairline gaps: icon to label."
+    },
+    "space-2": {
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      },
+      "$description": "8px at default size. Tight gaps inside chips and button groups."
+    },
+    "space-3": {
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      },
+      "$description": "12px at default size. Text field (Input, TextArea) and small-button inner padding."
+    },
+    "space-4": {
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      },
+      "$description": "16px at default size. Default gap between related items; button horizontal padding; large text field inner padding."
+    },
+    "space-5": {
+      "$value": {
+        "value": 1.25,
+        "unit": "rem"
+      },
+      "$description": "20px at default size. Button and SegmentedControl's side padding; ErrorSummary's list indent."
+    },
+    "space-6": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$description": "24px at default size. Card padding; gap between cards."
+    },
+    "space-8": {
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      },
+      "$description": "32px at default size. Gap between groups inside a section."
+    },
+    "space-10": {
+      "$value": {
+        "value": 2.5,
+        "unit": "rem"
+      },
+      "$description": "40px at default size. Large component padding."
+    },
+    "space-12": {
+      "$value": {
+        "value": 3,
+        "unit": "rem"
+      },
+      "$description": "48px at default size. Gap between sections on phones."
+    },
+    "space-16": {
+      "$value": {
+        "value": 4,
+        "unit": "rem"
+      },
+      "$description": "64px at default size. Gap between sections."
+    },
+    "space-20": {
+      "$value": {
+        "value": 5,
+        "unit": "rem"
+      },
+      "$description": "80px at default size. Large section breaks."
+    },
+    "space-24": {
+      "$value": {
+        "value": 6,
+        "unit": "rem"
+      },
+      "$description": "96px at default size. Page top and bottom padding."
+    },
+    "space-32": {
+      "$value": {
+        "value": 8,
+        "unit": "rem"
+      },
+      "$description": "128px at default size. Hero spacing."
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "radius-xs": {
+      "$value": {
+        "value": 0.25,
+        "unit": "rem"
+      },
+      "$description": "Checkboxes, keyboard keys, tiny tags, and the focus ring's corners on an error summary's heading and links and a card's links."
+    },
+    "radius-sm": {
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      },
+      "$description": "Buttons (the default rectangle shape), segmented controls, a tab's top corners, tooltips, menu items, small images."
+    },
+    "radius-md": {
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      },
+      "$description": "Text fields (inputs and text areas), selects, popovers, menus, images in cards."
+    },
+    "radius-lg": {
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      },
+      "$description": "Cards and dialogs."
+    },
+    "radius-xl": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$description": "Hero panels and large feature blocks."
+    },
+    "radius-full": {
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      },
+      "$description": "Pill buttons, badges, avatars, switches, and a tag's remove circle. Chips are pills too, but with corners of half a one-line chip's height, so a chip whose words wrap keeps them."
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "$description": "Component and layout sizes, in rem so they scale with the reader's font size. The values here are for a mouse or trackpad. modes/pointer-coarse.tokens.json holds the touch sizes, used whenever a touch screen is present (or under data-pointer=\"coarse\"), and modes/density-compact.tokens.json the compact ones, used under data-density=\"compact\" but never below target-min.",
+    "target-min": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$description": "Minimum hit area for anything interactive, padding included (a Collapsible's or Accordion's button grows its block padding to reach it on touch, and a tab is at least this wide): 24px with a mouse or trackpad (WCAG 2.2 AA), 44px whenever a touch screen is present (Apple, Fluent, and WCAG AAA)."
+    },
+    "target-gap": {
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      },
+      "$description": "Minimum space between separate small targets (8px), so a finger or slip of the mouse doesn't hit the neighbor, between a rating's stars and its Clear button, and between tags in a tag list (on touch its rows spread further, so the remove buttons' hit areas don't overlap). Targets that are each at least target-min can touch, like choice rows and a rating's stars."
+    },
+    "control-sm": {
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      },
+      "$description": "Small buttons and inputs in dense UI: 32px everywhere. On touch, the hit area is padded out to target-min. A chip grows to target-min instead of padding its hit area."
+    },
+    "control-md": {
+      "$value": {
+        "value": 2.5,
+        "unit": "rem"
+      },
+      "$description": "Default button, input, select, segmented control, and tab height, and the side of a calendar's day and month buttons: 40px with a mouse, 44px on touch."
+    },
+    "control-lg": {
+      "$value": {
+        "value": 3,
+        "unit": "rem"
+      },
+      "$description": "Prominent actions and large fields, selects included: 48px with a mouse, 52px on touch."
+    },
+    "icon-xs": {
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      },
+      "$description": "Icons in a small Badge, beside 12px text (12px)."
+    },
+    "icon-sm": {
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      },
+      "$description": "Icons inside small text, chips, a medium Badge, and a tag's remove button."
+    },
+    "icon-md": {
+      "$value": {
+        "value": 1.25,
+        "unit": "rem"
+      },
+      "$description": "Default icon size, beside body text and in buttons, a Collapsible's or Accordion's chevron, and RatingSlider's stars (their view box is cropped to the star, so 20px draws them the size of Rating's)."
+    },
+    "icon-lg": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$description": "Icons in large buttons, navigation bars, and empty states (24px)."
+    },
+    "choice": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$description": "Checkbox and radio box size, switch track height, and a rating's star (24px). The label, a hit-area pseudo-element, or a rating star's square brings the target to target-min."
+    },
+    "choice-row": {
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      },
+      "$description": "Height of each checkbox, radio, or switch row, label included, and the square around each of a rating's stars and its Clear button, and RatingSlider's height and full-size star cell: 32px with a mouse, 44px on touch. Rows stack, and stars sit side by side, with no gap."
+    },
+    "segment-inset": {
+      "$value": {
+        "value": 0.1875,
+        "unit": "rem"
+      },
+      "$description": "Gap between a segment's edge and its rounded highlight (the chosen option's fill and border, and the hover fill), so a little of the gray track shows around it (3px)."
+    },
+    "measure": {
+      "$value": {
+        "value": 40,
+        "unit": "rem"
+      },
+      "$description": "Max width of running text: about 65–75 characters. Never wider than 90."
+    },
+    "content-max": {
+      "$value": {
+        "value": 72,
+        "unit": "rem"
+      },
+      "$description": "Max width of page content."
+    }
+  },
+  "icon-stroke": {
+    "$type": "number",
+    "$description": "Line widths for outline icons such as Lucide's, in the icon's own 24-unit drawing, so they scale with the icon.",
+    "icon-stroke": {
+      "$value": 2,
+      "$description": "The usual line width of an icon, as Lucide draws it."
+    },
+    "icon-stroke-bold": {
+      "$value": 2.75,
+      "$description": "The icon version of bold text: thicker lines for an icon that shows a state by itself, such as a pressed toolbar button in the RichText experiment, and a rating's star outlines in hot dog mode (Rating and RatingSlider), the chunky ink outline every hot dog control has."
+    }
+  },
+  "border-width": {
+    "$type": "dimension",
+    "$description": "Pixel values on purpose: hairlines should stay crisp, not grow with font size.",
+    "border-thin": {
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "Hairlines, card edges, input borders."
+    },
+    "border-thick": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Selected states, outline buttons, a Collapsible's content line, all borders in hot dog mode."
+    },
+    "focus-width": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Focus outline width."
+    },
+    "focus-offset": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Gap between an element and its focus outline."
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "font-sans": {
+      "$value": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "sans-serif"
+      ]
+    },
+    "font-mono": {
+      "$value": [
+        "Geist Mono Variable",
+        "Geist Mono",
+        "ui-monospace",
+        "SF Mono",
+        "Menlo",
+        "monospace"
+      ]
+    }
+  },
+  "leading": {
+    "$type": "number",
+    "$description": "Line heights used on their own, outside a type style.",
+    "leading-control": {
+      "$value": 1.5,
+      "$description": "Text in text fields (Input, TextArea, NativeSelect, NumberField, and DatePicker), the labels of form controls and groups, a chip's words, a tag's words (its pill's height comes from them), Spinner's label, a card's description, a Collapsible's or Accordion's button, and a tab's label. At body size a line is 1.5rem, which centers in a control-md field."
+    }
+  },
+  "typography": {
+    "$type": "typography",
+    "$description": "Type styles. Each becomes a --text-<name> size variable and a .text-<name> class. Letter spacing is stored in rem at the style's stored size; the CSS uses the em value in $extensions, so it follows the fluid size.",
+    "headings": {
+      "text-display": {
+        "$value": {
+          "fontFamily": "{font.font-sans}",
+          "fontSize": {
+            "value": 4.209,
+            "unit": "rem"
+          },
+          "fontWeight": 800,
+          "letterSpacing": {
+            "value": -0.1263,
+            "unit": "rem"
+          },
+          "lineHeight": 1
+        },
+        "$description": "One per page, the hero headline. Fluid (39px on phones, 67px on wide screens). The size here is the widest-screen size; the CSS uses the clamp() in $extensions.",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "letterSpacing": "-0.03em",
+            "fontSize": "clamp(2.441rem, 1.749rem + 3.075vw, 4.209rem)",
+            "textWrap": "balance",
+            "sample": "Strange ideas, carefully made."
+          }
+        }
+      },
+      "text-heading-xl": {
+        "$value": {
+          "fontFamily": "{font.font-sans}",
+          "fontSize": {
+            "value": 3.157,
+            "unit": "rem"
+          },
+          "fontWeight": 750,
+          "letterSpacing": {
+            "value": -0.0789,
+            "unit": "rem"
+          },
+          "lineHeight": 1.05
+        },
+        "$description": "Page titles (h1). Fluid (31px on phones, 51px on wide screens). The size here is the widest-screen size; the CSS uses the clamp() in $extensions.",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "letterSpacing": "-0.025em",
+            "fontSize": "clamp(1.953rem, 1.482rem + 2.094vw, 3.157rem)",
+            "textWrap": "balance",
+            "sample": "Selected work"
+          }
+        }
+      },
+      "text-heading-lg": {
+        "$value": {
+          "fontFamily": "{font.font-sans}",
+          "fontSize": {
+            "value": 2.369,
+            "unit": "rem"
+          },
+          "fontWeight": 700,
+          "letterSpacing": {
+            "value": -0.0474,
+            "unit": "rem"
+          },
+          "lineHeight": 1.1
+        },
+        "$description": "Section headings (h2). Fluid (25px on phones, 38px on wide screens). The size here is the widest-screen size; the CSS uses the clamp() in $extensions.",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "letterSpacing": "-0.02em",
+            "fontSize": "clamp(1.563rem, 1.248rem + 1.402vw, 2.369rem)",
+            "textWrap": "balance",
+            "sample": "Hot dog mode"
+          }
+        }
+      },
+      "text-heading-md": {
+        "$value": {
+          "fontFamily": "{font.font-sans}",
+          "fontSize": {
+            "value": 1.777,
+            "unit": "rem"
+          },
+          "fontWeight": 650,
+          "letterSpacing": {
+            "value": -0.0267,
+            "unit": "rem"
+          },
+          "lineHeight": 1.2
+        },
+        "$description": "Subsections and card titles (h3). Fluid (20px on phones, 28px on wide screens). The size here is the widest-screen size; the CSS uses the clamp() in $extensions.",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "letterSpacing": "-0.015em",
+            "fontSize": "clamp(1.25rem, 1.044rem + 0.917vw, 1.777rem)",
+            "textWrap": "balance",
+            "sample": "A theme nobody asked for"
+          }
+        }
+      },
+      "text-heading-sm": {
+        "$value": {
+          "fontFamily": "{font.font-sans}",
+          "fontSize": {
+            "value": 1.333,
+            "unit": "rem"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": -0.0133,
+            "unit": "rem"
+          },
+          "lineHeight": 1.3
+        },
+        "$description": "Small headings (h4) and dialog titles. Fluid (18px on phones, 21px on wide screens). The size here is the widest-screen size; the CSS uses the clamp() in $extensions.",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "letterSpacing": "-0.01em",
+            "fontSize": "clamp(1.125rem, 1.044rem + 0.362vw, 1.333rem)",
+            "textWrap": "balance",
+            "sample": "Built properly anyway"
+          }
+        }
+      }
+    },
+    "text": {
+      "text-body-lg": {
+        "$value": {
+          "fontFamily": "{font.font-sans}",
+          "fontSize": {
+            "value": 1.125,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "rem"
+          },
+          "lineHeight": 1.6
+        },
+        "$description": "Lead paragraphs and intros.",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "sample": "I build playful, useful things for the web."
+          }
+        }
+      },
+      "text-body": {
+        "$value": {
+          "fontFamily": "{font.font-sans}",
+          "fontSize": {
+            "value": 1,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "rem"
+          },
+          "lineHeight": 1.6
+        },
+        "$description": "Default for all running text. Keep lines near 65 characters (max-width: measure).",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "sample": "Sometimes they're serious. Often they involve hot dogs."
+          }
+        }
+      },
+      "text-body-strong": {
+        "$value": {
+          "fontFamily": "{font.font-sans}",
+          "fontSize": {
+            "value": 1,
+            "unit": "rem"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "rem"
+          },
+          "lineHeight": 1.6
+        },
+        "$description": "Inline emphasis and button labels.",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "sample": "Emphasis inside body copy"
+          }
+        }
+      },
+      "text-small": {
+        "$value": {
+          "fontFamily": "{font.font-sans}",
+          "fontSize": {
+            "value": 0.875,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "rem"
+          },
+          "lineHeight": 1.5
+        },
+        "$description": "Meta text, helper text under inputs, table cells.",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "sample": "Posted Oct 19, 2026 · 4 min read"
+          }
+        }
+      },
+      "text-label": {
+        "$value": {
+          "fontFamily": "{font.font-sans}",
+          "fontSize": {
+            "value": 0.75,
+            "unit": "rem"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0.045,
+            "unit": "rem"
+          },
+          "lineHeight": 1.4
+        },
+        "$description": "Uppercase eyebrows. Never for sentences. A small Badge uses its size and weight in sentence case.",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "letterSpacing": "0.06em",
+            "textTransform": "uppercase",
+            "sample": "CASE STUDY"
+          }
+        }
+      }
+    },
+    "code": {
+      "text-code": {
+        "$value": {
+          "fontFamily": "{font.font-mono}",
+          "fontSize": {
+            "value": 0.9375,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "rem"
+          },
+          "lineHeight": 1.6
+        },
+        "$description": "Inline code and code blocks.",
+        "$extensions": {
+          "com.shawnkoski.design-system": {
+            "sample": "const theme = 'hotdog';"
+          }
+        }
+      }
+    }
+  },
+  "breakpoint": {
+    "$type": "dimension",
+    "$description": "Min-width breakpoints, stored in rem and written in em by the build, so they follow the reader's font size. Design mobile-first: start with one column and add layout as space allows.",
+    "breakpoint-sm": {
+      "$value": {
+        "value": 40,
+        "unit": "rem"
+      },
+      "$description": "640px. Large phones in landscape and small tablets. Headings reach their larger sizes around here."
+    },
+    "breakpoint-md": {
+      "$value": {
+        "value": 48,
+        "unit": "rem"
+      },
+      "$description": "768px. Tablets in portrait. Two-column layouts become possible; page-level spacing steps up."
+    },
+    "breakpoint-lg": {
+      "$value": {
+        "value": 64,
+        "unit": "rem"
+      },
+      "$description": "1024px. Tablets in landscape and small laptops. Side navigation can stay open."
+    },
+    "breakpoint-xl": {
+      "$value": {
+        "value": 80,
+        "unit": "rem"
+      },
+      "$description": "1280px. Laptops and desktops. Content reaches content-max soon after."
+    },
+    "breakpoint-2xl": {
+      "$value": {
+        "value": 96,
+        "unit": "rem"
+      },
+      "$description": "1536px. Large desktop monitors. Add space, not more columns of text."
+    }
+  },
+  "duration": {
+    "$type": "duration",
+    "$description": "How long things move. Exits are faster than entrances. Under reduced motion, modes/motion-reduced.tokens.json shortens them.",
+    "duration-fast": {
+      "$value": {
+        "value": 120,
+        "unit": "ms"
+      },
+      "$description": "Hover, press, color, and small state changes."
+    },
+    "duration-base": {
+      "$value": {
+        "value": 200,
+        "unit": "ms"
+      },
+      "$description": "Popovers, menus, tooltips, and accordions. 120ms under reduced motion."
+    },
+    "duration-slow": {
+      "$value": {
+        "value": 320,
+        "unit": "ms"
+      },
+      "$description": "Dialogs, drawers, and page-level reveals. 120ms under reduced motion."
+    },
+    "duration-loop": {
+      "$value": {
+        "value": 700,
+        "unit": "ms"
+      },
+      "$description": "One turn of a spinner; a skeleton's pulse takes two. 1600ms under reduced motion, so loops slow down rather than stop."
+    }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "ease-out": {
+      "$value": [
+        0.2,
+        0.8,
+        0.2,
+        1
+      ],
+      "$description": "Things entering."
+    },
+    "ease-in": {
+      "$value": [
+        0.4,
+        0,
+        1,
+        1
+      ],
+      "$description": "Things leaving."
+    },
+    "ease-in-out": {
+      "$value": [
+        0.4,
+        0,
+        0.2,
+        1
+      ],
+      "$description": "Things moving or morphing."
+    },
+    "ease-bounce": {
+      "$value": [
+        0.34,
+        1.56,
+        0.64,
+        1
+      ],
+      "$description": "A playful overshoot, for chips, toggles, and success states only. A plain ease-out under reduced motion."
+    }
+  },
+  "motion": {
+    "motion-distance": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      },
+      "$description": "How far things slide when entering. 0 under reduced motion, so slides become fades."
+    },
+    "motion-scale": {
+      "$type": "number",
+      "$value": 0.85,
+      "$description": "Where things pop in from. 1 under reduced motion."
+    }
+  }
+}

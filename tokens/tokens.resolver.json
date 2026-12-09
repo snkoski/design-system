@@ -1,0 +1,122 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Sherbet",
+  "version": "2025.10",
+  "description": "How the token files combine. The theme picks a color file; the other modifiers adjust sizes, motion, and contrast.",
+  "sets": {
+    "base": {
+      "description": "Palette, sizes, type, and motion: everything that doesn't change with the theme.",
+      "sources": [
+        {
+          "$ref": "base.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "description": "Set with data-theme on <html>. Dark and hot dog override the light values.",
+      "contexts": {
+        "light": [
+          {
+            "$ref": "themes/light.tokens.json"
+          }
+        ],
+        "dark": [
+          {
+            "$ref": "themes/light.tokens.json"
+          },
+          {
+            "$ref": "themes/dark.tokens.json"
+          }
+        ],
+        "hotdog": [
+          {
+            "$ref": "themes/light.tokens.json"
+          },
+          {
+            "$ref": "themes/hotdog.tokens.json"
+          }
+        ]
+      },
+      "default": "light",
+      "$extensions": {
+        "com.shawnkoski.design-system": {
+          "names": {
+            "light": "Light",
+            "dark": "Dark",
+            "hotdog": "Hot dog"
+          }
+        }
+      }
+    },
+    "pointer": {
+      "description": "Coarse whenever a touch screen is present, or under data-pointer=\"coarse\".",
+      "contexts": {
+        "fine": [],
+        "coarse": [
+          {
+            "$ref": "modes/pointer-coarse.tokens.json"
+          }
+        ]
+      },
+      "default": "fine"
+    },
+    "density": {
+      "description": "Compact under data-density=\"compact\". The CSS never lets a compact size fall below target-min.",
+      "contexts": {
+        "comfortable": [],
+        "compact": [
+          {
+            "$ref": "modes/density-compact.tokens.json"
+          }
+        ]
+      },
+      "default": "comfortable"
+    },
+    "motion": {
+      "description": "Reduced under prefers-reduced-motion, or data-motion=\"reduced\".",
+      "contexts": {
+        "full": [],
+        "reduced": [
+          {
+            "$ref": "modes/motion-reduced.tokens.json"
+          }
+        ]
+      },
+      "default": "full"
+    },
+    "contrast": {
+      "description": "More under prefers-contrast: more.",
+      "contexts": {
+        "standard": [],
+        "more": [
+          {
+            "$ref": "modes/contrast-more.tokens.json"
+          }
+        ]
+      },
+      "default": "standard"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/pointer"
+    },
+    {
+      "$ref": "#/modifiers/density"
+    },
+    {
+      "$ref": "#/modifiers/motion"
+    },
+    {
+      "$ref": "#/modifiers/contrast"
+    }
+  ]
+}

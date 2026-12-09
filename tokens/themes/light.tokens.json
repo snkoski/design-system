@@ -1,0 +1,314 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "$value": "{color.palette.cream-50}",
+      "$description": "Page background."
+    },
+    "surface": {
+      "$value": "{color.palette.white}",
+      "$description": "Cards, menus, dialogs, inputs, text areas, secondary buttons, and a chosen segment."
+    },
+    "surface-tint": {
+      "$value": "{color.palette.peach-100}",
+      "$description": "Highlighted panels and callouts in the page's layout; never behind body copy longer than a paragraph. A brand color: components don't use it (their hover fill is surface-hover)."
+    },
+    "surface-hover": {
+      "$value": "{color.palette.gray-100}",
+      "$description": "Hover fill of secondary and ghost buttons and unchecked choice controls, of a hovered file input, of a Collapsible's or Accordion's hovered button, and of a hovered tab. Neutral gray, on bg and surface."
+    },
+    "track": {
+      "$value": "{color.palette.gray-100}",
+      "$description": "The gray track behind a segmented control's options, with no visible edge. The chosen option sits on it in surface, with an ink border inside it. Also a neutral Badge's fill, with ink words, a tag's pill, with ink words and remove icon, Skeleton's shapes, and the track of Meter and Progress, under their fill."
+    },
+    "track-hover": {
+      "$value": "{color.palette.gray-200}",
+      "$description": "Hover fill of an option on a track that isn't chosen, and the pressed fill of an inset button (NumberField's steppers, DatePicker's calendar button while pressed or open, the calendar's month buttons, and FileInput's Remove button), of a pressed file input, of a tag's remove circle on hover and press, of a Collapsible's or Accordion's pressed button, and of a pressed tab."
+    },
+    "ink": {
+      "$value": "{color.palette.gray-900}",
+      "$description": "Body copy and headings on bg, surface, surface-tint, and surface-hover."
+    },
+    "ink-muted": {
+      "$value": "{color.palette.gray-600}",
+      "$description": "Secondary text (meta, captions, placeholders), decorative icons in fields (a select's arrow), a select's disabled options, a calendar's weekday headings and the days that can't be picked, the labels of tabs that aren't selected, and loading indicators (Spinner's label and drawing), on bg, surface, surface-tint, and surface-hover."
+    },
+    "border": {
+      "$value": "{color.palette.gray-200}",
+      "$description": "Decorative hairlines (Separator, the lines between an Accordion's sections, a Collapsible's content line, and the line under a row of tabs) and card edges. Not for anything that must be seen to be used."
+    },
+    "border-strong": {
+      "$value": "{color.palette.gray-500}",
+      "$description": "Input, text area, and control borders, the switch thumb when off, a rating's empty star (Rating and RatingSlider), and RatingSlider's no-rating icon; meets 3:1 on bg, surface, surface-tint, and surface-hover."
+    },
+    "action": {
+      "$value": "{color.palette.gray-900}",
+      "$description": "Neutral fill for controls: a primary button, a ticked checkbox, a selected radio, an on switch, a chosen chip (its edge too), and the chosen day in a calendar. Also the fill of a Meter or Progress bar, on track. Near black in light and hot dog, near white in dark. Never a brand color, so components fit any brand; use brand in the layout instead."
+    },
+    "action-hover": {
+      "$value": "{color.palette.gray-700}",
+      "$description": "Hover and pressed fill for everything on action."
+    },
+    "on-action": {
+      "$value": "{color.palette.white}",
+      "$description": "Text, icons, and marks (tick, dot, switch thumb) on action and action-hover."
+    },
+    "brand": {
+      "$value": "{color.palette.tangerine-500}",
+      "$description": "The brand color, for layouts: hero bands, feature panels, illustrations, and small flourishes. Components never use it, so they can sit on it. Measures 2.7:1 against bg in light, so it's never the only edge of something that must be seen."
+    },
+    "on-brand": {
+      "$value": "{color.palette.espresso-950}",
+      "$description": "Text and icons on brand. Never white."
+    },
+    "link": {
+      "$value": "{color.palette.tangerine-700}",
+      "$description": "Inline links and text buttons in a layout, on bg, surface, and surface-tint. Not in components: a link inside a component is ink, underlined."
+    },
+    "highlight": {
+      "$value": "{color.palette.mint-200}",
+      "$description": "Highlights and playful accents in a layout. Not in components: tags and chips are gray, and badges use the status colors."
+    },
+    "on-highlight": {
+      "$value": "{color.palette.espresso-950}",
+      "$description": "Text on highlight, in a layout."
+    },
+    "focus": {
+      "$value": "{color.palette.gray-900}",
+      "$description": "Focus outline; 3:1 or more on every surface. Neutral, like the controls it surrounds."
+    },
+    "success": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          185,
+          80,
+          24
+        ]
+      },
+      "$description": "Success text and icons on bg and surface, and a success Meter's fill on track. Always paired with an icon or word."
+    },
+    "success-soft": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          182,
+          50,
+          92
+        ]
+      },
+      "$description": "Success message background, where text uses ink, and a success Badge's fill, where its words and icon use success."
+    },
+    "warning": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          35,
+          95,
+          30
+        ]
+      },
+      "$description": "Warning text and icons on bg and surface, and a warning Meter's fill on track. Always paired with an icon or word."
+    },
+    "warning-soft": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          45,
+          100,
+          90
+        ]
+      },
+      "$description": "Warning message background, where text uses ink, and a warning Badge's fill, where its words and icon use warning."
+    },
+    "danger": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          350,
+          75,
+          40
+        ]
+      },
+      "$description": "Error text and icons on bg and surface, a danger Meter's fill on track, and an invalid rating's empty stars (Rating and RatingSlider). Always paired with an icon or word."
+    },
+    "danger-soft": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          350,
+          90,
+          95
+        ]
+      },
+      "$description": "Error message background, where text uses ink, and a danger Badge's fill, where its words and icon use danger."
+    },
+    "rating-gold": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          40,
+          95,
+          34
+        ]
+      },
+      "$description": "A rating's filled stars by default (Rating and RatingSlider): deep amber in light, bright gold in dark, and ketchup in hot dog, where gold would vanish on the mustard page. With rating-brand, the only component tokens with a hue (see color.md); meets 3:1 on bg, surface, and surface-tint. A brand file may redefine it."
+    },
+    "rating-brand": {
+      "$value": "{color.palette.tangerine-700}",
+      "$description": "A rating's filled stars with color=\"brand\" (Rating and RatingSlider): the brand's hue, darkened in light so it meets 3:1 on bg, surface, and surface-tint. It's set from the palette, not from --brand, so a brand file that changes brand must redefine this too."
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "$description": "Shadows are neutral black, so they suit any brand. Hot dog mode swaps them for hard offset shadows. Forced-colors mode removes shadows, so never rely on one to show state.",
+    "shadow-sm": {
+      "$value": {
+        "color": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Buttons and inputs at rest, if raised, and in hot dog an error summary and a card."
+    },
+    "shadow-md": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "hsl",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.1
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 12,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "hsl",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.08
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 3,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Cards on hover, popovers, menus."
+    },
+    "shadow-lg": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "hsl",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.14
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 16,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 40,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "hsl",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.08
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 12,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Dialogs and drawers."
+    }
+  }
+}

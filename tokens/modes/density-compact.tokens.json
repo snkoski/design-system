@@ -1,0 +1,17 @@
+{
+  "size": {
+    "$type": "dimension",
+    "control-md": {
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      }
+    },
+    "control-lg": {
+      "$value": {
+        "value": 2.5,
+        "unit": "rem"
+      }
+    }
+  }
+}

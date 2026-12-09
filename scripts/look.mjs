@@ -258,7 +258,7 @@ function warnIfStale() {
     if (!info.isDirectory()) return info.mtimeMs;
     return Math.max(0, ...readdirSync(path).map((entry) => newest(join(path, entry))));
   };
-  const sources = [join(root, folder), join(root, "src/internal"), join(root, "src/styles"), join(root, "tokens/tokens.json")];
+  const sources = [join(root, folder), join(root, "src/internal"), join(root, "src/styles"), join(root, "tokens")];
   if (sources.some((path) => existsSync(path) && newest(path) > built)) {
     console.log("WARN  storybook-static is older than the component, src/internal, src/styles, or the tokens. Run pnpm build-storybook first.\n");
   }

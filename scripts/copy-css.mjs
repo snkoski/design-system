@@ -1,12 +1,16 @@
-// Writes the published CSS into dist/ after `vite build`:
-//   styles.css          tokens + base + every component's CSS, flattened into one file
-//   tokens.css          tokens only
-//   tailwind-theme.css  for apps that use Tailwind for layout
-//   fonts.css           self-hosted Geist (resolved by the app's bundler)
+// Writes the published CSS, and the tokens resolved per theme, into dist/ after `vite build`:
+//   styles.css                  tokens + base + every component's CSS, flattened into one file
+//   tokens.css                  tokens only
+//   tailwind-theme.css          for apps that use Tailwind for layout
+//   fonts.css                   self-hosted Geist (resolved by the app's bundler)
+//   tokens/<theme>.tokens.json  one plain token file per theme, every alias replaced by its value, for tools that
+//                               don't read tokens/tokens.resolver.json yet. The other modes are at their defaults.
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { toDocument } from "../src/tokens/reader.ts";
+import { loadTokens } from "./load-tokens.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
@@ -28,4 +32,14 @@ writeFileSync(join(dist, "styles.css"), flatten(join(root, "src/styles/index.css
 for (const f of ["tokens.css", "tailwind-theme.css", "fonts.css"]) {
   writeFileSync(join(dist, f), readFileSync(join(root, "src/styles", f), "utf8"));
 }
-console.log("CSS written to dist/: styles.css, tokens.css, tailwind-theme.css, fonts.css");
+
+const reader = loadTokens();
+const themes = reader.modifiers.find((modifier) => modifier.name === "theme").contexts;
+// A theme's file only overrides values, so its tokens keep the description the default theme gives them
+const descriptions = new Map(reader.resolve().map((token) => [token.path, token.description]));
+mkdirSync(join(dist, "tokens"), { recursive: true });
+for (const theme of themes) {
+  const document = { $description: `${reader.name ?? "Tokens"}, ${theme} theme, resolved from tokens/tokens.resolver.json.`, ...toDocument(reader.resolve({ theme }), descriptions) };
+  writeFileSync(join(dist, "tokens", `${theme}.tokens.json`), `${JSON.stringify(document, null, 2)}\n`);
+}
+console.log(`CSS written to dist/: styles.css, tokens.css, tailwind-theme.css, fonts.css; tokens/ for ${themes.join(", ")}`);

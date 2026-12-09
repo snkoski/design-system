@@ -4,7 +4,7 @@ These are requirements. A component that breaks one is not done. The baseline is
 
 ## Contrast
 
-- Text meets 4.5:1 on its ground in every theme (3:1 only for text 24px+ or bold 19px+). Each text token's usage note names the grounds it is checked on; use it only on those.
+- Text meets 4.5:1 on its ground in every theme (3:1 only for text 24px+ or bold 19px+). Each text token's description names the grounds it is checked on; use it only on those.
 - Borders that someone must see to use a control, focus outlines, and meaningful icons meet 3:1 (WCAG 1.4.11). Use `border-strong` for control edges, not `border`.
 - Color never carries meaning alone. Status, selection, errors, and required fields always add an icon, word, or shape.
 - Disabled controls are exempt from contrast rules, but avoid disabled buttons where you can (see **Forms**).

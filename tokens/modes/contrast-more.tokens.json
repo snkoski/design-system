@@ -1,0 +1,20 @@
+{
+  "color": {
+    "$type": "color",
+    "ink-muted": {
+      "$value": "{color.ink}"
+    },
+    "border": {
+      "$value": "{color.border-strong}"
+    }
+  },
+  "border-width": {
+    "$type": "dimension",
+    "focus-width": {
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    }
+  }
+}

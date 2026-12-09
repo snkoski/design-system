@@ -14,7 +14,7 @@
   }
 
   /* The heading takes focus when the summary appears. Its size is the heading-sm token; heading-sm's weight and line
-     height (generated as .text-heading-sm from tokens.json) are written out, as Button writes its own. Keep them in
+     height (generated as .text-heading-sm from the token files) are written out, as Button writes its own. Keep them in
      step if heading-sm changes. Not its -0.01em letter spacing: no component sets one, and it's a fraction of a pixel. */
   .error-summary__heading {
     display: flex;

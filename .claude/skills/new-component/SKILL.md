@@ -56,7 +56,7 @@ Write the proposal. Keep it to what the user needs to decide.
 - **Sizes:** height and hit area with a mouse, on touch, and in compact density, from the size tokens.
 - **How other systems do it:** what the major systems call it, their variants, and where they differ, with what we chose. Check each cell against the system's own docs, not memory: a research agent with web access can read them in parallel while you write the rest, returning the URL behind each fact and "Not stated" where a page doesn't say. (NativeSelect's draft guessed two systems wrong.) It becomes `industry.md` content in Phase 8, with those URLs as sources.
 - **When to use each variant**, if it has variants or could be confused with another component. It becomes a guidance page in Phase 8.
-- **Tokens:** existing ones it uses, and any new one (name, value, and usage note).
+- **Tokens:** existing ones it uses, and any new one (name, value, and description).
 - **Color pairs** for `tokens/contrast.json`. Check each before proposing it with `pnpm check:contrast --probe fg:bg:min ...`, which doesn't touch the file.
 - **Motion:** what moves, with which tokens.
 - **Hot dog and forced-colors treatment.**
@@ -82,7 +82,7 @@ If an agent is stopped at its turn limit without a report, send it a message (Se
 
 ## Phase 4: Implement
 
-1. Add any new token to `tokens/tokens.json` with a usage note, then run `pnpm tokens`.
+1. Add any new token to the right file in `tokens/` (`base.tokens.json`, or a semantic color in all three theme files) with a `$description`, then run `pnpm tokens` and `pnpm check:tokens`.
 2. Write `<Name>.tsx` and `<name>.css`, then do the rest of `CLAUDE.md`'s "Adding a component" list (exports, the CSS import, and color pairs). A form control uses the shared CSS in `src/internal/` (`CLAUDE.md`, Form controls, "Shared CSS"). If a shared rule has to change, change it in the shared file and check every control that uses it.
 3. Make the tests pass by fixing the component, never by weakening a test. A test with a real bug (such as a focus assumption broken by an earlier click) may be fixed so it checks the same behavior at least as strictly; say so in the report. If you think the expected behavior itself is wrong, stop and ask the user.
 

@@ -2,6 +2,7 @@
 // Run with `pnpm check:rules`. It reads files and prints `file:line rule: message` for each break.
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { loadTokens } from "./load-tokens.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const problems = [];
@@ -138,8 +139,9 @@ for (const file of [join(root, "src/styles/tokens.css"), join(root, "src/styles/
 const twTheme = join(root, "src/styles/tailwind-theme.css");
 if (existsSync(twTheme)) for (const match of read(twTheme).matchAll(/(--[\w-]+)\s*:/g)) definedProps.add(match[1]);
 
-const tokens = JSON.parse(read(join(root, "tokens/tokens.json")));
-const primitives = tokens.color.tokens.filter((token) => /^Primitive\./.test(token.usage)).map((token) => token.name);
+const tokens = loadTokens().resolve();
+// Primitives are the raw palette, the color.palette group
+const primitives = tokens.filter((token) => token.group === "color.palette").map((token) => token.name);
 // Brand colors belong to the layout around components, never to a component (docs/brand/color.md)
 const BRAND_TOKENS = ["brand", "on-brand", "surface-tint", "link", "highlight", "on-highlight"];
 // The one exception: a rating's stars have their own tokens with a hue, which only the two rating stylesheets may use
@@ -305,8 +307,11 @@ for (const file of [...walk(join(root, "src")), ...walk(join(root, "scripts"))])
 if (/sherbet/i.test(JSON.stringify(JSON.parse(read(join(root, "package.json"))).name))) {
   report(join(root, "package.json"), 0, "palette-name", "never put the palette name in the package name");
 }
-for (const token of tokens.color.tokens) {
-  if (/sherbet/i.test(token.name)) report(join(root, "tokens/tokens.json"), 0, "palette-name", `token ${token.name} contains the palette name`);
+for (const token of tokens) {
+  if (/sherbet/i.test(token.path)) report(join(root, "tokens", token.file), 0, "palette-name", `token ${token.path} contains the palette name`);
+}
+for (const file of walk(join(root, "tokens"))) {
+  if (/sherbet/i.test(file)) report(file, 0, "palette-name", "never put the palette name in file names");
 }
 
 if (problems.length) {

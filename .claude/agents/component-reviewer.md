@@ -19,7 +19,7 @@ You review one component in this design system. You did not write it, and you ha
 2. `docs/brand/accessibility.md`, `docs/brand/building.md`, `docs/brand/motion.md`, `docs/brand/platforms.md`, `docs/brand/iconography.md`, and `docs/brand/voice.md`; for a form control, also `docs/brand/forms.md`. Any guidance page for the component (a `<Name>.mdx` in its folder renders one).
 3. Every file in `src/components/<Name>/`.
 4. The closest existing component as the reference for consistency: `src/components/Checkbox/` for choice controls (checkboxes, switches, radios), `src/components/Input/` for text fields (`TextArea/` or `NativeSelect/` if it renders `Field.Control` as another element), `src/components/Button/` for actions, and `src/components/Spinner/` for anything with nothing to press or focus. Compare prop names, defaults, JSDoc style, CSS structure, and test structure.
-5. `git status` and `git diff` to see what is new or changed, including `src/index.ts`, `src/styles/index.css`, `tokens/tokens.json`, and `tokens/contrast.json`.
+5. `git status` and `git diff` to see what is new or changed, including `src/index.ts`, `src/styles/index.css`, the token files in `tokens/`, and `tokens/contrast.json`.
 6. `.claude/skills/new-component/checks.md`: the checks that depend on what a component is or does, one row each, each from a bug a past build shipped or nearly shipped.
 
 ## Run
@@ -55,7 +55,7 @@ To see the real stories in a browser, don't build Storybook (that writes files).
 - Color never carries meaning alone. Every foreground and background pair the CSS uses is in `tokens/contrast.json`; list any that are missing.
 
 **CSS**
-- Semantic token choice: `border-strong` for control edges, `ink-muted` only on the grounds its usage note allows, `action` fills never relied on for the 3:1 edge.
+- Semantic token choice: `border-strong` for control edges, `ink-muted` only on the grounds its description allows, `action` fills never relied on for the 3:1 edge.
 - The component sets its inner padding but no outer margin or width.
 - A form control uses the shared CSS in `src/internal/` (`field.css`, `text-field.css`, `choice.css`, `choice-group.css`): its parts carry the shared classes, and its own CSS doesn't copy or override a shared rule (CLAUDE.md, Form controls, "Shared CSS"). Flag any rule that repeats one from a shared file.
 - Hot dog mode: thick ink border, hard shadow, and pressing into the shadow on `:active`, like Button and Checkbox.

@@ -1,0 +1,29 @@
+{
+  "size": {
+    "$type": "dimension",
+    "target-min": {
+      "$value": {
+        "value": 2.75,
+        "unit": "rem"
+      }
+    },
+    "control-md": {
+      "$value": {
+        "value": 2.75,
+        "unit": "rem"
+      }
+    },
+    "control-lg": {
+      "$value": {
+        "value": 3.25,
+        "unit": "rem"
+      }
+    },
+    "choice-row": {
+      "$value": {
+        "value": 2.75,
+        "unit": "rem"
+      }
+    }
+  }
+}

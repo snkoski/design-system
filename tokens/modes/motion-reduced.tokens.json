@@ -1,0 +1,42 @@
+{
+  "motion": {
+    "motion-distance": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "rem"
+      }
+    },
+    "motion-scale": {
+      "$type": "number",
+      "$value": 1
+    }
+  },
+  "duration": {
+    "$type": "duration",
+    "duration-base": {
+      "$value": {
+        "value": 120,
+        "unit": "ms"
+      }
+    },
+    "duration-slow": {
+      "$value": {
+        "value": 120,
+        "unit": "ms"
+      }
+    },
+    "duration-loop": {
+      "$value": {
+        "value": 1600,
+        "unit": "ms"
+      }
+    }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "ease-bounce": {
+      "$value": "{easing.ease-out}"
+    }
+  }
+}

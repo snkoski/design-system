@@ -17,7 +17,8 @@ const walk = (dir) =>
 const ALIAS = /(?:\bfrom|\bimport|@import)\s*\(?\s*["'](@(?:docs|tokens|tests)?\/[^"']*)["']/g;
 const problems = [];
 // Both entry points, and their types (package.json's "exports" and "typesVersions" point at them)
-for (const file of ["index.js", "index.d.ts", "date-locales.js", "date-locales.d.ts"]) {
+// The resolved token files, one per theme (package.json's "./tokens-resolved/*")
+for (const file of ["index.js", "index.d.ts", "date-locales.js", "date-locales.d.ts", ...["light", "dark", "hotdog"].map((theme) => `tokens/${theme}.tokens.json`)]) {
   try {
     statSync(join(dist, file));
   } catch {

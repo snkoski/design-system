@@ -1,0 +1,225 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "$value": "{color.palette.espresso-900}"
+    },
+    "surface": {
+      "$value": "{color.palette.gray-850}"
+    },
+    "surface-tint": {
+      "$value": "{color.palette.espresso-800}"
+    },
+    "surface-hover": {
+      "$value": "{color.palette.gray-800}"
+    },
+    "track": {
+      "$value": "{color.palette.gray-800}"
+    },
+    "track-hover": {
+      "$value": "{color.palette.gray-700}"
+    },
+    "ink": {
+      "$value": "{color.palette.gray-50}"
+    },
+    "ink-muted": {
+      "$value": "{color.palette.gray-400}"
+    },
+    "border": {
+      "$value": "{color.palette.gray-700}"
+    },
+    "border-strong": {
+      "$value": "{color.palette.gray-400}"
+    },
+    "action": {
+      "$value": "{color.palette.gray-50}"
+    },
+    "action-hover": {
+      "$value": "{color.palette.gray-300}"
+    },
+    "on-action": {
+      "$value": "{color.palette.gray-950}"
+    },
+    "brand": {
+      "$value": "{color.palette.tangerine-400}"
+    },
+    "on-brand": {
+      "$value": "{color.palette.espresso-900}"
+    },
+    "link": {
+      "$value": "{color.palette.mint-300}"
+    },
+    "highlight": {
+      "$value": "{color.palette.peach-200}"
+    },
+    "on-highlight": {
+      "$value": "{color.palette.espresso-900}"
+    },
+    "focus": {
+      "$value": "{color.palette.gray-50}"
+    },
+    "success": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          182,
+          55,
+          60
+        ]
+      }
+    },
+    "success-soft": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          185,
+          30,
+          16
+        ]
+      }
+    },
+    "warning": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          40,
+          95,
+          62
+        ]
+      }
+    },
+    "warning-soft": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          40,
+          40,
+          16
+        ]
+      }
+    },
+    "danger": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          350,
+          90,
+          74
+        ]
+      }
+    },
+    "danger-soft": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          350,
+          35,
+          17
+        ]
+      }
+    },
+    "rating-gold": {
+      "$value": {
+        "colorSpace": "hsl",
+        "components": [
+          45,
+          95,
+          58
+        ]
+      }
+    },
+    "rating-brand": {
+      "$value": "{color.palette.tangerine-400}"
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "shadow-sm": {
+      "$value": {
+        "color": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "shadow-md": {
+      "$value": {
+        "color": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.55
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 4,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 12,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "shadow-lg": {
+      "$value": {
+        "color": {
+          "colorSpace": "hsl",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.65
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 16,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 40,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    }
+  }
+}

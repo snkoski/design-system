@@ -9,7 +9,8 @@
     "node": ">=22"
   },
   "files": [
-    "dist"
+    "dist",
+    "tokens"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -34,7 +35,8 @@
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css",
     "./tailwind-theme.css": "./dist/tailwind-theme.css",
-    "./tokens.json": "./tokens/tokens.json"
+    "./tokens/*": "./tokens/*",
+    "./tokens-resolved/*": "./dist/tokens/*"
   },
   "sideEffects": [
     "**/*.css"
@@ -54,7 +56,8 @@
     "test:stories": "node scripts/build-tokens.mjs && vitest run --project storybook",
     "test:watch": "node scripts/build-tokens.mjs && vitest --project unit",
     "test:coverage": "node scripts/build-tokens.mjs && vitest run --coverage",
-    "check": "node scripts/check-contrast.mjs && node scripts/check-rules.mjs && node scripts/build-reading-list.mjs --check",
+    "check": "node scripts/check-tokens.mjs && node scripts/check-contrast.mjs && node scripts/check-rules.mjs && node scripts/build-reading-list.mjs --check",
+    "check:tokens": "node scripts/check-tokens.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:rules": "node scripts/check-rules.mjs",
     "check:tests": "node scripts/check-tests-kept.mjs",
@@ -95,6 +98,7 @@
     "@vitejs/plugin-react": "^6.1.0",
     "@vitest/browser-playwright": "^5.0.5",
     "@vitest/coverage-v8": "^5.0.5",
+    "ajv": "^8.20.0",
     "chromatic": "^18.12.0",
     "jsdom": "^30.1.3",
     "lucide-react": "^1.55.0",
