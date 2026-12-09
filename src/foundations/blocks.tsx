@@ -1,32 +1,30 @@
-// Visual blocks for the Foundations docs pages. Everything is drawn from tokens/tokens.json,
-// so a token change updates these pages automatically. Not part of the published package.
+// Visual blocks for the Foundations docs pages. Everything is drawn from the token files in tokens/, read through
+// the same reader the build uses, so a token change updates these pages automatically. Not part of the published package.
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import tokens from "@tokens/tokens.json";
+import resolverDocument from "@tokens/tokens.resolver.json";
+import { createReader, cssOf, cssValue, type Token, type Typography } from "@/tokens/reader";
 import { Button } from "@/components/Button";
 import "@/foundations/foundations.css";
 
-type Theme = "light" | "dark" | "hotdog";
-const THEMES: Array<{ id: Theme; name: string }> = [
-  { id: "light", name: "Light" },
-  { id: "dark", name: "Dark" },
-  { id: "hotdog", name: "Hot dog" },
-];
+const reader = createReader(
+  resolverDocument,
+  Object.fromEntries(
+    Object.entries(import.meta.glob<unknown>("/tokens/**/*.tokens.json", { eager: true, import: "default" })).map(
+      ([path, document]) => [path.replace(/^\/tokens\//, ""), document],
+    ),
+  ),
+);
+const defaults = reader.resolve();
+const inGroup = (group: string) => defaults.filter((t) => t.group === group);
+const themeModifier = reader.modifiers.find((m) => m.name === "theme")!;
+const themeNames = (themeModifier.own.names ?? {}) as Record<string, string>;
 
-type ColorValue = string | Record<string, string>;
-interface ColorToken { name: string; value: ColorValue; usage?: string }
-interface PlainToken { name: string; value: string; usage?: string }
+type Theme = string;
+const THEMES: Array<{ id: Theme; name: string }> = themeModifier.contexts.map((id) => ({ id, name: themeNames[id] ?? id }));
+const byTheme = new Map(THEMES.map((t) => [t.id, new Map(reader.resolve({ theme: t.id }).map((token) => [token.name, token]))]));
 
-const colorTokens = tokens.color.tokens as ColorToken[];
-const primitives = colorTokens.filter((t) => typeof t.value === "string");
-const semantic = colorTokens.filter((t) => typeof t.value !== "string");
-const primitiveValue = new Map(primitives.map((t) => [t.name, t.value as string]));
-
-/** "{tangerine-500}" → "hsl(22 92% 55%)" */
-function resolve(value: string): { alias?: string; hsl: string } {
-  const m = /^\{(.+)\}$/.exec(value);
-  if (!m?.[1]) return { hsl: value };
-  return { alias: m[1], hsl: primitiveValue.get(m[1]) ?? value };
-}
+const primitives = inGroup("color.palette");
+const semantic = inGroup("color");
 
 /** A panel that renders its children in one of the three themes, with a switcher. */
 export function ThemeFrame({ children, label }: { children: ReactNode; label: string }) {
@@ -51,10 +49,10 @@ export function PrimitiveColors() {
       <div className="fd-swatches">
         {primitives.map((t) => (
           <figure key={t.name} className="fd-swatch">
-            <span className="fd-chip" style={{ background: t.value as string }} />
+            <span className="fd-chip" style={{ background: cssOf(t) }} />
             <figcaption>
               <b>{t.name}</b>
-              <code>{t.value as string}</code>
+              <code>{cssOf(t)}</code>
             </figcaption>
           </figure>
         ))}
@@ -79,8 +77,9 @@ export function SemanticColors() {
             <tr key={t.name}>
               <th scope="row"><code>{t.name}</code></th>
               {THEMES.map((th) => {
-                const raw = (t.value as Record<string, string>)[th.id] ?? (t.value as Record<string, string>).light ?? "";
-                const { alias, hsl } = resolve(raw);
+                const themed = byTheme.get(th.id)?.get(t.name) ?? t;
+                const alias = themed.alias?.split(".").at(-1);
+                const hsl = cssValue(themed.type, themed.value);
                 return (
                   <td key={th.id}>
                     <div className="fd-cell">
@@ -93,7 +92,7 @@ export function SemanticColors() {
                   </td>
                 );
               })}
-              <td className="fd-usage">{t.usage}</td>
+              <td className="fd-usage">{t.description}</td>
             </tr>
           ))}
         </tbody>
@@ -102,38 +101,46 @@ export function SemanticColors() {
   );
 }
 
-interface TypeStyle { name: string; fontSize: string; lineHeight: number | string; fontWeight: number | string; letterSpacing?: string; sample?: string; usage?: string }
+/** The type styles, by their group (typography.headings → Headings) */
+const typeGroups = [...new Set(defaults.filter((t) => t.group.startsWith("typography.")).map((t) => t.group))].map((group) => ({
+  name: group.replace(/^typography\./, "").replace(/^./, (c) => c.toUpperCase()),
+  styles: inGroup(group),
+}));
 
 export function TypeScale() {
   return (
     <ThemeFrame label="Type scale">
       <div className="fd-stack">
-        {tokens.type.groups.map((g) => (
+        {typeGroups.map((g) => (
           <section key={g.name} className="fd-stack">
             <h3 className="fd-group">{g.name}</h3>
-            {(g.styles as TypeStyle[]).map((s) => (
-              <div key={s.name} className="fd-type-row">
-                <div className="fd-meta">
-                  <b>{s.name}</b>
-                  <code>{s.fontSize} · {s.fontWeight} · {String(s.lineHeight)}</code>
+            {g.styles.map((s) => {
+              const v = s.value as Typography;
+              return (
+                <div key={s.name} className="fd-type-row">
+                  <div className="fd-meta">
+                    <b>{s.name.replace(/^text-/, "")}</b>
+                    <code>{cssValue("dimension", v.fontSize)} · {String(v.fontWeight)} · {String(v.lineHeight)}</code>
+                    {typeof s.own.fontSize === "string" && <code>{s.own.fontSize}</code>}
+                  </div>
+                  <div>
+                    <p className={s.name}>{String(s.own.sample ?? "Strange ideas, carefully made.")}</p>
+                    {s.description && <p className="fd-note">{s.description}</p>}
+                  </div>
                 </div>
-                <div>
-                  <p className={`text-${s.name}`}>{s.sample ?? "Strange ideas, carefully made."}</p>
-                  {s.usage && <p className="fd-note">{s.usage}</p>}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </section>
         ))}
         <section className="fd-stack">
           <h3 className="fd-group">Line heights</h3>
-          {tokens.type.leading.tokens.map((t) => (
+          {inGroup("leading").map((t) => (
             <div key={t.name} className="fd-type-row">
               <div className="fd-meta">
                 <b>{t.name}</b>
-                <code>{t.value}</code>
+                <code>{cssOf(t)}</code>
               </div>
-              <p className="fd-note">{t.usage}</p>
+              <p className="fd-note">{t.description}</p>
             </div>
           ))}
         </section>
@@ -146,11 +153,11 @@ export function SpacingScale() {
   return (
     <ThemeFrame label="Spacing">
       <div className="fd-stack sm">
-        {(tokens.spacing.tokens as PlainToken[]).map((t) => (
+        {inGroup("spacing").map((t) => (
           <div key={t.name} className="fd-space-row">
             <code>{t.name}</code>
             <span className="fd-space-bar" style={{ width: `var(--${t.name})` }} />
-            <span className="fd-note">{t.value} · {t.usage}</span>
+            <span className="fd-note">{cssOf(t)} · {t.description}</span>
           </div>
         ))}
       </div>
@@ -162,10 +169,10 @@ export function RadiusScale() {
   return (
     <ThemeFrame label="Radius">
       <div className="fd-tiles">
-        {(tokens.radius.tokens as PlainToken[]).map((t) => (
+        {inGroup("radius").map((t) => (
           <figure key={t.name} className="fd-tile">
             <span className="fd-radius" style={{ borderRadius: `var(--${t.name})` }} />
-            <figcaption><b>{t.name}</b><code>{t.value}</code><span className="fd-note">{t.usage}</span></figcaption>
+            <figcaption><b>{t.name}</b><code>{cssOf(t)}</code><span className="fd-note">{t.description}</span></figcaption>
           </figure>
         ))}
       </div>
@@ -177,10 +184,10 @@ export function Shadows() {
   return (
     <ThemeFrame label="Shadows">
       <div className="fd-tiles">
-        {tokens.shadow.tokens.map((t) => (
+        {inGroup("shadow").map((t) => (
           <figure key={t.name} className="fd-tile">
             <span className="fd-shadow" style={{ boxShadow: `var(--${t.name})` }} />
-            <figcaption><b>{t.name}</b><span className="fd-note">{t.usage}</span></figcaption>
+            <figcaption><b>{t.name}</b><span className="fd-note">{t.description}</span></figcaption>
           </figure>
         ))}
       </div>
@@ -192,12 +199,14 @@ type PointerMode = "auto" | "fine" | "coarse";
 type Density = "comfortable" | "compact";
 const SIZE_TOKENS = ["target-min", "target-gap", "control-sm", "control-md", "control-lg"] as const;
 
-type SizeToken = { name: string; value: string; touch?: string; compact?: string };
-const sizeTokens = tokens.size.tokens as SizeToken[];
+/** A size token as the CSS writes it, for a mouse ("value") or on touch ("touch") */
+type SizeToken = { name: string; value: string; touch: string };
+const touchSizes = new Map(reader.resolve({ pointer: "coarse" }).map((t) => [t.name, t]));
+const sizeTokens: SizeToken[] = inGroup("size").map((t: Token) => ({ name: t.name, value: cssOf(t), touch: cssOf(touchSizes.get(t.name) ?? t) }));
 const sizeToken = (name: string) => sizeTokens.find((t) => t.name === name)!;
-/** Every icon size token (icon-xs, icon-sm, …), in the order tokens.json lists them; the stroke tokens aren't sizes */
-const iconSizes = sizeTokens.filter((t) => t.name.startsWith("icon-") && !t.name.startsWith("icon-stroke"));
-/** A rem value from tokens.json in px, at the browser's default 16px */
+/** Every icon size token (icon-xs, icon-sm, …), in the order the token file lists them */
+const iconSizes = sizeTokens.filter((t) => t.name.startsWith("icon-"));
+/** A rem value in px, at the browser's default 16px */
 const px = (rem: string) => `${parseFloat(rem) * 16}px`;
 
 /** Reads live size tokens from an element, as "2.75rem · 44px". Measured, because compact sizes are a max(). */
@@ -257,7 +266,7 @@ export function Sizing() {
           </div>
           <p className="fd-note" role="status">
             {touch
-              ? `Touch sizes: ${px(sizeToken("target-min").touch!)} minimum hit area, ${px(sizeToken("control-md").touch!)} default controls, and ${px(sizeToken("control-lg").touch!)} large controls.`
+              ? `Touch sizes: ${px(sizeToken("target-min").touch)} minimum hit area, ${px(sizeToken("control-md").touch)} default controls, and ${px(sizeToken("control-lg").touch)} large controls.`
               : `Mouse and trackpad sizes: ${px(sizeToken("target-min").value)} minimum hit area, ${px(sizeToken("control-md").value)} default controls, and ${px(sizeToken("control-lg").value)} large controls.`}
             {density === "compact" ? " Compact density shrinks default and large controls one step, but never below the minimum hit area." : ""}
           </p>
@@ -270,7 +279,7 @@ export function Sizing() {
               <b>Minimum hit area</b>
               <div className="fd-row"><span className="fd-target"><Button size="sm">Small</Button></span></div>
               <code>target-min · {v["target-min"]}</code>
-              <p className="fd-note">The dashed outline is the clickable area. With a mouse, the {px(sizeToken("control-sm").value)} button already exceeds the {px(sizeToken("target-min").value)} minimum. On touch, an invisible area pads it out to {px(sizeToken("target-min").touch!)}.</p>
+              <p className="fd-note">The dashed outline is the clickable area. With a mouse, the {px(sizeToken("control-sm").value)} button already exceeds the {px(sizeToken("target-min").value)} minimum. On touch, an invisible area pads it out to {px(sizeToken("target-min").touch)}.</p>
             </div>
             <div className="fd-item">
               <b>Space between small targets</b>
@@ -337,11 +346,13 @@ export function Sizing() {
   );
 }
 
+/** An easing token's curve, from the token file */
+const curve = (name: string) => defaults.find((t) => t.name === name)!.value as [number, number, number, number];
 const EASINGS = [
-  { name: "Ease out", token: "--ease-out", note: "Things entering", curve: [0.2, 0.8, 0.2, 1] },
-  { name: "Ease in", token: "--ease-in", note: "Things leaving", curve: [0.4, 0, 1, 1] },
-  { name: "Ease in-out", token: "--ease-in-out", note: "Moving or morphing", curve: [0.4, 0, 0.2, 1] },
-  { name: "Bounce", token: "--ease-bounce", note: "Chips, toggles, and success", curve: [0.34, 1.56, 0.64, 1] },
+  { name: "Ease out", token: "--ease-out", note: "Things entering", curve: curve("ease-out") },
+  { name: "Ease in", token: "--ease-in", note: "Things leaving", curve: curve("ease-in") },
+  { name: "Ease in-out", token: "--ease-in-out", note: "Moving or morphing", curve: curve("ease-in-out") },
+  { name: "Bounce", token: "--ease-bounce", note: "Chips, toggles, and success", curve: curve("ease-bounce") },
 ] as const;
 const DURATIONS = [
   { name: "Fast", token: "--duration-fast", note: "Hover, press, and color" },

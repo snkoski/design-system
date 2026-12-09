@@ -8,7 +8,7 @@
 - [ ] Components have a `Name.test.tsx`, and no test was deleted, skipped, or weakened to get a pass (`pnpm check:tests --base main`)
 - [ ] New or changed components have a `Playground` story and an `AllThemes` story
 - [ ] New color pairs are in `tokens/contrast.json`, and focus is checked in light, dark, and hot dog
-- [ ] Components use semantic tokens only, and any new token has a `usage` note
+- [ ] Components use semantic tokens only, and any new token has a `$description`
 - [ ] `docs/brand/` and `CLAUDE.md` are updated if a rule or pattern changed
 - [ ] Breaking changes (renamed or removed props, tokens, or exports) are called out below
 

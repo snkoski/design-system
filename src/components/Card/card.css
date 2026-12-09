@@ -33,7 +33,7 @@
     min-width: 0;
   }
 
-  /* heading-md's size, and its weight and line height (generated as .text-heading-md from tokens.json) written out,
+  /* heading-md's size, and its weight and line height (generated as .text-heading-md from the token files) written out,
      as ErrorSummary writes heading-sm's. Keep them in step if heading-md changes. Not its -0.015em letter spacing:
      no component sets one, and it's a fraction of a pixel. The same size at every level. */
   .card__title {

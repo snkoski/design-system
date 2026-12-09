@@ -376,7 +376,7 @@ Explained once, on [the shared pieces page](?path=/docs/components-shared-pieces
 
 All of Button's look is in one stylesheet, inside `@layer components`. CSS layers decide which styles win, whatever their specificity: the design system's order is `theme, base, components, utilities`, so a Tailwind utility in your markup, such as `w-full` to stretch a button across a form, beats the component's own CSS.
 
-Every value comes from a **token**: a named design value, such as `--action` or `--control-md`, defined once in `tokens/tokens.json`. Button uses semantic tokens, which say what a value is for, rather than primitives, which say what it is (`--action` rather than `--gray-900`). Each theme points the semantic tokens at different primitives, so Button changes with the theme without any theme rules of its own. Its colors are neutral: black, white, and grays. The brand colors are for the layout around components, so the same buttons can serve other brands.
+Every value comes from a **token**: a named design value, such as `--action` or `--control-md`, defined once in the token files in `tokens/`. Button uses semantic tokens, which say what a value is for, rather than primitives, which say what it is (`--action` rather than `--gray-900`). Each theme points the semantic tokens at different primitives, so Button changes with the theme without any theme rules of its own. Its colors are neutral: black, white, and grays. The brand colors are for the layout around components, so the same buttons can serve other brands.
 
 <div className="button-parts">
 <table>

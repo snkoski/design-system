@@ -4,7 +4,7 @@
 
 /* Inline code colors, set per theme like the tokens are, so a section with its own data-theme gets its own.
    Hard-coded here because this is an experiment: if RichText graduates to a component, these become semantic
-   tokens in tokens/tokens.json (such as `code` and `code-soft`), with their pairs in tokens/contrast.json.
+   tokens in the theme files in tokens/themes/ (such as `code` and `code-soft`), with their pairs in tokens/contrast.json.
    Ratios, checked by hand and by the AllThemes story: ink on its background, and ink on surface. */
 @layer components {
   :root,

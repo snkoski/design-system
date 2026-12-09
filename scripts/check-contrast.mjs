@@ -8,9 +8,10 @@
 //   pnpm check:contrast --probe ink:surface:4.5 --opacity 0.5 --page bg
 // Both colors are blended with the page color at that opacity, as the browser composites them.
 import { readFileSync } from "node:fs";
+import { loadTokens } from "./load-tokens.mjs";
 
 const root = new URL("../", import.meta.url);
-const tokens = JSON.parse(readFileSync(new URL("tokens/tokens.json", root), "utf8"));
+const reader = loadTokens();
 const { pairs } = JSON.parse(readFileSync(new URL("tokens/contrast.json", root), "utf8"));
 const args = process.argv.slice(2);
 const showAll = args.includes("--all");
@@ -55,26 +56,29 @@ const opacity = opacityOption === undefined ? 1 : Number(opacityOption);
 if (!(opacity > 0 && opacity <= 1)) fail(`--opacity must be more than 0 and at most 1, got "${opacityOption}".`);
 const page = pageOption ?? "bg";
 
-const byName = new Map(tokens.color.tokens.map((token) => [token.name, token.value]));
-const themes = tokens.color.themes.map((theme) => theme.id);
+// Each theme's colors, resolved, by name: { light: Map { "ink" => { colorSpace, components } } }
+const themes = reader.modifiers.find((modifier) => modifier.name === "theme").contexts;
+const colors = Object.fromEntries(
+  themes.map((theme) => [
+    theme,
+    new Map(reader.resolve({ theme }).filter((token) => token.type === "color").map((token) => [token.name, token.value])),
+  ]),
+);
+const byName = colors[themes[0]];
 
 for (const name of [...new Set((probes ?? []).flatMap(({ fg, bg }) => [fg, bg]).concat(probes ? [page] : []))]) {
-  if (!byName.has(name)) fail(`There's no color token "${name}". Use a name from tokens/tokens.json, such as ink-muted.`);
+  if (!byName.has(name)) fail(`There's no color token "${name}". Use a color token's name from the files in tokens/, such as ink-muted.`);
 }
 
-function resolve(name, theme, trail = []) {
-  if (trail.includes(name)) throw new Error(`Circular token alias: ${[...trail, name].join(" -> ")}`);
-  if (!byName.has(name)) throw new Error(`Unknown color token "${name}"`);
-  const raw = byName.get(name);
-  const value = typeof raw === "string" ? raw : raw[theme];
-  const alias = value.match(/^\{(.+)\}$/);
-  return alias ? resolve(alias[1], theme, [...trail, name]) : value;
+function resolve(name, theme) {
+  const color = colors[theme].get(name);
+  if (!color) throw new Error(`Unknown color token "${name}"`);
+  if (color.alpha !== undefined && color.alpha !== 1) throw new Error(`${name} is see-through in ${theme}; contrast needs a solid color`);
+  return color;
 }
 
-function hslToRgb(value) {
-  const match = value.match(/^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)$/);
-  if (!match) throw new Error(`Expected hsl(H S% L%), got "${value}"`);
-  const [h, s, l] = [Number(match[1]) / 360, Number(match[2]) / 100, Number(match[3]) / 100];
+function hslToRgb({ components }) {
+  const [h, s, l] = [components[0] / 360, components[1] / 100, components[2] / 100];
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
   const p = 2 * l - q;
   const channel = (t) => {

@@ -6,7 +6,7 @@ Instructions for working in this repo. Read this before changing anything.
 
 A standalone design system: tokens, CSS, and React components, published as a package that other projects (Astro sites, React apps, possibly in other GitHub orgs) install. The current palette is called Sherbet (tangerine, peach, and mint). Components are neutral (black, white, and grays, apart from a rating's stars, which are gold by default) and the brand colors live in the layout around them, so the components can serve other brands too. It has three themes: `light`, `dark`, and `hotdog` (a deliberate joke theme in ketchup and mustard that still has to pass every accessibility check).
 
-The brand book (principles, voice, color usage, type, layout, motion, iconography, accessibility, and building rules) lives in `docs/brand/*.md`. **This repo is the source of truth.** Storybook's Foundations pages render those files, plus visual blocks drawn from `tokens/tokens.json`. The design system artifact on claude.ai is a copy that gets re-synced from the repo; never treat it as the source.
+The brand book (principles, voice, color usage, type, layout, motion, iconography, accessibility, and building rules) lives in `docs/brand/*.md`. **This repo is the source of truth.** Storybook's Foundations pages render those files, plus visual blocks drawn from the token files in `tokens/`. The design system artifact on claude.ai is a copy that gets re-synced from the repo; never treat it as the source.
 
 When a rule or guideline changes, update the matching file in `docs/brand/`. If it's a rule about how code is written, update this file too.
 
@@ -47,11 +47,12 @@ pnpm test:unit        # unit tests only, fast
 pnpm test:watch       # unit tests in watch mode
 pnpm test:stories     # story tests only (play functions and axe)
 pnpm test:coverage
-pnpm check            # contrast of every color pair in all themes, and the rules in this file (CSS, structure, imports)
+pnpm check            # the token files, contrast of every color pair in all themes, and the rules in this file (CSS, structure, imports)
+pnpm check:tokens     # the token files only: the standard's schemas and the reader's checks
 pnpm check:tests      # fails if tests were deleted, skipped, or weakened compared with HEAD (or --base <ref>)
 pnpm check:contrast --probe ink-muted:track:4.5   # try color pairs without adding them; --opacity 0.5 for dimmed parts
 pnpm look <Name>      # in the built Storybook: every story's result, screenshots, and state colors (see "Looking at a component")
-pnpm tokens           # regenerate CSS from tokens/tokens.json (the other scripts do this first)
+pnpm tokens           # regenerate CSS from the token files in tokens/ (the other scripts do this first)
 pnpm reading-list     # regenerate docs/reading-list.md and .html from docs/reading-list.json
 ```
 
@@ -60,7 +61,13 @@ Before saying any change is done, run `pnpm typecheck`, `pnpm check`, `pnpm test
 ## Layout
 
 ```
-tokens/tokens.json           single source for colors, sizes, type, spacing, radii, and shadows
+tokens/tokens.resolver.json  how the token files combine into themes and modes (Design Tokens format 2025.10)
+tokens/base.tokens.json      the palette, spacing, radii, sizes, borders, type, breakpoints, and motion
+tokens/themes/, modes/       a file per theme (semantic colors and shadows) and per mode (touch, compact, reduced motion,
+                             more contrast)
+src/tokens/                  reader.ts, the one reader for the token files, with its tests. Not published.
+scripts/load-tokens.mjs      loads the token files for the scripts
+scripts/schemas/             the standard's JSON Schemas, which pnpm check validates the token files against
 scripts/build-tokens.mjs     generates src/styles/tokens.css and src/styles/tailwind-theme.css
 scripts/copy-css.mjs         writes the published CSS into dist/
 src/styles/                  index.css (layer order and imports), base.css, fonts.css, generated CSS
@@ -82,7 +89,7 @@ src/internal/                pieces several components share (cx, FieldError and
 tests/setup.ts               setup for the unit tests (jest-dom matchers, cleanup, fail on unexpected warnings)
 tests/warnings.ts            takeWarnings(), for tests that expect a dev warning
 tokens/contrast.json         every foreground and background color pair the components use, with its minimum ratio
-scripts/check-*.mjs          pnpm check (contrast, rules), pnpm check:tests, and check-dist (run by pnpm build)
+scripts/check-*.mjs          pnpm check (tokens, contrast, rules), pnpm check:tests, and check-dist (run by pnpm build)
 scripts/look.mjs             pnpm look: a component's stories, screenshots, and state colors in the built Storybook
 .claude/settings.json        a hook that warns when tests are removed, skipped, or weakened
 vitest.config.ts             two projects: `unit` (jsdom) and `storybook` (Chromium)
@@ -113,7 +120,7 @@ Every import, in TypeScript, MDX, and CSS alike, starts from an alias, never wit
 | --- | --- | --- |
 | `@/` | `src/` | `@/components/Progress/Progress` |
 | `@docs/` | `docs/` | `@docs/brand/loading.md?raw` |
-| `@tokens/` | `tokens/` | `@tokens/tokens.json` |
+| `@tokens/` | `tokens/` | `@tokens/tokens.resolver.json` |
 | `@tests/` | `tests/` | `@tests/warnings` |
 
 - The aliases are defined twice, in `vite.config.ts` (`resolve.alias`) and `tsconfig.json` (`paths`). Keep them in step.
@@ -124,15 +131,19 @@ Every import, in TypeScript, MDX, and CSS alike, starts from an alias, never wit
 
 ## Tokens
 
-- `tokens/tokens.json` is the only place values are defined. `src/styles/tokens.css` and `tailwind-theme.css` are generated: never edit them by hand.
-- Two tiers. **Primitives** are the raw palette (`tangerine-500`, `gray-900`). **Semantic tokens** say what a value is for (`bg`, `surface`, `surface-tint`, `surface-hover`, `track`, `track-hover`, `ink`, `ink-muted`, `border`, `border-strong`, `action`, `action-hover`, `on-action`, `brand`, `on-brand`, `link`, `highlight`, `on-highlight`, `focus`, `success`, `warning`, `danger` and their `-soft` versions, and `rating-gold` and `rating-brand` for a rating's stars). **Components use semantic tokens only, never primitives.**
+- The tokens are in `tokens/`, in the Design Tokens Community Group's format, version 2025.10 (designtokens.org). `tokens/tokens.resolver.json` says how the files combine: `base.tokens.json` (the palette, sizes, type, and motion), a file per theme in `themes/`, and a file per mode in `modes/` (`pointer-coarse`, `density-compact`, `motion-reduced`, and `contrast-more`). They are the only place values are defined. `src/styles/tokens.css` and `tailwind-theme.css` are generated: never edit them by hand.
+- Everything reads them through one reader, `src/tokens/reader.ts`: the build scripts (through `scripts/load-tokens.mjs`), the Foundations pages, and its own tests. It merges the files a theme and mode pick, resolves aliases, and fails with a clear message on a broken file. `pnpm check` also validates every file against the standard's own JSON Schemas, kept in `scripts/schemas/`.
+- Groups are by kind: `color` (with the primitives in `color.palette`), `shadow`, `spacing`, `radius`, `size`, `icon-stroke`, `border-width`, `font`, `leading`, `typography`, `breakpoint`, `duration`, `easing`, and `motion`. A token's name is its CSS variable's name (`space-4` is `--space-4`, and the type style `text-heading-md` is `--text-heading-md` and `.text-heading-md`), so a name is unique across every group, and the reader fails on a clash.
+- Two tiers. **Primitives** are the raw palette (`tangerine-500`, `gray-900`). **Semantic tokens** say what a value is for (`bg`, `surface`, `surface-tint`, `surface-hover`, `track`, `track-hover`, `ink`, `ink-muted`, `border`, `border-strong`, `action`, `action-hover`, `on-action`, `brand`, `on-brand`, `link`, `highlight`, `on-highlight`, `focus`, `success`, `warning`, `danger` and their `-soft` versions, and `rating-gold` and `rating-brand` for a rating's stars). **Components use semantic tokens only, never primitives.** Primitives are the `color.palette` group, which is how `pnpm check` finds them.
 - **Components are neutral.** The tokens they draw with (`surface`, `surface-hover`, `track`, `track-hover`, `ink`, `ink-muted`, `border`, `border-strong`, `action`, `action-hover`, `on-action`, `focus`) point at the pure gray scale (`gray-*`, plus `white` and `char-950`), never at a brand hue. `brand`, `on-brand`, `surface-tint`, `link`, `highlight`, and `on-highlight` are for layouts, and `pnpm check` fails if a component uses them. A link inside a component is `ink` and underlined (`src/internal/field.css` does this for any link in a form control's label, description, or error, and Card for its title and description), and a tag or chip is gray. That covers a component's own words. Content a page passes into a container's slots (a card's content and footer) is the page's own: the component doesn't restyle it, so a link there keeps the page's `link` style (see `docs/revisit.md`). Page structure (AppShell, PageHeader) is ordinary components too, with no layouts tier: an app that wants its brand there sets it with its own CSS on the wrapper. A hover fill is `surface-hover`. Status colors (`success`, `warning`, `danger`) are fine where they carry meaning. The one exception is a rating's filled stars (Rating and RatingSlider), drawn in `rating-gold` by default or `rating-brand` with `color="brand"`, or any CSS color the page passes (`src/internal/ratingColor.ts`): stars are a colored mark people recognize. Those two tokens are the only component tokens with a hue, `pnpm check` fails if any other stylesheet uses them, and a brand file may redefine them. See `docs/brand/color.md`.
-- Semantic colors have a value per theme, usually an alias such as `"{tangerine-500}"`.
-- **Colors are HSL only**, written `hsl(H S% L%)`. Never hex, never named colors. If a tool or library outputs hex, convert it.
-- Every token has a `usage` note saying where it's used. Text colors name the backgrounds they're checked on.
+- Semantic colors and shadows are in each theme's file. `themes/light.tokens.json` has each one's type, description, and value; the dark and hot dog files only set `$value`, and the resolver lays them over light's. A value is usually an alias to the palette by its full path, such as `"{color.palette.tangerine-500}"`, and an alias becomes `var(--tangerine-500)` in the CSS.
+- **Colors are HSL only**: a color object in the token files, `{ "colorSpace": "hsl", "components": [22, 92, 55] }` (with `alpha` for a see-through one), written to CSS as `hsl(22 92% 55%)`. Never hex, never another color space, never named colors. If a tool or library outputs hex, convert it.
+- Every token has a `$description` saying where it's used (a group's `$description` covers what its tokens share). Text colors name the backgrounds they're checked on.
 - No raw values in component CSS. If a value is missing, add a token first.
-- Motion tokens (`--duration-*`, `--ease-*`, `--motion-distance`) and the fluid heading sizes are written by `build-tokens.mjs`, because `tokens.json` has no motion family.
-- A size token can also have a `touch` value, used whenever a touch screen is present or under `data-pointer="coarse"`, and a `compact` value, used under `data-density="compact"` but never below `--target-min`. `build-tokens.mjs` writes the rules for both from `tokens.json`; don't hard-code them in the script.
+- A value the format can't hold goes in the token's `$extensions`, under `com.shawnkoski.design-system`, and the CSS uses it: a heading's fluid `clamp()` size (`fontSize`) and letter spacing in em (`letterSpacing`). The token itself holds the nearest value the format allows (the widest-screen size, and the letter spacing in rem at that size), so other tools get honest values. A type style's `textTransform`, `textWrap`, and `sample` (the sentence the Foundations pages show) are there too. Breakpoints are stored in rem, since the format has no em, and the build writes them as em.
+- Motion is in the tokens (`duration`, `easing`, and `motion`), with the reduced values in `modes/motion-reduced.tokens.json`, and the high-contrast overrides are in `modes/contrast-more.tokens.json`. `build-tokens.mjs` holds only what CSS wraps around the values: the selectors and media queries each theme and mode applies under, each theme's `color-scheme`, and compact sizes never going below `--target-min`. Don't hard-code values in the script.
+- A size token's touch value is in `modes/pointer-coarse.tokens.json`, used whenever a touch screen is present or under `data-pointer="coarse"`, and its compact value in `modes/density-compact.tokens.json`, used under `data-density="compact"` but never below `--target-min` (the build writes `max(compact, var(--target-min))`, which the format can't say). A theme or mode file only changes tokens the defaults already have; the reader fails on a new one.
+- The package publishes the source files and the resolver (`design-system/tokens/*`), and one resolved file per theme with every alias replaced by its value (`design-system/tokens-resolved/<theme>.tokens.json`, written by `scripts/copy-css.mjs`), for tools that don't read resolvers yet.
 
 ## CSS architecture
 
@@ -383,7 +394,7 @@ Every component has a "Tests" page, `Tests.mdx` beside its stories, that lists w
 ## Foundations pages
 
 - Each page in `src/foundations/` renders a `docs/brand/*.md` file with Storybook's `Markdown` block, then adds visual blocks from `src/foundations/blocks.tsx`.
-- Blocks read `tokens/tokens.json` directly, so new tokens appear automatically. Don't hard-code token values in them.
+- Blocks read the token files through `src/tokens/reader.ts`, so new tokens appear automatically. Don't hard-code token values in them.
 - Wrap blocks in `<Unstyled>` so Storybook's docs styles don't override them. Each block has its own Light / Dark / Hot dog switch.
 - To add a page: write `docs/brand/<topic>.md`, add `src/foundations/NN-<topic>.mdx`, and add its title to `storySort` in `.storybook/preview.tsx`.
 - Guidance for one component goes in `docs/brand/<topic>.md` too, rendered by an MDX page attached to the component (`src/components/Button/Button.mdx` renders `buttons.md` as Button's "Choosing a button" page).
@@ -402,7 +413,7 @@ Applies to docs, JSDoc, story descriptions, README text, and any copy in compone
 
 ## Don't
 
-- Edit generated CSS instead of `tokens/tokens.json`.
+- Edit generated CSS instead of the token files in `tokens/`.
 - Use hex colors, primitive tokens in components, brand tokens (`brand`, `surface-tint`, `link`, `highlight`) in components, or Tailwind for styling.
 - Add modifier classes or `cva`.
 - Remove a focus outline without replacing it, or move it without the `focus ring moved to:` marker (see Accessibility).

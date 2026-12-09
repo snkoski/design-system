@@ -38,21 +38,22 @@ pnpm 11 refuses packages published less than a day ago, as protection against hi
 | `pnpm build` | Builds the package into `dist/` (JavaScript, types, and CSS) |
 | `pnpm build-storybook` | Builds a static Storybook into `storybook-static/` |
 | `pnpm typecheck` | Checks TypeScript, including the type assertions in test files |
-| `pnpm check` | Checks the contrast of every color pair in all three themes, and the CSS and structure rules in `CLAUDE.md` |
+| `pnpm check` | Checks the token files against the Design Tokens standard, the contrast of every color pair in all three themes, and the CSS and structure rules in `CLAUDE.md` |
 | `pnpm check:tests` | Fails if tests were deleted, skipped, or weakened compared with the last commit (`--base main` to compare with a branch) |
 | `pnpm test` | Runs the unit tests (jsdom) and the story tests (Chromium, including accessibility checks) |
 | `pnpm test:unit` | Runs only the unit tests; fast |
 | `pnpm test:watch` | Runs the unit tests and reruns them as files change |
 | `pnpm test:stories` | Runs only the story tests |
 | `pnpm test:coverage` | Runs everything and writes a coverage report to `coverage/` |
-| `pnpm tokens` | Regenerates the token CSS from `tokens/tokens.json` (the other scripts run this for you) |
+| `pnpm tokens` | Regenerates the token CSS from the token files in `tokens/` (the other scripts run this for you) |
 | `pnpm chromatic` | Publishes Storybook to Chromatic (needs a project token) |
 
 ## How it's organized
 
 ```
-tokens/tokens.json           the single source for every color, size, and font
-scripts/build-tokens.mjs     turns tokens.json into CSS (don't edit the generated CSS)
+tokens/                      the single source for every color, size, font, and motion, in the Design Tokens
+                             format (2025.10): tokens.resolver.json, base.tokens.json, themes/, and modes/
+scripts/build-tokens.mjs     turns the token files into CSS (don't edit the generated CSS)
 src/styles/                  tokens.css, base.css, fonts.css, and the Tailwind theme
 src/components/<Name>/       Name.tsx, name.css, Name.test.tsx, Name.stories.tsx, index.ts
 docs/brand/                  the brand book, one Markdown file per topic

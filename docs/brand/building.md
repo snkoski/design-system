@@ -77,7 +77,8 @@ Each job has exactly one convention. Never use two conventions for the same job.
 
 - **Primitives** are the raw palette (`tangerine-500`). **Semantic tokens** say what a value is for (`action`). Components read semantic tokens only, never primitives.
 - Tokens are CSS custom properties. Tailwind v4's `@theme` reads the same spacing and size values, so utilities and component CSS share one source.
-- **HSL only.** Colors are written `hsl(H S% L%)`. No hex, no named colors.
+- **HSL only.** Colors are written `hsl(H S% L%)` in CSS, and as HSL color objects in the token files. No hex, no named colors.
+- **One standard format.** The tokens are in the Design Tokens Community Group's format (version 2025.10), so design tools and token libraries that support it can read them: `tokens/tokens.resolver.json` says how `base.tokens.json`, the theme files, and the mode files combine. The package publishes them, plus one resolved file per theme for tools that don't read resolvers yet.
 - **Re-branding** a site: load a brand file after the Sherbet tokens that redefines the brand tokens (`bg`, `brand`, `on-brand`, `surface-tint`, `highlight`, `on-highlight`, and `link`, plus its own primitives) under `:root` and each `[data-theme]`. Components are neutral, so they don't change and need no new colors, apart from a rating's stars: redefine `rating-brand` to match the new brand, and `rating-gold` if it wants different default stars. Recheck contrast for every brand in every theme.
 - **A calmer type scale** for a client site: override the five heading sizes with fixed values (a 1.25 ratio from 1.125rem body) in the brand file. Everything else stays.
 

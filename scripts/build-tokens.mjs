@@ -1,106 +1,96 @@
-// Turns tokens/tokens.json into two CSS files:
-//   src/styles/tokens.css          every token as a CSS custom property, per theme
+// Turns the token files in tokens/ (the Design Tokens format, read through scripts/load-tokens.mjs) into two CSS files:
+//   src/styles/tokens.css          every token as a CSS custom property, per theme and mode
 //   src/styles/tailwind-theme.css  Tailwind's @theme, limited to spacing, sizing, and layout
-// Run with `pnpm tokens`. Both files are generated: edit tokens.json, not the CSS.
+// Run with `pnpm tokens`. Both files are generated: edit the token files, not the CSS.
+//
+// The token files hold the values. This script holds what CSS needs around them, which the format can't say: the
+// selectors and media queries each theme and mode applies under, color-scheme, and compact sizes never going below
+// target-min.
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { writeFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { cssOf, cssValue } from "../src/tokens/reader.ts";
+import { loadTokens, root } from "./load-tokens.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const tokens = JSON.parse(readFileSync(join(root, "tokens/tokens.json"), "utf8"));
+const reader = loadTokens();
+reader.check();
 const outDir = join(root, "src/styles");
 mkdirSync(outDir, { recursive: true });
 
-const themes = tokens.color.themes.map((t) => t.id);
+const modifier = (name) => reader.modifiers.find((m) => m.name === name);
+const themes = modifier("theme").contexts;
 const [firstTheme] = themes;
-const header = "/* Generated from tokens/tokens.json by scripts/build-tokens.mjs. Do not edit by hand. */\n";
+const header = "/* Generated from the token files in tokens/ by scripts/build-tokens.mjs. Do not edit by hand. */\n";
 
-// "{name}" aliases become var(--name)
-const value = (v) => (typeof v === "string" && /^\{.+\}$/.test(v) ? `var(--${v.slice(1, -1)})` : v);
-const forTheme = (v, theme) => (typeof v === "string" ? (theme === firstTheme ? v : undefined) : v[theme]);
+const defaults = reader.resolve();
+const byPath = (tokens) => new Map(tokens.map((t) => [t.path, t]));
+const line = (t, value = cssOf(t)) => `  --${t.name}: ${value};`;
+const inGroup = (...groups) => (t) => groups.some((g) => t.group === g || t.group.startsWith(`${g}.`));
 
 // Each theme's color-scheme, so native controls and scrollbars match
 const colorScheme = { light: "light", dark: "dark", hotdog: "light" };
 
+// A theme block: the palette (in the first theme only, as it never changes), then every token the theme's files set
+const palette = defaults.filter(inGroup("color.palette"));
 function themeBlock(theme) {
-  const lines = [];
-  for (const t of tokens.color.tokens) {
-    const v = forTheme(t.value, theme);
-    if (v !== undefined) lines.push(`  --${t.name}: ${value(v)};`);
-  }
-  for (const t of tokens.shadow?.tokens ?? []) {
-    const v = forTheme(t.value, theme);
-    if (v !== undefined) lines.push(`  --${t.name}: ${v};`);
-  }
+  const tokens = byPath(reader.resolve({ theme }));
+  const lines = theme === firstTheme ? palette.map((t) => line(t)) : [];
+  for (const path of reader.contextPaths("theme", theme)) lines.push(line(tokens.get(path)));
   lines.push(`  color-scheme: ${colorScheme[theme] ?? "light"};`);
   return lines.join("\n");
 }
 
-const staticFamilies = ["spacing", "radius", "size", "iconStroke", "borderWidth"];
-const staticLines = staticFamilies.flatMap((f) => (tokens[f]?.tokens ?? []).map((t) => `  --${t.name}: ${t.value};`));
-for (const [k, v] of Object.entries(tokens.type.families)) staticLines.push(`  --font-${k}: ${v};`);
-for (const t of tokens.type.leading?.tokens ?? []) staticLines.push(`  --${t.name}: ${t.value};`);
+// Tokens that don't change with the theme, apart from motion, type styles, and breakpoints, which have their own places
+const motion = inGroup("duration", "easing", "motion");
+const staticLines = defaults
+  .filter((t) => !inGroup("color", "shadow", "typography", "breakpoint")(t) && !motion(t))
+  .map((t) => line(t));
 
-// Motion tokens live here because tokens.json has no motion family
-const motionFull = `
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 320ms;
-  --duration-loop: 700ms;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --motion-distance: 0.5rem;
-  --motion-scale: 0.85;`;
-// Reduced motion: no slides, no bounce, no scale, shorter durations
-const motionReduced = `
-  --motion-distance: 0rem;
-  --motion-scale: 1;
-  --duration-base: 120ms;
-  --duration-slow: 120ms;
-  --duration-loop: 1600ms;
-  --ease-bounce: var(--ease-out);`;
+// The declarations a mode's context changes, as CSS (a mode file only overrides tokens that exist by default)
+function modeLines(name, context, value = cssOf) {
+  const tokens = byPath(reader.resolve({ [name]: context }));
+  return reader.contextPaths(name, context).map((path) => `\n${line(tokens.get(path), value(tokens.get(path)))}`).join("");
+}
+// The same tokens at their default values, to undo a mode for a subtree
+function defaultLines(name, context) {
+  const tokens = byPath(defaults);
+  return reader.contextPaths(name, context).map((path) => `\n${line(tokens.get(path))}`).join("");
+}
 
-// Pointer and density sizing. A size token's value is for a mouse or trackpad; "touch" replaces it when a touch
-// screen is present, and "compact" under compact density, but never below target-min, so a text field (which
-// can't have an invisible hit area) stays a full target on a touchscreen laptop.
-const sizeValue = (name) => tokens.size.tokens.find((t) => t.name === name).value;
-const declarations = (list, pick) => list.map((t) => `\n  --${t.name}: ${pick(t)};`).join("");
-const touchSized = tokens.size.tokens.filter((t) => t.touch);
-const pointerCoarse = declarations(touchSized, (t) => t.touch);
-const pointerFine = declarations(touchSized, (t) => t.value);
-const densityCompact = declarations(
-  tokens.size.tokens.filter((t) => t.compact),
-  (t) => `max(${t.compact}, var(--target-min))`,
-);
+const motionFull = defaults.filter(motion).map((t) => `\n${line(t)}`).join("");
+const motionReduced = modeLines("motion", "reduced");
 
-// Fluid heading sizes (the token file stores the widest-screen size)
-const fluid = {
-  display: "clamp(2.441rem, 1.749rem + 3.075vw, 4.209rem)",
-  "heading-xl": "clamp(1.953rem, 1.482rem + 2.094vw, 3.157rem)",
-  "heading-lg": "clamp(1.563rem, 1.248rem + 1.402vw, 2.369rem)",
-  "heading-md": "clamp(1.25rem, 1.044rem + 0.917vw, 1.777rem)",
-  "heading-sm": "clamp(1.125rem, 1.044rem + 0.362vw, 1.333rem)",
-};
+// Pointer and density sizing. A size token's value is for a mouse or trackpad; the touch file replaces it when a
+// touch screen is present, and the compact file under compact density, but never below target-min, so a text field
+// (which can't have an invisible hit area) stays a full target on a touchscreen laptop.
+const pointerCoarse = modeLines("pointer", "coarse");
+const pointerFine = defaultLines("pointer", "coarse");
+const densityCompact = modeLines("density", "compact", (t) => `max(${cssOf(t)}, var(--target-min))`);
+const contrastMore = modeLines("contrast", "more").replace(/\n/g, "\n    ");
+
+// Type styles: a --text-<name> size and a .text-<name> class each. The CSS uses the exact values in $extensions
+// where the format can't hold them: a fluid clamp() size, and letter spacing in em.
 const typeLines = [];
 const typeClasses = [];
-for (const g of tokens.type.groups) {
-  for (const s of g.styles) {
-    const size = fluid[s.name] ?? s.fontSize;
-    typeLines.push(`  --text-${s.name}: ${size};`);
-    const props = [
-      `font-family: var(--font-${s.family ?? g.family})`,
-      `font-size: var(--text-${s.name})`,
-      `line-height: ${s.lineHeight}`,
-      `font-weight: ${s.fontWeight}`,
-    ];
-    if (s.letterSpacing) props.push(`letter-spacing: ${s.letterSpacing}`);
-    if (s.name === "label") props.push("text-transform: uppercase");
-    if (g.name === "Headings") props.push("text-wrap: balance");
-    typeClasses.push(`  .text-${s.name} { ${props.join("; ")}; }`);
-  }
+for (const t of defaults.filter(inGroup("typography"))) {
+  const own = t.own;
+  const v = t.value;
+  const raw = t.raw;
+  typeLines.push(`  --${t.name}: ${own.fontSize ?? cssValue("dimension", v.fontSize)};`);
+  const family = typeof raw.fontFamily === "string" && /^\{.+\}$/.test(raw.fontFamily)
+    ? `var(--${raw.fontFamily.slice(1, -1).split(".").at(-1)})`
+    : cssValue("fontFamily", v.fontFamily);
+  const props = [
+    `font-family: ${family}`,
+    `font-size: var(--${t.name})`,
+    `line-height: ${cssValue("number", v.lineHeight)}`,
+    `font-weight: ${cssValue("fontWeight", v.fontWeight)}`,
+  ];
+  const tracking = own.letterSpacing ?? (v.letterSpacing.value === 0 ? undefined : cssValue("dimension", v.letterSpacing));
+  if (tracking) props.push(`letter-spacing: ${tracking}`);
+  if (own.textTransform) props.push(`text-transform: ${own.textTransform}`);
+  if (own.textWrap) props.push(`text-wrap: ${own.textWrap}`);
+  typeClasses.push(`  .${t.name} { ${props.join("; ")}; }`);
 }
 
 const css = `${header}
@@ -159,10 +149,7 @@ ${typeLines.join("\n")}
 
   @media (prefers-contrast: more) {
     :root,
-    [data-theme] {
-      --ink-muted: var(--ink);
-      --border: var(--border-strong);
-      --focus-width: 3px;
+    [data-theme] {${contrastMore}
     }
   }
 }
@@ -172,6 +159,10 @@ ${typeClasses.join("\n")}
 }
 `;
 writeFileSync(join(outDir, "tokens.css"), css);
+
+// Breakpoints are stored in rem, as the format has no em, and written in em: in a media query both are the
+// browser's default font size, so the result is the same.
+const sizeValue = (name) => cssOf(defaults.find((t) => t.path === `size.${name}`));
 
 // Tailwind is for layout only: keep its spacing scale (identical to space-N) and our
 // sizes, and switch off its colors, fonts, and shadows so they can't be used by accident.
@@ -194,9 +185,9 @@ const tw = `${header}
   --spacing: 0.25rem;
   --container-measure: ${sizeValue("measure")};
   --container-content: ${sizeValue("content-max")};
-${tokens.breakpoint.tokens.map((t) => `  --${t.name}: ${t.value};`).join("\n")}
+${defaults.filter(inGroup("breakpoint")).map((t) => line(t, `${t.value.value}em`)).join("\n")}
 }
 `;
 writeFileSync(join(outDir, "tailwind-theme.css"), tw);
 
-console.log(`Tokens built: ${tokens.color.tokens.length} colors × ${themes.length} themes → src/styles/tokens.css, src/styles/tailwind-theme.css`);
+console.log(`Tokens built: ${defaults.length} tokens × ${themes.length} themes → src/styles/tokens.css, src/styles/tailwind-theme.css`);

@@ -1,4 +1,4 @@
-/* Generated from tokens/tokens.json by scripts/build-tokens.mjs. Do not edit by hand. */
+/* Generated from the token files in tokens/ by scripts/build-tokens.mjs. Do not edit by hand. */
 
 @theme {
   --color-*: initial;
