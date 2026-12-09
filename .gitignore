@@ -8,3 +8,6 @@ coverage/
 
 # Claude Code worktrees, one folder per parallel session
 .claude/worktrees/
+
+# Scratch output: screenshot galleries, video walkthroughs, and their scripts
+tmp/

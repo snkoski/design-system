@@ -28,4 +28,9 @@ The Test check runs on every pull request and must pass before merging. Chromati
 
 ## Screenshots and recordings
 
-Chromatic shows how every story looks once a change is on `main`, so pull requests don't need screenshots. Add a recording only for motion and multi-step interactions, which still images can't show.
+A pull request that changes how anything looks shows it, so a reviewer doesn't have to build the branch to see it:
+
+- **Screenshots, always:** each affected story before and after, in light, dark, and hot dog, with numbered callouts on what changed. In Claude Code, `/create-screenshot-gallery` builds Storybook before and after the change, finds every story whose pixels changed, and posts the gallery as a comment.
+- **A video, for anything you watch happen:** motion, hover, focus, keys, or a state changing as it's used. `/record-video-walkthrough` drives the changed stories slowly, captions each step, and posts the recordings as a comment.
+
+Both save to `tmp/`, which git ignores, and post with `gh pr comment --attach`, which uploads images and videos to GitHub so they show in place. Without Claude Code, drag the files into a comment on the pull request.
